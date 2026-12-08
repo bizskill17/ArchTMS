@@ -28,6 +28,7 @@ jobs:
         run: |
           set -euo pipefail
           git fetch origin main arch-firm-website
+          git checkout --detach origin/main
           source_commit=$(git rev-parse origin/main)
           tree=$(git rev-parse "${source_commit}:arch-firm-website")
           previous=$(git rev-parse origin/arch-firm-website)
@@ -41,3 +42,24 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           commit=$(git commit-tree "$tree" -p "$previous" -m "Deploy architecture website from $source_commit")
           git push origin "$commit:refs/heads/arch-firm-website"
+      - name: Trigger WordPress deployment
+        env:
+          WP_DEPLOY_WEBHOOK: ${{ secrets.WP_DEPLOY_WEBHOOK }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "$WP_DEPLOY_WEBHOOK" ]; then
+            echo "Missing WP_DEPLOY_WEBHOOK repository secret."
+            exit 1
+          fi
+          sleep 10
+          if ! status=$(curl --silent --max-time 120 --output response.json --write-out '%{http_code}' -- "$WP_DEPLOY_WEBHOOK"); then
+            echo "WordPress webhook connection failed."
+            exit 1
+          fi
+          echo "WordPress deployment HTTP status: $status"
+          if [ "$status" != "200" ]; then
+            echo "WordPress deployment failed; check Deployer for Git logs."
+            exit 1
+          fi
+          echo "Webhook accepted; verify deployment in WordPress logs."
