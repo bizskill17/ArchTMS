@@ -1,0 +1,43 @@
+name: Sync architecture website deployment branch
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'arch-firm-website/**'
+      - '.github/workflows/sync-arch-firm-website.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: arch-firm-website-deployment
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Validate and publish plugin tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main arch-firm-website
+          source_commit=$(git rev-parse origin/main)
+          tree=$(git rev-parse "${source_commit}:arch-firm-website")
+          previous=$(git rev-parse origin/arch-firm-website)
+          git show "${tree}:arch-firm-website.php" | grep -q 'Plugin Name: Architecture Firm Website'
+          find arch-firm-website -name '*.php' -print0 | xargs -0 -n1 php -l
+          if [ "$(git rev-parse "${previous}^{tree}")" = "$tree" ]; then
+            echo "Deployment branch already matches main."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          commit=$(git commit-tree "$tree" -p "$previous" -m "Deploy architecture website from $source_commit")
+          git push origin "$commit:refs/heads/arch-firm-website"
