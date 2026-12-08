@@ -1,0 +1,170 @@
+<?php
+/**
+ * Plugin Name: ArchTMS Website
+ * Description: Independent architectural firm website with an ArchTMS-protected content panel.
+ * Version: 1.0.0
+ * Requires Plugins: banka-tms-app
+ */
+if (!defined('ABSPATH')) { exit; }
+
+define('ATW_DIR', plugin_dir_path(__FILE__));
+define('ATW_URL', plugin_dir_url(__FILE__));
+
+function atw_pages() {
+    return array('home' => 'Home', 'about' => 'About', 'projects' => 'Projects', 'services' => 'Services', 'team' => 'Team', 'contact' => 'Contact', 'admin' => 'Website Admin');
+}
+function atw_url($section = 'home') {
+    $id = (int) get_option('atw_page_' . $section, 0);
+    return $id && get_post_status($id) === 'publish' ? get_permalink($id) : home_url('/architecture/' . ($section === 'home' ? '' : $section . '/'));
+}
+function atw_activate() {
+    $parent = get_page_by_path('architecture');
+    if (!$parent) {
+        $id = wp_insert_post(array('post_type'=>'page','post_status'=>'publish','post_name'=>'architecture','post_title'=>'Architecture','post_content'=>''));
+        if (is_wp_error($id)) { return; }
+        $parent = get_post($id);
+    }
+    update_option('atw_page_home', $parent->ID);
+    foreach (atw_pages() as $key=>$title) {
+        if ($key === 'home') { continue; }
+        $page = get_page_by_path('architecture/' . $key);
+        if (!$page) {
+            $id = wp_insert_post(array('post_type'=>'page','post_status'=>'publish','post_parent'=>$parent->ID,'post_name'=>$key,'post_title'=>$title,'post_content'=>''));
+            if (is_wp_error($id)) { continue; }
+            $page = get_post($id);
+        }
+        update_option('atw_page_' . $key, $page->ID);
+    }
+    if (get_option('atw_config', null) === null) {
+        update_option('atw_config', array('firm_name'=>get_bloginfo('name'),'tagline'=>'Architecture shaped around people and place','intro'=>'Thoughtful spaces for living, working and gathering.','about'=>'Tell visitors about your practice, approach and people.','email'=>get_option('admin_email'),'phone'=>'','address'=>'','logo'=>'','hero'=>'','accent'=>'#bc744e'));
+    }
+}
+register_activation_hook(__FILE__, 'atw_activate');
+
+add_action('init', function () {
+    foreach (array('project'=>'Portfolio Projects','service'=>'Services','person'=>'Team Members','enquiry'=>'Enquiries') as $key=>$label) {
+        register_post_type('atw_' . $key, array('label'=>$label,'public'=>false,'show_ui'=>false,'supports'=>array('title','editor','page-attributes'),'exclude_from_search'=>true));
+    }
+});
+
+function atw_section() {
+    if (!is_page()) { return ''; }
+    foreach (atw_pages() as $key=>$unused) {
+        if (get_queried_object_id() === (int) get_option('atw_page_' . $key, 0)) { return $key; }
+    }
+    return '';
+}
+function atw_admin_user() {
+    return function_exists('banka_tms_app_current_user') ? banka_tms_app_current_user() : false;
+}
+function atw_can_edit() {
+    $user = atw_admin_user();
+    return $user && !empty($user->active) && function_exists('banka_tms_app_is_admin_user') && banka_tms_app_is_admin_user($user);
+}
+function atw_config() { return (array) get_option('atw_config', array()); }
+function atw_value($key) { $c=atw_config(); return (string) ($c[$key] ?? ''); }
+function atw_records($type, $status='publish') {
+    return get_posts(array('post_type'=>'atw_'.$type,'post_status'=>$status,'numberposts'=>-1,'orderby'=>'menu_order title','order'=>'ASC'));
+}
+function atw_image($post_id) { return (string) get_post_meta($post_id, 'atw_image', true); }
+
+add_action('template_redirect', function () {
+    $section = atw_section();
+    if (!$section) { return; }
+    if ($section === 'admin') {
+        nocache_headers();
+        if (!atw_admin_user() && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['banka_tms_login_action'])) {
+            if (function_exists('banka_tms_app_require_login')) { banka_tms_app_require_login(); }
+        }
+        if (!atw_admin_user()) { return; }
+        if (!atw_can_edit()) { wp_die('Only an ArchTMS administrator can manage the website.', 'Access denied', array('response'=>403)); }
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') { atw_handle_admin_post(); }
+    } elseif ($section === 'contact' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+        atw_handle_contact_post();
+    }
+    if (!defined('DONOTCACHEPAGE') && $section === 'admin') { define('DONOTCACHEPAGE', true); }
+});
+add_filter('template_include', function ($template) {
+    $section=atw_section();
+    if (!$section) { return $template; }
+    return ATW_DIR . 'templates/' . ($section === 'admin' ? 'admin.php' : 'public.php');
+}, 9999);
+
+function atw_uploaded_image($name) {
+    if (empty($_FILES[$name]['name'])) { return ''; }
+    if ((int) ($_FILES[$name]['size'] ?? 0) > 5 * 1024 * 1024) { return new WP_Error('image_size', 'Image must be smaller than 5 MB.'); }
+    $allowed = array('image/jpeg','image/png','image/webp');
+    $check = wp_check_filetype_and_ext($_FILES[$name]['tmp_name'], $_FILES[$name]['name']);
+    if (!in_array($check['type'] ?? '', $allowed, true)) { return new WP_Error('image_type', 'Upload a JPG, PNG or WebP image.'); }
+    require_once ABSPATH . 'wp-admin/includes/file.php';
+    $upload = wp_handle_upload($_FILES[$name], array('test_form'=>false,'mimes'=>array('jpg|jpeg'=>'image/jpeg','png'=>'image/png','webp'=>'image/webp')));
+    return !empty($upload['error']) ? new WP_Error('upload', $upload['error']) : esc_url_raw($upload['url']);
+}
+function atw_admin_redirect($message, $error=false) {
+    wp_safe_redirect(add_query_arg(array('notice'=>$message,'error'=>$error ? 1 : 0), atw_url('admin'))); exit;
+}
+function atw_handle_admin_post() {
+    if (!atw_can_edit()) { wp_die('Access denied', '', array('response'=>403)); }
+    check_admin_referer('atw_edit', 'atw_nonce');
+    $action = sanitize_key(wp_unslash($_POST['atw_action'] ?? ''));
+    if ($action === 'settings') {
+        $old=atw_config();
+        $new=array();
+        foreach (array('firm_name','tagline','email','phone','address','accent') as $key) {
+            $new[$key]=sanitize_text_field(wp_unslash($_POST[$key] ?? ''));
+        }
+        if (!is_email($new['email'])) { atw_admin_redirect('Enter a valid email address.', true); }
+        if (!preg_match('/^#[0-9a-fA-F]{6}$/', $new['accent'])) { $new['accent']='#bc744e'; }
+        foreach (array('intro','about') as $key) { $new[$key]=wp_kses_post(wp_unslash($_POST[$key] ?? '')); }
+        foreach (array('logo','hero') as $key) {
+            $new[$key]=esc_url_raw(wp_unslash($_POST[$key] ?? ''));
+            $uploaded=atw_uploaded_image($key.'_file');
+            if (is_wp_error($uploaded)) { atw_admin_redirect($uploaded->get_error_message(), true); }
+            if ($uploaded) { $new[$key]=$uploaded; }
+            if (!isset($_POST[$key]) && !$uploaded) { $new[$key]=$old[$key] ?? ''; }
+        }
+        update_option('atw_config', $new);
+        atw_admin_redirect('Website settings saved.');
+    }
+    $kind=sanitize_key(wp_unslash($_POST['kind'] ?? ''));
+    if (!in_array($kind, array('project','service','person'), true)) { atw_admin_redirect('Invalid content type.', true); }
+    $id=absint($_POST['id'] ?? 0);
+    if ($id && get_post_type($id) !== 'atw_'.$kind) { atw_admin_redirect('Invalid record.', true); }
+    if ($action === 'delete') {
+        if (!$id) { atw_admin_redirect('Invalid record.', true); }
+        wp_trash_post($id);
+        atw_admin_redirect('Record moved to trash.');
+    }
+    if ($action !== 'save') { atw_admin_redirect('Invalid action.', true); }
+    $title=sanitize_text_field(wp_unslash($_POST['title'] ?? ''));
+    if ($title === '') { atw_admin_redirect('A title is required.', true); }
+    $status = !empty($_POST['published']) ? 'publish' : 'draft';
+    $data=array('post_type'=>'atw_'.$kind,'post_status'=>$status,'post_title'=>$title,'post_content'=>wp_kses_post(wp_unslash($_POST['description'] ?? '')),'menu_order'=>intval($_POST['sort_order'] ?? 0));
+    if ($id) { $data['ID']=$id; }
+    $image=atw_uploaded_image('image_file');
+    if (is_wp_error($image)) { atw_admin_redirect($image->get_error_message(), true); }
+    $saved=wp_insert_post($data, true);
+    if (is_wp_error($saved)) { atw_admin_redirect($saved->get_error_message(), true); }
+    if (!$image) { $image=esc_url_raw(wp_unslash($_POST['image'] ?? '')); }
+    update_post_meta($saved, 'atw_image', $image);
+    if ($kind === 'project') { update_post_meta($saved, 'atw_location', sanitize_text_field(wp_unslash($_POST['location'] ?? ''))); }
+    if ($kind === 'person') { update_post_meta($saved, 'atw_role', sanitize_text_field(wp_unslash($_POST['role'] ?? ''))); }
+    atw_admin_redirect('Content saved.');
+}
+function atw_handle_contact_post() {
+    if (!empty($_POST['website'])) { wp_safe_redirect(add_query_arg('sent','yes',atw_url('contact'))); exit; }
+    if (!isset($_POST['atw_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['atw_nonce'])), 'atw_contact')) { wp_die('Please refresh the page and try again.', '', array('response'=>403)); }
+    $name=sanitize_text_field(wp_unslash($_POST['name'] ?? ''));
+    $email=sanitize_email(wp_unslash($_POST['email'] ?? ''));
+    $phone=sanitize_text_field(wp_unslash($_POST['phone'] ?? ''));
+    $message=sanitize_textarea_field(wp_unslash($_POST['message'] ?? ''));
+    if (!$name || !is_email($email) || !$message || strlen($message)>5000) { wp_safe_redirect(add_query_arg('sent','invalid',atw_url('contact'))); exit; }
+    $fingerprint=hash('sha256', (string) ($_SERVER['REMOTE_ADDR'] ?? '') . wp_salt('nonce'));
+    if (get_transient('atw_contact_'.$fingerprint)) { wp_safe_redirect(add_query_arg('sent','wait',atw_url('contact'))); exit; }
+    set_transient('atw_contact_'.$fingerprint, 1, MINUTE_IN_SECONDS);
+    $id=wp_insert_post(array('post_type'=>'atw_enquiry','post_status'=>'private','post_title'=>$name,'post_content'=>$message), true);
+    if (is_wp_error($id)) { wp_safe_redirect(add_query_arg('sent','failed',atw_url('contact'))); exit; }
+    update_post_meta($id, 'atw_email', $email); update_post_meta($id, 'atw_phone', $phone);
+    wp_mail(atw_value('email'), 'New website enquiry', "Name: {$name}\nEmail: {$email}\nPhone: {$phone}\n\n{$message}", array('Reply-To: '.$email));
+    wp_safe_redirect(add_query_arg('sent','yes',atw_url('contact'))); exit;
+}
