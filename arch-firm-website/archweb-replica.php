@@ -6,7 +6,7 @@ function atw_archweb_manifest(){return [
 '4line-logo.png'=>'f0a4267757a257035b7ddb51ab878c0bd7e20cc3','admin.css'=>'a145b27b16449f915a6dbd68df99946e808d1068','admin.html'=>'c572ab35649cb281e41f474434b2d737c56ea828','admin.js'=>'54dffb5e0c97f93bf19d4c338f04bc5f2dad55b8','agbps-auditorium.html'=>'7d714668793496f41c098b20ab2def02a44e028d','anganwadi.svg'=>'4ef1129d31fd10287680146b1209b757fd555fe7','auditorium.svg'=>'45bbe4fc0f2188749622141e6aaf145f4a40750d','avinash-chirania-portrait.webp'=>'a7399300b1d093562a053669b1fc365575b0fc63','bank-interior.svg'=>'910799f7379f9ca297f2dc26d291d71c0078efbd','hero.webp'=>'b936a9c027d44c27afb55c84723986ec544818a1','index.html'=>'8b0cd604749f1a49baa07ab60e412da5f5fdaff9','indian-bank-interior.html'=>'63af072e272fbad5421aae4bb01e57a6c74535ee','model-anganwadi.html'=>'fc599c8780c8c98495924354070af9c757c88d8b','neha-kapoor-portrait.webp'=>'3d56f99db61c80db0c9c11dbafa8c38e7939a88a','rohan-mehta-portrait.webp'=>'3b0f0846189429489219449435b9ae36b7969eaa','site.js'=>'2162a0eb150a0347a8be564814442339fd639885','style.css'=>'1b31848aa2f966dab4711f82ee4ea7ef510453c8','tinsukia-warehouse.html'=>'48949b6eb100dff9b3752a32bb8996756732e514','warehouse.svg'=>'5b2a2291a946f82a43e24ccf78a3d27c3d054ae3'];}
 function atw_archweb_ready(){return get_option('atw_archweb_revision')===ATW_ARCHWEB_REV;}
 function atw_archweb_asset($name){$v=get_option('atw_archweb_asset_'.md5($name),'');return is_string($v)?base64_decode($v,true):false;}
-function atw_archweb_url($name){return add_query_arg(['atw_archweb_file'=>$name,'atw_v'=>'3.2.5'],home_url('/'));}
+function atw_archweb_url($name){return add_query_arg(['atw_archweb_file'=>$name,'atw_v'=>'3.2.6'],home_url('/'));}
 function atw_archweb_setup(){
  if(!current_user_can('manage_options')) wp_die('Access denied', '', ['response'=>403]);
  check_admin_referer('atw_archweb_install');
@@ -33,7 +33,7 @@ add_action('admin_post_atw_archweb_install','atw_archweb_setup');
 add_action('admin_menu',function(){add_submenu_page('atw-website','ArchWeb Setup','ArchWeb Setup','manage_options','atw-archweb-setup',function(){echo '<div class="wrap"><h1>ArchWeb repository design</h1><p>Source: bizskill17/ArchWeb · '.esc_html(ATW_ARCHWEB_REV).'</p><p>'.(atw_archweb_ready()?'Repository design installed.':'Install the original repository assets to activate the matching design. The previous website remains available until all files verify.').'</p><form method="post" action="'.esc_url(admin_url('admin-post.php')).'"><input type="hidden" name="action" value="atw_archweb_install">';wp_nonce_field('atw_archweb_install');submit_button('Download and activate repository design');echo '</form><p><a href="'.esc_url(atw_url('admin')).'">Open website content admin</a></p><p>Previous plugin records are retained separately. Live ChatGPT Sites database changes are not imported.</p></div>';});});
 function atw_archweb_defaults(){return json_decode(file_get_contents(__DIR__.'/archweb-defaults.json'),true);}
 function atw_archweb_social_defaults($v){
- if(is_array($v)&&isset($v['contact'])&&is_array($v['contact']))$v['contact']=array_merge(['linkedin'=>'','instagram'=>'','facebook'=>''],$v['contact']);return $v;
+ if(is_array($v)&&isset($v['contact'])&&is_array($v['contact']))$v['contact']=array_merge(['linkedin'=>'','instagram'=>'','facebook'=>'','whatsapp'=>''],$v['contact']);return $v;
 }
 function atw_archweb_content(){return atw_archweb_social_defaults(get_option('atw_archweb_content',atw_archweb_defaults()));}
 function atw_archweb_social_url($value,$key){
@@ -49,10 +49,22 @@ function atw_archweb_social_url($value,$key){
  if(!in_array($actual,[$host,'www.'.$host,'m.'.$host],true)||isset($parts['user'])||isset($parts['pass'])||isset($parts['port'])||empty(trim($parts['path']??'','/')))return '';
  return esc_url_raw($value,['https','http']);
 }
+function atw_archweb_whatsapp_number($value){
+ $value=trim($value);if($value==='')return '';
+ if(!preg_match('~^\+?[0-9 ()-]+$~D',$value))return '';
+ $digits=preg_replace('/\D/','',$value);
+ if(substr($digits,0,2)==='00')$digits=substr($digits,2);
+ elseif(substr($value,0,1)!=='+'){
+  if(strlen($digits)===11&&$digits[0]==='0')$digits=substr($digits,1);
+  if(strlen($digits)===10)$digits='91'.$digits;
+ }
+ return preg_match('/^[1-9][0-9]{7,14}$/D',$digits)?$digits:'';
+}
 function atw_archweb_clean($value,$key=''){
  if(is_array($value)){ $out=[];foreach($value as $k=>$v){$out[$k]=atw_archweb_clean($v,(string)$k);}return $out; }
  if(is_bool($value))return $value;
  if(!is_string($value))return '';
+ if($key==='whatsapp')return atw_archweb_whatsapp_number($value);
  if(in_array($key,['linkedin','instagram','facebook'],true))return atw_archweb_social_url($value,$key);
  if($key==='logoData')return preg_match('~^data:image/webp;base64,[A-Za-z0-9+/=]+$~D',$value)&&strlen($value)<=400000?$value:'';
  if(in_array($key,['image','href','logoPath'],true)){if(preg_match('~^(?:https?://|/[^/]|#[A-Za-z0-9_-]+$)~i',$value)||preg_match('~^[a-zA-Z0-9_-]+\.(?:html|svg|webp|png|jpe?g)$~D',$value))return preg_match('~^[a-zA-Z0-9_-]+\.(?:html|svg|webp|png|jpe?g)$~D',$value)?$value:esc_url_raw($value);return '';}
@@ -61,7 +73,7 @@ function atw_archweb_clean($value,$key=''){
 function atw_archweb_shape($value,$default){if(!is_array($default))return is_bool($default)?is_bool($value):is_string($value);if(!is_array($value))return false;if(array_values($default)===$default){if(!$default)return count($value)<=100&&array_values($value)===$value&&count(array_filter($value,function($v){return is_array($v)&&isset($v['title'],$v['eyebrow'],$v['body'])&&is_string($v['title'])&&is_string($v['eyebrow'])&&is_string($v['body']);}))===count($value);if(count($value)>100||array_values($value)!==$value)return false;foreach($value as $v)if(!atw_archweb_shape($v,$default[0]))return false;return true;}foreach($default as $k=>$v)if(!array_key_exists($k,$value)||!atw_archweb_shape($value[$k],$v))return false;return true;}
 add_action('rest_api_init',function(){register_rest_route('atw-archweb/v1','/content',[
  ['methods'=>'GET','permission_callback'=>'__return_true','callback'=>function(){return rest_ensure_response(atw_archweb_content());}],
- ['methods'=>'POST','permission_callback'=>function(){return current_user_can('manage_options');},'callback'=>function($r){$v=atw_archweb_social_defaults($r->get_json_params());if(strlen($r->get_body())>450000||!atw_archweb_shape($v,atw_archweb_defaults()))return new WP_Error('invalid_content','Content is invalid or too large.',['status'=>400]);foreach(['linkedin','instagram','facebook'] as $network){if(trim($v['contact'][$network])!==''&&atw_archweb_social_url($v['contact'][$network],$network)==='')return new WP_Error('invalid_social','Please enter a valid '.ucfirst($network).' profile URL or ID.',['status'=>400]);}update_option('atw_archweb_content',atw_archweb_clean($v),false);return ['ok'=>true];}]
+ ['methods'=>'POST','permission_callback'=>function(){return current_user_can('manage_options');},'callback'=>function($r){$v=atw_archweb_social_defaults($r->get_json_params());if(strlen($r->get_body())>450000||!atw_archweb_shape($v,atw_archweb_defaults()))return new WP_Error('invalid_content','Content is invalid or too large.',['status'=>400]);foreach(['linkedin','instagram','facebook'] as $network){if(trim($v['contact'][$network])!==''&&atw_archweb_social_url($v['contact'][$network],$network)==='')return new WP_Error('invalid_social','Please enter a valid '.ucfirst($network).' profile URL or ID.',['status'=>400]);}if(trim($v['contact']['whatsapp'])!==''&&atw_archweb_whatsapp_number($v['contact']['whatsapp'])==='')return new WP_Error('invalid_whatsapp','Please enter a valid WhatsApp number with country code.',['status'=>400]);update_option('atw_archweb_content',atw_archweb_clean($v),false);return ['ok'=>true];}]
 ]);});
 // Store project uploads in the WordPress Media Library, not in the content JSON.
 add_action('rest_api_init',function(){register_rest_route('atw-archweb/v1','/project-image',[
@@ -100,7 +112,7 @@ function atw_archweb_render($name){
  $html=preg_replace_callback('~\b(href|src)="([^"]*)"~',function($m){return $m[1].'="'.esc_attr(atw_archweb_link($m[2])).'"';},$html);
  $html=str_replace('<!--ADMIN_LINK-->','',$html);
  if($name==='index.html'){
-  $reviews=atw_reviews_html();if($reviews){$html=str_replace('<a href="#contact">Contact</a>','<a href="#reviews">Reviews</a><a href="#contact">Contact</a>',$html);$html=str_replace('</main>',$reviews.'</main>',$html);$html=str_replace('</head>','<link rel="stylesheet" href="'.esc_url(ATW_URL.'assets/reviews.css?v=3.2.5').'"></head>',$html);$html=str_replace('</body>','<script defer src="'.esc_url(ATW_URL.'assets/reviews.js?v=3.2.5').'"></script></body>',$html);}
+  $reviews=atw_reviews_html();if($reviews){$html=str_replace('<a href="#contact">Contact</a>','<a href="#reviews">Reviews</a><a href="#contact">Contact</a>',$html);$html=str_replace('</main>',$reviews.'</main>',$html);$html=str_replace('</head>','<link rel="stylesheet" href="'.esc_url(ATW_URL.'assets/reviews.css?v=3.2.6').'"></head>',$html);$html=str_replace('</body>','<script defer src="'.esc_url(ATW_URL.'assets/reviews.js?v=3.2.6').'"></script></body>',$html);}
  }
  if($name==='admin.html'){$html=str_replace('<button type="button" data-tab="sections"><span>08</span>','<button type="button" data-tab="reviews"><span>08</span> Reviews</button><button type="button" data-tab="sections"><span>09</span>',$html);$html=str_replace('data-tab="contact"><span>09</span>','data-tab="contact"><span>10</span>',$html);}
 
@@ -172,10 +184,11 @@ function atwSocial(contact){
  const icons={
   linkedin:`<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="22" rx="3.2" fill="#0A66C2"/><circle cx="6.2" cy="8" r="1.35" fill="#fff"/><rect x="5.05" y="10.05" width="2.3" height="7.9" fill="#fff" rx=".45"/><path d="M10 10.05h2.2v1.08c.58-.86 1.46-1.32 2.7-1.32 2.33 0 3.6 1.4 3.6 4.06v4.08h-2.36v-3.71c0-1.27-.45-2.13-1.69-2.13-1.08 0-1.77.73-2.06 1.43-.11.27-.14.64-.14 1.01v3.4H10z" fill="#fff"/></svg>`,
   instagram:`<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><defs><linearGradient id="atwInstaGrad" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#F58529"/><stop offset="35%" stop-color="#FEDA77"/><stop offset="60%" stop-color="#DD2A7B"/><stop offset="85%" stop-color="#8134AF"/><stop offset="100%" stop-color="#515BD4"/></linearGradient></defs><rect x="1.5" y="1.5" width="21" height="21" rx="5.3" fill="url(#atwInstaGrad)"/><rect x="6.35" y="6.35" width="11.3" height="11.3" rx="3.25" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="3.05" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="17.25" cy="6.95" r="1.15" fill="#fff"/></svg>`,
+  whatsapp:`<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="#25D366" d="M12 1a11 11 0 0 0-9.6 16.4L1 23l5.8-1.5A11 11 0 1 0 12 1Z"/><path fill="#fff" d="M8.4 6.1c-.5-.2-1.1 0-1.5.5-1.8 2 .1 5.6 2.1 7.6 2 2 5.7 4 7.7 2.1.5-.4.7-1 .5-1.5l-2.6-1.3c-.4-.2-.7 0-.9.3l-.8 1c-1.9-.8-3.3-2.2-4.1-4.1l1-.8c.3-.2.5-.5.3-.9L8.4 6.1Z"/></svg>`,
   facebook:`<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11" fill="#1877F2"/><path d="M13.45 20v-6.15h2.2l.33-2.56h-2.53V9.66c0-.74.2-1.25 1.27-1.25h1.36V6.12c-.24-.03-1.04-.1-1.99-.1-1.97 0-3.32 1.2-3.32 3.42v1.85H8.55v2.56h2.22V20z" fill="#fff"/></svg>`
  };
- for(const [key,label] of [['linkedin','LinkedIn'],['instagram','Instagram'],['facebook','Facebook']]){
-  if(!contact[key])continue;let url;try{url=new URL(contact[key]);if(!['https:','http:'].includes(url.protocol))continue;}catch{continue;}
+ for(const [key,label] of [['linkedin','LinkedIn'],['instagram','Instagram'],['facebook','Facebook'],['whatsapp','WhatsApp']]){
+  if(!contact[key])continue;let url;try{url=new URL(key==='whatsapp'?'https://wa.me/'+contact[key]:contact[key]);if(!['https:','http:'].includes(url.protocol))continue;}catch{continue;}
   const a=document.createElement('a');a.href=url.href;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',label);a.title=label;a.className='social-'+key;
   a.innerHTML=icons[key];row.append(a);
  }
@@ -251,7 +264,7 @@ editor.addEventListener('change',async event=>{
 JS;
  }
  if($file==='admin.js')$data.="\n".file_get_contents(__DIR__.'/assets/reviews-admin.js');
- if($file==='admin.js')$data=str_replace('input("Office address","contact.address",content.contact.address,true,true)', 'input("Office address","contact.address",content.contact.address,true,true)+input("LinkedIn ID or profile URL","contact.linkedin",content.contact.linkedin||"")+input("Instagram ID or profile URL","contact.instagram",content.contact.instagram||"")+input("Facebook ID or profile URL","contact.facebook",content.contact.facebook||"")', $data);
+ if($file==='admin.js')$data=str_replace('input("Office address","contact.address",content.contact.address,true,true)', 'input("Office address","contact.address",content.contact.address,true,true)+input("LinkedIn ID or profile URL","contact.linkedin",content.contact.linkedin||"")+input("Instagram ID or profile URL","contact.instagram",content.contact.instagram||"")+input("Facebook ID or profile URL","contact.facebook",content.contact.facebook||"")+input("WhatsApp No.","contact.whatsapp",content.contact.whatsapp||"")', $data);
  if($file==='admin.js')$data=str_replace('input("Portrait image path or URL",`team.${i}.image`,x.image)','atwImageUpload(x,i,"team","Portrait image")',$data);
  if($file==='admin.js')$data=str_replace('input("Description",`services.${i}.description`,x.description,true,true)', 'atwImageUpload(x,i,"services","Service image")+input("Description",`services.${i}.description`,x.description,true,true)', $data);
  $data='const atwResolve=v=>window.atwArchWeb.map[String(v||"").replace(/^\\//,"")]||v;' . "\n".$data;}
