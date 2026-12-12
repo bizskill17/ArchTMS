@@ -287,8 +287,14 @@ function banka_tms_app_current_user() {
     }
 
     $session_user = banka_tms_app_get_user($session_user_id);
-    if (!$session_user || empty($session_user->active) || !empty($session_user->wp_user_id)) {
-        // WordPress-linked/system users are not TaskPro application users.
+    if (!$session_user || empty($session_user->active)) {
+        banka_tms_app_clear_session();
+        return $cached = false;
+    }
+
+    // The primary WordPress administrator is also a valid TaskPro administrator.
+    // Other WordPress-linked/system profiles remain excluded from the app session.
+    if (!empty($session_user->wp_user_id) && (int) $session_user->wp_user_id !== banka_tms_app_primary_wp_admin_id()) {
         banka_tms_app_clear_session();
         return $cached = false;
     }
@@ -381,7 +387,21 @@ function banka_tms_app_require_login() {
             $password = (string) wp_unslash($_POST['pwd'] ?? '');
             $row = $wpdb->get_row($wpdb->prepare("SELECT * FROM " . banka_tms_app_users_table() . " WHERE username=%s OR email=%s LIMIT 1", $login, $login));
             $user = banka_tms_app_user_object($row);
-            if (!$user || !$user->active || !wp_check_password($password, $user->password_hash, $user->ID)) {
+
+            // Fall back to the primary WordPress administrator when the profile
+            // row is missing or has not yet been migrated.
+            if (!$user) {
+                $wp_user = get_user_by('login', $login);
+                if (!$wp_user) { $wp_user = get_user_by('email', $login); }
+                if ($wp_user && in_array('administrator', (array) $wp_user->roles, true) && wp_check_password($password, $wp_user->user_pass, $wp_user->ID)) {
+                    $primary_id = banka_tms_app_primary_wp_admin_id();
+                    if ((int) $wp_user->ID === $primary_id) {
+                        $user = (object) array('ID' => $primary_id, 'active' => true, 'role' => 'Admin', 'wp_user_id' => $primary_id);
+                    }
+                }
+            }
+
+            if (!$user || empty($user->active) || empty($user->ID) || (!empty($user->password_hash) && !wp_check_password($password, $user->password_hash, $user->ID))) {
                 $message = 'Invalid username/email or password.';
             } else {
                 banka_tms_app_set_session($user->ID);
