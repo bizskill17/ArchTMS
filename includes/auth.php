@@ -396,7 +396,19 @@ function banka_tms_app_require_login() {
                 if ($wp_user && in_array('administrator', (array) $wp_user->roles, true) && wp_check_password($password, $wp_user->user_pass, $wp_user->ID)) {
                     $primary_id = banka_tms_app_primary_wp_admin_id();
                     if ((int) $wp_user->ID === $primary_id) {
-                        $user = (object) array('ID' => $primary_id, 'active' => true, 'role' => 'Admin', 'wp_user_id' => $primary_id);
+                        $profile_table = banka_tms_app_users_table();
+                        $profile_row = $wpdb->get_row($wpdb->prepare("SELECT * FROM {$profile_table} WHERE wp_user_id=%d OR username=%s OR email=%s LIMIT 1", $primary_id, $wp_user->user_login, $wp_user->user_email));
+                        if (!$profile_row) {
+                            $next_id = max(1, (int) $wpdb->get_var("SELECT COALESCE(MAX(user_id), 0) + 1 FROM {$profile_table}"));
+                            $wpdb->insert($profile_table, array(
+                                'user_id' => $next_id, 'wp_user_id' => $primary_id,
+                                'name' => $wp_user->display_name ?: $wp_user->user_login,
+                                'username' => $wp_user->user_login, 'email' => $wp_user->user_email,
+                                'password_hash' => $wp_user->user_pass, 'role' => 'Admin', 'active' => 1,
+                            ), array('%d','%d','%s','%s','%s','%s','%s','%d'));
+                        }
+                        $profile_row = $wpdb->get_row($wpdb->prepare("SELECT * FROM {$profile_table} WHERE wp_user_id=%d LIMIT 1", $primary_id));
+                        $user = banka_tms_app_user_object($profile_row);
                     }
                 }
             }
