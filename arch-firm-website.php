@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Architecture Firm Website
  * Description: Standalone architectural practice website and administrator content panel.
- * Version: 3.2.6
+ * Version: 1.1.1
  */
 if (!defined('ABSPATH')) { exit; }
 
@@ -10,7 +10,7 @@ define('ATW_DIR', plugin_dir_path(__FILE__));
 define('ATW_URL', plugin_dir_url(__FILE__));
 
 function atw_pages() {
-    return array('home' => 'Home', 'about' => 'About Us', 'projects' => 'Work', 'services' => 'Services', 'team' => 'Team', 'contact' => 'Contact', 'admin' => 'Website Admin');
+    return array('home' => 'Home', 'about' => 'About', 'projects' => 'Projects', 'services' => 'Services', 'team' => 'Team', 'contact' => 'Contact', 'admin' => 'Website Admin');
 }
 function atw_url($section = 'home') {
     $id = (int) get_option('atw_page_' . $section, 0);
@@ -23,7 +23,7 @@ function atw_activate() {
     foreach (atw_pages() as $key=>$title) {
         $existing_id=(int) get_option('atw_page_' . $key, 0);
         if ($existing_id && get_post_type($existing_id)==='page') { continue; }
-        $slug=$key==='home'?'firm-home':($key==='admin'?'admin':$key);
+        $slug=$key==='home'?'firm-home':($key==='admin'?'website-admin':$key);
         if (get_page_by_path($slug)) { $slug='arch-firm-' . $slug; }
         $id=wp_insert_post(array('post_type'=>'page','post_status'=>'publish','post_name'=>$slug,'post_title'=>$title,'post_content'=>''));
         if (!is_wp_error($id)) { update_option('atw_page_' . $key, $id); }
@@ -35,28 +35,6 @@ function atw_activate() {
     }
 }
 register_activation_hook(__FILE__, 'atw_activate');
-// Rename only the plugin-owned admin page; never overwrite another page.
-function atw_migrate_admin_slug() {
-    $id=(int) get_option('atw_page_admin',0);
-    $page=$id ? get_post($id) : null;
-    if (!$page || $page->post_type!=='page' || $page->post_name==='admin') return;
-    if (!in_array($page->post_name,array('website-admin','arch-firm-website-admin','arch-firm-admin'),true)) return;
-    $other=get_page_by_path('admin',OBJECT,'page');
-    if ($other && (int)$other->ID!==$id) return;
-    wp_update_post(array('ID'=>$id,'post_name'=>'admin'),true);
-}
-add_action('init','atw_migrate_admin_slug',20);
-add_action('template_redirect',function(){
-    $id=(int)get_option('atw_page_admin',0);
-    if (!$id || get_post_field('post_name',$id)!=='admin') return;
-    if (!in_array($_SERVER['REQUEST_METHOD'] ?? 'GET',array('GET','HEAD'),true)) return;
-    $path=untrailingslashit((string)wp_parse_url($_SERVER['REQUEST_URI'] ?? '',PHP_URL_PATH));
-    $old=untrailingslashit((string)wp_parse_url(home_url('/website-admin/'),PHP_URL_PATH));
-    if ($path===$old && !get_page_by_path('website-admin',OBJECT,'page')) {
-        nocache_headers(); wp_safe_redirect(get_permalink($id),301); exit;
-    }
-},-1);
-
 register_deactivation_hook(__FILE__, function () {
     $previous=get_option('atw_previous_front', array());
     if (get_option('show_on_front')==='page' && (int) get_option('page_on_front')===(int) get_option('atw_page_home')) {
@@ -70,6 +48,13 @@ add_action('admin_menu', function () {
         wp_safe_redirect(atw_url('admin'));
         exit;
     }, 'dashicons-admin-home', 26);
+    // Also expose the panel inside Banka TMS when that plugin is active.
+    if (function_exists('banka_tms_app_admin_menu') || isset($GLOBALS['admin_page_hooks']['banka-tms-app'])) {
+        add_submenu_page('banka-tms-app', 'Firm Website', 'Firm Website', 'manage_options', 'atw-website', function () {
+            wp_safe_redirect(atw_url('admin'));
+            exit;
+        });
+    }
 });
 
 add_action('init', function () {
@@ -137,22 +122,20 @@ function atw_handle_admin_post() {
     if ($action === 'settings') {
         $old=atw_config();
         $new=array();
-        foreach (array('firm_name','tagline','email','phone','address','accent','founder_name') as $key) {
+        foreach (array('firm_name','tagline','email','phone','address','accent') as $key) {
             $new[$key]=sanitize_text_field(wp_unslash($_POST[$key] ?? ''));
         }
         if (!is_email($new['email'])) { atw_admin_redirect('Enter a valid email address.', true); }
         if (!preg_match('/^#[0-9a-fA-F]{6}$/', $new['accent'])) { $new['accent']='#bc744e'; }
-        foreach (array('intro','about','founder_bio','process') as $key) { $new[$key]=wp_kses_post(wp_unslash($_POST[$key] ?? '')); }
-        foreach (array('logo','hero','founder_photo') as $key) {
+        foreach (array('intro','about') as $key) { $new[$key]=wp_kses_post(wp_unslash($_POST[$key] ?? '')); }
+        foreach (array('logo','hero') as $key) {
             $new[$key]=esc_url_raw(wp_unslash($_POST[$key] ?? ''));
             $uploaded=atw_uploaded_image($key.'_file');
             if (is_wp_error($uploaded)) { atw_admin_redirect($uploaded->get_error_message(), true); }
             if ($uploaded) { $new[$key]=$uploaded; }
             if (!isset($_POST[$key]) && !$uploaded) { $new[$key]=$old[$key] ?? ''; }
         }
-        $new['founder_video']=esc_url_raw(wp_unslash($_POST['founder_video'] ?? ''));
-        $new['hide_logo']=empty($_POST['hide_logo']) ? '' : '1';
-        update_option('atw_config', array_merge($old,$new));
+        update_option('atw_config', $new);
         atw_admin_redirect('Website settings saved.');
     }
     $kind=sanitize_key(wp_unslash($_POST['kind'] ?? ''));
@@ -197,5 +180,3 @@ function atw_handle_contact_post() {
     wp_mail(atw_value('email'), 'New website enquiry', "Name: {$name}\nEmail: {$email}\nPhone: {$phone}\n\n{$message}", array('Reply-To: '.$email));
     wp_safe_redirect(add_query_arg('sent','yes',atw_url('contact'))); exit;
 }
-
-require_once __DIR__ . "/archweb-replica.php";
