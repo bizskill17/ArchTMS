@@ -390,7 +390,7 @@ function banka_tms_app_require_login() {
 
             // Fall back to the primary WordPress administrator when the profile
             // row is missing or has not yet been migrated.
-            if (!$user) {
+            if (!$user || empty($user->active) || empty($user->password_hash) || !wp_check_password($password, $user->password_hash, $user->ID)) {
                 $wp_user = get_user_by('login', $login);
                 if (!$wp_user) { $wp_user = get_user_by('email', $login); }
                 if ($wp_user && in_array('administrator', (array) $wp_user->roles, true) && wp_check_password($password, $wp_user->user_pass, $wp_user->ID)) {
