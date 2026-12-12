@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Architecture Firm Website
  * Description: Standalone architectural practice website and administrator content panel.
- * Version: 1.1.1
+ * Version: 1.1.2
  */
 if (!defined('ABSPATH')) { exit; }
 
@@ -48,13 +48,6 @@ add_action('admin_menu', function () {
         wp_safe_redirect(atw_url('admin'));
         exit;
     }, 'dashicons-admin-home', 26);
-    // Also expose the panel inside Banka TMS when that plugin is active.
-    if (function_exists('banka_tms_app_admin_menu') || isset($GLOBALS['admin_page_hooks']['banka-tms-app'])) {
-        add_submenu_page('banka-tms-app', 'Firm Website', 'Firm Website', 'manage_options', 'atw-website', function () {
-            wp_safe_redirect(atw_url('admin'));
-            exit;
-        });
-    }
 });
 
 add_action('init', function () {
