@@ -12,7 +12,7 @@ $title=$project ? $project->post_title : (atw_pages()[$section] ?? 'Website');
 <meta charset="<?php bloginfo('charset'); ?>"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="<?php echo esc_attr(wp_strip_all_tags($section==='home' ? atw_value('intro') : ($project ? $project->post_content : $firm . ' - ' . $title))); ?>">
 <title><?php echo esc_html($title . ' | ' . $firm); ?></title>
-<link rel="stylesheet" href="<?php echo esc_url(ATW_URL.'assets/site.css'); ?>?v=1.1.1">
+<link rel="stylesheet" href="<?php echo esc_url(ATW_URL.'assets/site.css'); ?>?v=1.1.2">
 <style>:root{--accent:<?php echo esc_html(preg_match('/^#[0-9a-fA-F]{6}$/',atw_value('accent')) ? atw_value('accent') : '#bc744e'); ?>}</style>
 </head><body><header class="site-header"><a class="brand" href="<?php echo esc_url(atw_url()); ?>">
 <?php if (atw_value('logo')): ?><img src="<?php echo esc_url(atw_value('logo')); ?>" alt="<?php echo esc_attr($firm); ?>"><?php else: echo esc_html($firm); endif; ?></a>
