@@ -6,7 +6,7 @@ function atw_archweb_manifest(){return [
 '4line-logo.png'=>'f0a4267757a257035b7ddb51ab878c0bd7e20cc3','admin.css'=>'a145b27b16449f915a6dbd68df99946e808d1068','admin.html'=>'c572ab35649cb281e41f474434b2d737c56ea828','admin.js'=>'54dffb5e0c97f93bf19d4c338f04bc5f2dad55b8','agbps-auditorium.html'=>'7d714668793496f41c098b20ab2def02a44e028d','anganwadi.svg'=>'4ef1129d31fd10287680146b1209b757fd555fe7','auditorium.svg'=>'45bbe4fc0f2188749622141e6aaf145f4a40750d','avinash-chirania-portrait.webp'=>'a7399300b1d093562a053669b1fc365575b0fc63','bank-interior.svg'=>'910799f7379f9ca297f2dc26d291d71c0078efbd','hero.webp'=>'b936a9c027d44c27afb55c84723986ec544818a1','index.html'=>'8b0cd604749f1a49baa07ab60e412da5f5fdaff9','indian-bank-interior.html'=>'63af072e272fbad5421aae4bb01e57a6c74535ee','model-anganwadi.html'=>'fc599c8780c8c98495924354070af9c757c88d8b','neha-kapoor-portrait.webp'=>'3d56f99db61c80db0c9c11dbafa8c38e7939a88a','rohan-mehta-portrait.webp'=>'3b0f0846189429489219449435b9ae36b7969eaa','site.js'=>'2162a0eb150a0347a8be564814442339fd639885','style.css'=>'1b31848aa2f966dab4711f82ee4ea7ef510453c8','tinsukia-warehouse.html'=>'48949b6eb100dff9b3752a32bb8996756732e514','warehouse.svg'=>'5b2a2291a946f82a43e24ccf78a3d27c3d054ae3'];}
 function atw_archweb_ready(){return get_option('atw_archweb_revision')===ATW_ARCHWEB_REV;}
 function atw_archweb_asset($name){$v=get_option('atw_archweb_asset_'.md5($name),'');return is_string($v)?base64_decode($v,true):false;}
-function atw_archweb_url($name){return add_query_arg(['atw_archweb_file'=>$name,'atw_v'=>'3.2.9'],home_url('/'));}
+function atw_archweb_url($name){return add_query_arg(['atw_archweb_file'=>$name,'atw_v'=>'3.2.10'],home_url('/'));}
 function atw_archweb_setup(){
  if(!current_user_can('manage_options')) wp_die('Access denied', '', ['response'=>403]);
  check_admin_referer('atw_archweb_install');
@@ -111,8 +111,10 @@ function atw_archweb_render($name){
  $html=atw_archweb_asset($name);if(!is_string($html))return;
  $html=preg_replace_callback('~\b(href|src)="([^"]*)"~',function($m){return $m[1].'="'.esc_attr(atw_archweb_link($m[2])).'"';},$html);
  $html=str_replace('<!--ADMIN_LINK-->','',$html);
+ // Target the literal studio heading regardless of its original HTML tag or class.
+ $html=preg_replace('~>\s*(Contact the studio)\s*<~i','><span style="color:#000000!important;opacity:1!important;filter:none!important">$1</span><',$html);
  if($name==='index.html'){
-  $reviews=atw_reviews_html();if($reviews){$html=str_replace('<a href="#contact">Contact</a>','<a href="#reviews">Reviews</a><a href="#contact">Contact</a>',$html);$html=str_replace('</main>',$reviews.'</main>',$html);$html=str_replace('</head>','<link rel="stylesheet" href="'.esc_url(ATW_URL.'assets/reviews.css?v=3.2.9').'"></head>',$html);$html=str_replace('</body>','<script defer src="'.esc_url(ATW_URL.'assets/reviews.js?v=3.2.9').'"></script></body>',$html);}
+  $reviews=atw_reviews_html();if($reviews){$html=str_replace('<a href="#contact">Contact</a>','<a href="#reviews">Reviews</a><a href="#contact">Contact</a>',$html);$html=str_replace('</main>',$reviews.'</main>',$html);$html=str_replace('</head>','<link rel="stylesheet" href="'.esc_url(ATW_URL.'assets/reviews.css?v=3.2.10').'"></head>',$html);$html=str_replace('</body>','<script defer src="'.esc_url(ATW_URL.'assets/reviews.js?v=3.2.10').'"></script></body>',$html);}
  }
  if($name==='admin.html'){$html=str_replace('<button type="button" data-tab="sections"><span>08</span>','<button type="button" data-tab="reviews"><span>08</span> Reviews</button><button type="button" data-tab="sections"><span>09</span>',$html);$html=str_replace('data-tab="contact"><span>09</span>','data-tab="contact"><span>10</span>',$html);}
 
