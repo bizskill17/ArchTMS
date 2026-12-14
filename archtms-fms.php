@@ -2,7 +2,7 @@
 /**
  * Plugin Name: ArchTMS - Flow Management System
  * Description: Independent project workflow add-on for ArchTMS.
- * Version: 1.0.25
+ * Version: 1.0.26
  * Requires PHP: 7.4
  * Author: BizSkill
  */
@@ -48,3 +48,5 @@ function afms_scroll_script(){?><script src="<?php echo esc_url(plugins_url('sid
 function afms_step_history($x){echo '<div class="afms-history">';if(empty($x['history'])){echo '<p class="muted">No recorded updates yet.</p>';}else{echo '<div class="scroll"><table><thead><tr><th>Date &amp; Time</th><th>Updated By</th><th>Previous Status</th><th>New Status</th><th>Approval</th><th>Remarks</th></tr></thead><tbody>';foreach(array_reverse($x['history']) as $h){echo '<tr>';foreach(['at','by','from','to','decision','remarks'] as $k){$v=$h[$k]??'';if($k==='at'&&$v)$v=date('d/m/Y H:i:s',strtotime($v));echo '<td>'.esc_html($v).'</td>';}echo '</tr>';}echo '</tbody></table></div>';}echo '</div>';}
 
 function afms_last_update($x){$history=$x['history']??[];if(!is_array($history)||!$history)return '—';$last=end($history);$at=$last['at']??'';if(!is_string($at)||!preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/D',$at))return '—';return substr($at,8,2).'/'.substr($at,5,2).'/'.substr($at,0,4).' '.substr($at,11);}
+
+function afms_missing_step_fields($s){$a=['assign'=>0,'due'=>0,'approver'=>0];foreach($s as $m)foreach($m['steps'] as $x){if($x['status']==='Completed')continue;if(empty($x['assignee']))$a['assign']++;if(empty($x['due']))$a['due']++;if(empty($x['approver']))$a['approver']++;}return $a;}
