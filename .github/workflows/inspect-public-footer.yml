@@ -23,4 +23,6 @@ jobs:
               print('Heading markup:',html[max(0,match.start()-250):match.end()+250])
           for match in re.finditer(r'<footer\b[^>]*>',html,re.I):
               print('Footer opening:',match.group())
+          for footer in re.findall(r'<footer\b.*?</footer>',html,re.I|re.S):
+              print('Footer markup:',footer[:10000])
           PY
