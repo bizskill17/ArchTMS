@@ -6,7 +6,7 @@ function atw_archweb_manifest(){return [
 '4line-logo.png'=>'f0a4267757a257035b7ddb51ab878c0bd7e20cc3','admin.css'=>'a145b27b16449f915a6dbd68df99946e808d1068','admin.html'=>'c572ab35649cb281e41f474434b2d737c56ea828','admin.js'=>'54dffb5e0c97f93bf19d4c338f04bc5f2dad55b8','agbps-auditorium.html'=>'7d714668793496f41c098b20ab2def02a44e028d','anganwadi.svg'=>'4ef1129d31fd10287680146b1209b757fd555fe7','auditorium.svg'=>'45bbe4fc0f2188749622141e6aaf145f4a40750d','avinash-chirania-portrait.webp'=>'a7399300b1d093562a053669b1fc365575b0fc63','bank-interior.svg'=>'910799f7379f9ca297f2dc26d291d71c0078efbd','hero.webp'=>'b936a9c027d44c27afb55c84723986ec544818a1','index.html'=>'8b0cd604749f1a49baa07ab60e412da5f5fdaff9','indian-bank-interior.html'=>'63af072e272fbad5421aae4bb01e57a6c74535ee','model-anganwadi.html'=>'fc599c8780c8c98495924354070af9c757c88d8b','neha-kapoor-portrait.webp'=>'3d56f99db61c80db0c9c11dbafa8c38e7939a88a','rohan-mehta-portrait.webp'=>'3b0f0846189429489219449435b9ae36b7969eaa','site.js'=>'2162a0eb150a0347a8be564814442339fd639885','style.css'=>'1b31848aa2f966dab4711f82ee4ea7ef510453c8','tinsukia-warehouse.html'=>'48949b6eb100dff9b3752a32bb8996756732e514','warehouse.svg'=>'5b2a2291a946f82a43e24ccf78a3d27c3d054ae3'];}
 function atw_archweb_ready(){return get_option('atw_archweb_revision')===ATW_ARCHWEB_REV;}
 function atw_archweb_asset($name){$v=get_option('atw_archweb_asset_'.md5($name),'');return is_string($v)?base64_decode($v,true):false;}
-function atw_archweb_url($name){return add_query_arg(['atw_archweb_file'=>$name,'atw_v'=>'3.2.12'],home_url('/'));}
+function atw_archweb_url($name){return add_query_arg(['atw_archweb_file'=>$name,'atw_v'=>'3.2.13'],home_url('/'));}
 function atw_archweb_setup(){
  if(!current_user_can('manage_options')) wp_die('Access denied', '', ['response'=>403]);
  check_admin_referer('atw_archweb_install');
@@ -111,12 +111,8 @@ function atw_archweb_render($name){
  $html=atw_archweb_asset($name);if(!is_string($html))return;
  $html=preg_replace_callback('~\b(href|src)="([^"]*)"~',function($m){return $m[1].'="'.esc_attr(atw_archweb_link($m[2])).'"';},$html);
  $html=str_replace('<!--ADMIN_LINK-->','',$html);
- // Target the literal studio heading regardless of its original HTML tag or class.
- // Replace the original studio label with an independently styled element, preserving its surrounding layout.
- $html=preg_replace_callback('~<([a-z][a-z0-9]*)\\b([^>]*)>\\s*CONTACT\\s+THE\\s+STUDIO\\s*</\\1\\s*>~i',function($m){return '<'.$m[1].$m[2].'><span class="atw-studio-heading" style="color:#000000!important;-webkit-text-fill-color:#000000!important;opacity:1!important;font-size:13px!important;font-weight:600!important;letter-spacing:1px!important">CONTACT THE STUDIO</span></'.$m[1].'>';},$html,1);
- $html=str_replace('</head>','<style>html body .atw-studio-heading{color:#000!important;-webkit-text-fill-color:#000!important;opacity:1!important;font-size:13px!important;font-weight:600!important;letter-spacing:1px!important}html body footer .footer-contact,html body .site-footer .footer-contact{opacity:1!important}html body footer .footer-contact :not(svg):not(path),html body .site-footer .footer-contact :not(svg):not(path){color:#000!important;-webkit-text-fill-color:#000!important;opacity:1!important}</style></head>',$html);
  if($name==='index.html'){
-  $reviews=atw_reviews_html();if($reviews){$html=str_replace('<a href="#contact">Contact</a>','<a href="#reviews">Reviews</a><a href="#contact">Contact</a>',$html);$html=str_replace('</main>',$reviews.'</main>',$html);$html=str_replace('</head>','<link rel="stylesheet" href="'.esc_url(ATW_URL.'assets/reviews.css?v=3.2.12').'"></head>',$html);$html=str_replace('</body>','<script defer src="'.esc_url(ATW_URL.'assets/reviews.js?v=3.2.12').'"></script></body>',$html);}
+  $reviews=atw_reviews_html();if($reviews){$html=str_replace('<a href="#contact">Contact</a>','<a href="#reviews">Reviews</a><a href="#contact">Contact</a>',$html);$html=str_replace('</main>',$reviews.'</main>',$html);$html=str_replace('</head>','<link rel="stylesheet" href="'.esc_url(ATW_URL.'assets/reviews.css?v=3.2.13').'"></head>',$html);$html=str_replace('</body>','<script defer src="'.esc_url(ATW_URL.'assets/reviews.js?v=3.2.13').'"></script></body>',$html);}
  }
  if($name==='admin.html'){$html=str_replace('<button type="button" data-tab="sections"><span>08</span>','<button type="button" data-tab="reviews"><span>08</span> Reviews</button><button type="button" data-tab="sections"><span>09</span>',$html);$html=str_replace('data-tab="contact"><span>09</span>','data-tab="contact"><span>10</span>',$html);}
 
@@ -154,8 +150,8 @@ footer :is(.footer-brand,.footer-contact),.site-footer :is(.footer-brand,.footer
 footer .footer-top-arrow,.site-footer .footer-top-arrow{color:#302B24!important;border-color:#302B24!important;opacity:1}
 footer .footer-top-arrow svg,.site-footer .footer-top-arrow svg,footer .footer-top-arrow svg path,.site-footer .footer-top-arrow svg path{color:#302B24!important;stroke:#302B24!important;fill:none!important;opacity:1}
 footer .footer-top-arrow:hover,.site-footer .footer-top-arrow:hover{background:#302B2412}
-/* Studio heading must remain black on sandstone. */
-footer .footer-contact :is(.label,.eyebrow,.footer-label,small,h2,h3,h4,strong,b),.site-footer .footer-contact :is(.label,.eyebrow,.footer-label,small,h2,h3,h4,strong,b),footer .footer-contact > :first-child,.site-footer .footer-contact > :first-child{color:#000!important;opacity:1!important}
+/* The original ArchWeb heading is generated by the address pseudo-element. */
+footer#contact .footer-contact::before{color:#000000!important;-webkit-text-fill-color:#000000!important;opacity:1!important;font-size:13px!important;font-weight:600!important;letter-spacing:1px!important}
 /* 2.6.0: persistent public navigation; keep section targets below the header. */
 html{scroll-padding-top:112px}
 .hero nav,.detail-hero nav{position:fixed;top:0;left:0;right:0;width:100%;z-index:1000;min-height:104px;padding:16px 6%;background:#c8d1c0;color:#263127;border:0;box-shadow:0 2px 14px #0002}
