@@ -605,7 +605,7 @@ function banka_tms_app_get_task_activity() {
 }
 
 function banka_tms_app_update_task() {
-    check_ajax_referer('banka_tms_app_nonce', 'nonce');
+    banka_tms_app_check_ajax_nonce();
     if (!function_exists('banka_tms_app_is_logged_in') || !banka_tms_app_is_logged_in()) {
         wp_send_json_error(array('message' => 'Please log in again and retry'));
     }
@@ -679,7 +679,7 @@ function banka_tms_app_update_task() {
 }
 
 function banka_tms_app_delete_task() {
-    check_ajax_referer('banka_tms_app_nonce', 'nonce');
+    banka_tms_app_check_ajax_nonce();
     if (!current_user_can('manage_options')) {
         wp_send_json_error(array('message' => 'Access denied'));
     }
@@ -699,7 +699,7 @@ function banka_tms_app_delete_task() {
 }
 
 function banka_tms_app_create_user() {
-    check_ajax_referer('banka_tms_app_nonce', 'nonce');
+    banka_tms_app_check_ajax_nonce();
     if (!banka_tms_app_can_manage()) { wp_send_json_error(array('message' => 'Access denied')); }
     global $wpdb;
     $table = banka_tms_app_users_table();
@@ -733,7 +733,7 @@ function banka_tms_app_create_user() {
 }
 
 function banka_tms_app_update_user() {
-    check_ajax_referer('banka_tms_app_nonce', 'nonce');
+    banka_tms_app_check_ajax_nonce();
     if (!banka_tms_app_can_manage()) { wp_send_json_error(array('message' => 'Access denied')); }
     global $wpdb;
     $table = banka_tms_app_users_table();
@@ -793,7 +793,7 @@ function banka_tms_app_delete_user() {
 }
 
 function banka_tms_app_toggle_user_status() {
-    check_ajax_referer('banka_tms_app_nonce', 'nonce');
+    banka_tms_app_check_ajax_nonce();
     if (!banka_tms_app_can_manage()) { wp_send_json_error(array('message' => 'Access denied')); }
     global $wpdb;
     $user_id = absint($_POST['user_id'] ?? 0);
@@ -807,7 +807,7 @@ function banka_tms_app_toggle_user_status() {
 }
 
 function banka_tms_app_save_designation() {
-    check_ajax_referer('banka_tms_app_nonce', 'nonce');
+    banka_tms_app_check_ajax_nonce();
     if (!current_user_can('manage_options')) {
         wp_send_json_error(array('message' => 'Access denied'));
     }
@@ -829,7 +829,7 @@ function banka_tms_app_save_designation() {
 }
 
 function banka_tms_app_update_designation() {
-    check_ajax_referer('banka_tms_app_nonce', 'nonce');
+    banka_tms_app_check_ajax_nonce();
     if (!current_user_can('manage_options')) {
         wp_send_json_error(array('message' => 'Access denied'));
     }
@@ -922,7 +922,7 @@ function banka_tms_app_save_category() {
 }
 
 function banka_tms_app_update_category() {
-    check_ajax_referer('banka_tms_app_nonce', 'nonce');
+    banka_tms_app_check_ajax_nonce();
     if (!current_user_can('manage_options')) { wp_send_json_error(array('message'=>'Access denied')); }
     global $wpdb;
     $id=absint($_POST['category_id'] ?? 0);
@@ -972,7 +972,7 @@ function banka_tms_app_delete_category() {
 
 
 function banka_tms_app_list_categories() {
-    check_ajax_referer('banka_tms_app_nonce', 'nonce');
+    banka_tms_app_check_ajax_nonce();
     if (!current_user_can('manage_options')) {
         wp_send_json_error(array('message' => 'Access denied'));
     }
@@ -984,7 +984,7 @@ function banka_tms_app_list_categories() {
 
 
 function banka_tms_app_save_task_master() {
-    check_ajax_referer('banka_tms_app_nonce', 'nonce');
+    banka_tms_app_check_ajax_nonce();
     if (!current_user_can('manage_options')) {
         wp_send_json_error(array('message' => 'Access denied'));
     }
@@ -1009,7 +1009,7 @@ function banka_tms_app_save_task_master() {
 }
 
 function banka_tms_app_update_task_master() {
-    check_ajax_referer('banka_tms_app_nonce', 'nonce');
+    banka_tms_app_check_ajax_nonce();
     if (!current_user_can('manage_options')) {
         wp_send_json_error(array('message' => 'Access denied'));
     }
@@ -1442,7 +1442,7 @@ function banka_tms_app_project_master_table($master) {
 }
 
 function banka_tms_app_save_project_master_item() {
-    check_ajax_referer('banka_tms_app_nonce', 'nonce');
+    banka_tms_app_check_ajax_nonce();
     if (!current_user_can('manage_options')) { wp_send_json_error(array('message' => 'Access denied')); }
     global $wpdb;
     $master = sanitize_key(wp_unslash($_POST['master'] ?? ''));

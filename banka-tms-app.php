@@ -2,7 +2,7 @@
 /*
 Plugin Name: Banka TMS App
 Description: Recreates the Banka TMS workflow as a WordPress plugin with app-style pages and blank-template rendering.
-Version: 3.0.74
+Version: 3.0.75
 Author: Copilot
 */
 
@@ -10,7 +10,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('BANKA_TMS_APP_VERSION', '3.0.74');
+define('BANKA_TMS_APP_VERSION', '3.0.75');
 define('BANKA_TMS_APP_DIR', plugin_dir_path(__FILE__));
 define('BANKA_TMS_APP_URL', plugin_dir_url(__FILE__));
 
@@ -140,6 +140,41 @@ function banka_tms_app_is_app_page() {
     return is_page($page_ids) || is_page($slugs);
 }
 
+/**
+ * AJAX CSRF token bound to the independently authenticated ArchTMS session.
+ * WordPress admin login state must not change the token for an ArchTMS user.
+ */
+function banka_tms_app_session_nonce($tick) {
+    if (!banka_tms_app_is_logged_in()) { return ''; }
+    $name = banka_tms_app_session_cookie_name();
+    $cookie = isset($_COOKIE[$name]) ? (string) wp_unslash($_COOKIE[$name]) : '';
+    if ($cookie === '') { return ''; }
+    return hash_hmac('sha256', 'archtms-ajax|' . (int) $tick . '|' . banka_tms_app_current_user_id() . '|' . $cookie, wp_salt('nonce'));
+}
+
+function banka_tms_app_ajax_nonce() {
+    $token = banka_tms_app_session_nonce((int) floor(time() / (12 * HOUR_IN_SECONDS)));
+    return $token !== '' ? $token : wp_create_nonce('banka_tms_app_nonce');
+}
+
+function banka_tms_app_check_ajax_nonce() {
+    $nonce = isset($_POST['nonce']) && is_string($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
+    $valid = false;
+    if ($nonce !== '' && banka_tms_app_is_logged_in()) {
+        $tick = (int) floor(time() / (12 * HOUR_IN_SECONDS));
+        foreach (array($tick, $tick - 1) as $period) {
+            $expected = banka_tms_app_session_nonce($period);
+            if ($expected !== '' && hash_equals($expected, $nonce)) { $valid = true; break; }
+        }
+    } elseif ($nonce !== '' && is_user_logged_in()) {
+        // Preserve native WordPress authenticated admin operations.
+        $valid = (bool) wp_verify_nonce($nonce, 'banka_tms_app_nonce');
+    }
+    if (!$valid) {
+        wp_send_json_error(array('message' => 'Security token expired or invalid. Refresh the page and sign in again if needed.'), 403);
+    }
+}
+
 function banka_tms_app_enqueue_assets() {
     if (!banka_tms_app_is_app_page()) {
         return;
@@ -181,7 +216,7 @@ function banka_tms_app_enqueue_assets() {
         'taskPdfUrl' => admin_url('admin-post.php'),
         'taskPdfNonce' => wp_create_nonce('banka_tms_task_pdf'),
         'actionLogPdfNonce' => wp_create_nonce('banka_tms_action_log_pdf'),
-        'nonce' => wp_create_nonce('banka_tms_app_nonce'),
+        'nonce' => banka_tms_app_ajax_nonce(),
         'categories' => array_values(array_map('strval', $category_names)),
         'taskMasters' => array_values(array_map('strval', $task_master_names)),
         'projects' => array_values(array_map('strval', $project_names)),

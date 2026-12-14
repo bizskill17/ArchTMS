@@ -509,7 +509,7 @@ function banka_tms_process_pending_reminders() {
  * WP-Cron event remains as a fallback.
  */
 function banka_tms_app_run_internal_scheduler_ajax() {
-    check_ajax_referer('banka_tms_app_nonce', 'nonce');
+    banka_tms_app_check_ajax_nonce();
     if (!function_exists('banka_tms_app_is_logged_in') || !banka_tms_app_is_logged_in()) {
         wp_send_json_error(array('message' => 'Session expired.'), 403);
     }

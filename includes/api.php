@@ -140,7 +140,7 @@ function banka_tms_app_save_task() {
 }
 
 function banka_tms_app_list_tasks() {
-    check_ajax_referer('banka_tms_app_nonce', 'nonce');
+    banka_tms_app_check_ajax_nonce();
     if (!current_user_can('manage_options')) {
         wp_send_json_error(array('message' => 'Access denied'));
     }
@@ -160,7 +160,7 @@ function banka_tms_app_list_tasks() {
 }
 
 function banka_tms_app_list_users() {
-    check_ajax_referer('banka_tms_app_nonce', 'nonce');
+    banka_tms_app_check_ajax_nonce();
     if (!current_user_can('manage_options')) {
         wp_send_json_error(array('message' => 'Access denied'));
     }

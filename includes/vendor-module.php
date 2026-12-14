@@ -7,7 +7,7 @@ add_action('wp_ajax_banka_tms_app_save_vendor', 'banka_tms_app_save_vendor');
 add_action('wp_ajax_banka_tms_app_list_vendors', 'banka_tms_app_list_vendors');
 
 function banka_tms_app_save_vendor() {
-    check_ajax_referer('banka_tms_app_nonce', 'nonce');
+    banka_tms_app_check_ajax_nonce();
     if (!current_user_can('manage_options')) {
         wp_send_json_error(array('message' => 'Access denied'));
     }
@@ -29,7 +29,7 @@ function banka_tms_app_save_vendor() {
 }
 
 function banka_tms_app_list_vendors() {
-    check_ajax_referer('banka_tms_app_nonce', 'nonce');
+    banka_tms_app_check_ajax_nonce();
     if (!current_user_can('manage_options')) {
         wp_send_json_error(array('message' => 'Access denied'));
     }
