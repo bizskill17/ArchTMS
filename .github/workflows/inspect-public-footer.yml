@@ -25,4 +25,10 @@ jobs:
               print('Footer opening:',match.group())
           for footer in re.findall(r'<footer\b.*?</footer>',html,re.I|re.S):
               print('Footer markup:',footer[:10000])
+          from html import unescape
+          for link in re.findall(r'<link[^>]+href="([^"]+)"',html,re.I):
+              if 'style.css' in link:
+                  css=urllib.request.urlopen(urllib.request.Request(unescape(link),headers={'User-Agent':'Mozilla/5.0'}),timeout=30).read().decode('utf-8','replace')
+                  for rule in re.findall(r'[^{}]*\{[^{}]*\}',css):
+                      if 'footer-contact' in rule and ('before' in rule or 'content:' in rule): print('Heading CSS:',rule.strip())
           PY
