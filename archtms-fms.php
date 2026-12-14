@@ -2,7 +2,7 @@
 /**
  * Plugin Name: ArchTMS - Flow Management System
  * Description: Independent project workflow add-on for ArchTMS.
- * Version: 1.0.42
+ * Version: 1.0.43
  * Requires PHP: 7.4
  * Author: BizSkill
  */
@@ -31,7 +31,7 @@ function afms_menu(){
 }
 function afms_nav_script($slug){$enabled=afms_enabled();$admin=afms_admin();if(!$enabled&&!$admin)return;$links=[];if($enabled){foreach(afms_menu() as $key=>$item)$links[]=[$item[0],afms_url($key),$item[1]];} $settings=$admin&&$slug==='tms-settings';?>
 <script>(function(){const nav=document.querySelector('.banka-tms-nav');const links=<?php echo wp_json_encode($links,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT);?>;if(nav&&links.length&&!document.getElementById('afms-nav')){const box=document.createElement('div');box.id='afms-nav';const h=document.createElement('div');h.textContent='FMS – Flow Management System';h.style.cssText='font-size:12px;font-weight:700;padding:12px 8px 5px';box.append(h);for(const [label,url,icon] of links){const a=document.createElement('a');a.className='banka-tms-nav-item';a.href=url;const i=document.createElement("span");i.className="banka-tms-nav-icon";i.setAttribute("aria-hidden","true");i.textContent=icon;const t=document.createElement("span");t.textContent=label;a.append(i,t);box.append(a);}nav.append(box);}<?php if($settings):?>const section=document.querySelector('.banka-tms-settings-page');if(section){const a=document.createElement('a');a.href=<?php echo wp_json_encode(afms_url('settings'));?>;a.textContent='FMS – Add-on Settings';a.style.cssText='display:inline-block;padding:12px;margin:10px 0;background:#eaf0ff;border-radius:8px;color:#233b75';section.prepend(a);}<?php endif;?>})();</script><?php }
-add_action('template_redirect',function(){if(!isset($_GET['archfms'])||!is_page('tms-dashboard')||!afms_ready())return;nocache_headers();if(!defined('DONOTCACHEPAGE'))define('DONOTCACHEPAGE',true);banka_tms_app_require_login();$view=sanitize_key($_GET['archfms']);$legacy=['mine'=>'pending','approvals'=>'pending','overdue'=>'pending','progress'=>'dashboard'];if(isset($legacy[$view])){$view=$legacy[$view];if($_SERVER['REQUEST_METHOD']!=='POST'){wp_safe_redirect(afms_url($view));exit;}}if(!in_array($view,['flows','templates','settings','dashboard','pending','upcoming'],true))wp_die('Unknown view.');if(($view==='settings'||$view==='templates')&&!afms_admin())wp_die('Access denied.',403);if($view!=='settings'&&!afms_enabled())wp_die('FMS is disabled.');if($view==='templates'&&isset($_GET['download_pdf'])&&$_SERVER['REQUEST_METHOD']==='GET'){afms_template_pdf(absint($_GET['download_pdf']));exit;}$error='';if($_SERVER['REQUEST_METHOD']==='POST'){afms_check();try{afms_post($view);$target=sanitize_key($_POST['op']??'')==='save_as_template'?'templates':$view;wp_safe_redirect(afms_url($target,in_array($target,['pending','upcoming'],true)?afms_report_filters():[]),303);exit;}catch(Exception $e){$error=$e->getMessage();}}require __DIR__.'/screen.php';exit;},-100);
+add_action('template_redirect',function(){if(!isset($_GET['archfms'])||!is_page('tms-dashboard')||!afms_ready())return;nocache_headers();if(!defined('DONOTCACHEPAGE'))define('DONOTCACHEPAGE',true);banka_tms_app_require_login();$view=sanitize_key($_GET['archfms']);$legacy=['mine'=>'pending','approvals'=>'pending','overdue'=>'pending','progress'=>'dashboard'];if(isset($legacy[$view])){$view=$legacy[$view];if($_SERVER['REQUEST_METHOD']!=='POST'){wp_safe_redirect(afms_url($view));exit;}}if(!in_array($view,['flows','templates','settings','dashboard','pending','upcoming'],true))wp_die('Unknown view.');if(($view==='settings'||$view==='templates')&&!afms_admin())wp_die('Access denied.',403);if($view!=='settings'&&!afms_enabled())wp_die('FMS is disabled.');if($view==='templates'&&isset($_GET['download_pdf'])&&$_SERVER['REQUEST_METHOD']==='GET'){afms_template_pdf(absint($_GET['download_pdf']));exit;}if($view==='flows'&&isset($_GET['download_pdf'])&&$_SERVER['REQUEST_METHOD']==='GET'){afms_flow_pdf(absint($_GET['download_pdf']));exit;}$error='';if($_SERVER['REQUEST_METHOD']==='POST'){afms_check();try{afms_post($view);$target=sanitize_key($_POST['op']??'')==='save_as_template'?'templates':$view;wp_safe_redirect(afms_url($target,in_array($target,['pending','upcoming'],true)?afms_report_filters():[]),303);exit;}catch(Exception $e){$error=$e->getMessage();}}require __DIR__.'/screen.php';exit;},-100);
 function afms_post($view){global $wpdb;$op=sanitize_key($_POST['op']??'');$id=absint($_POST['record']??0);$admin=afms_admin();if($view==='settings'&&$admin&&$op==='enable'){update_option('archfms_enabled',empty($_POST['enabled'])?'0':'1');return;}if(!afms_enabled())throw new Exception('Disabled.');$t=afms_table('templates');$f=afms_table('flows');if($admin&&$view==='templates'&&$op==='toggle'){$r=afms_row('templates',$id);if(!$r)throw new Exception('Template missing.');if($wpdb->update($t,['active'=>1-(int)$r->active],['id'=>$id])===false)throw new Exception('Save failed.');return;}
 if($admin&&$view==='flows'&&$op==='edit_flow'){
 $r=afms_row('flows',$id);if(!$r||$r->closed)throw new Exception('Only active flows can be edited.');
@@ -85,4 +85,38 @@ function afms_template_pdf($id){
    }$y-=18;
  }
  $pdf->output('Template-'.sanitize_file_name($r->name).'.pdf');
+}
+
+function afms_flow_pdf($id){
+ if(!afms_enabled())wp_die('Access denied.',403);
+ $r=afms_row('flows',$id);if(!$r)wp_die('Project flow not found.',404);$structure=afms_read($r);if(!afms_visible($structure))wp_die('Access denied.',403);$projects=afms_projects();$project=$projects[$r->project_id]->project_name??'Project flow';
+ if(!class_exists('Banka_TMS_Simple_PDF'))wp_die('The ArchTMS PDF engine is unavailable. Please update the main ArchTMS plugin.');
+ $pdf=new Banka_TMS_Simple_PDF();$users=afms_users();$structure=afms_read($r);$stats=afms_stats($structure);
+ $blue=[54,94,170];$ink=[32,48,71];$grid=[203,210,226];$widths=[30,180,92,92,76,80,92,112];$y=0;$page=0;
+ $page_header=function()use($pdf,$r,$project,$stats,$blue,$ink,&$y,&$page){
+   if($page)$pdf->new_page();$page++;
+   $pdf->text(44,550,'ArchTMS | Project Flow',18,true,$blue);
+   $pdf->text(44,530,'Milestones: '.$stats['milestones'].'   |   Steps: '.$stats['total'].'   |   '.($r->closed?'Closed':'Active').'   |   Completed: '.$stats['done'].'/'.$stats['total'],10,false,$ink);
+   $pdf->line(44,519,798,519,$blue);$y=507;
+   foreach($pdf->wrap($project,740,13) as $line){if($y<90)break;$pdf->text(44,$y,$line,13,true,$ink);$y-=17;}
+   $y-=10;$pdf->text(44,27,'FMS - Flow Management System',8,false,$ink);$pdf->text(751,27,'Page '.$page,8,false,$ink);
+ };
+ $table_header=function()use($pdf,$widths,$blue,&$y){$x=44;foreach(['No.','Step','Assignee','Approver','Due Date','Status','Updated','Remarks'] as $i=>$caption){$pdf->rect($x,$y-24,$widths[$i],24,$blue,[255,255,255]);$pdf->text($x+5,$y-15,$caption,9,true,[255,255,255]);$x+=$widths[$i];}$y-=24;};
+ $page_header();
+ foreach($structure as $mi=>$m){
+   $titleLines=$pdf->wrap(($mi+1).'. '.$m['name'],735,12);
+   $heading=function($continuation=false)use($pdf,$titleLines,$ink,&$y,$page_header,$table_header){
+     if($continuation)$pdf->text(44,$y,'Milestone continued',11,true,$ink);
+     else{foreach($titleLines as $line){if($y<90)$page_header();$pdf->text(44,$y,$line,12,true,$ink);$y-=15;}}
+     if($continuation)$y-=15;$y-=5;$table_header();
+   };
+   if($y<105+15*count($titleLines))$page_header();$heading();
+   foreach($m['steps'] as $si=>$x){
+     $values=[(string)($si+1),$x['name'],$users[$x['assignee']]??'',$users[$x['approver']]??'',empty($x['due'])?'':date('d/m/Y',strtotime($x['due'])),$x['status']??'',afms_last_update($x),$x['remarks']??''];$sets=[];$max=1;
+     foreach($values as $i=>$v){$sets[$i]=$pdf->wrap($v,($widths[$i]-10)*0.82,8);$max=max($max,count($sets[$i]));}
+     $offset=0;while($offset<$max){$available=(int)floor(($y-44-10)/12);if($available<1){$page_header();$heading(true);continue;}$take=min($max-$offset,$available);$h=max(24,$take*12+10);if($y-$h<44){$page_header();$heading(true);continue;}
+     $left=44;foreach($widths as $i=>$w){$pdf->rect($left,$y-$h,$w,$h,$si%2?[245,248,252]:[255,255,255],$grid);$ty=$y-13;foreach(array_slice($sets[$i],$offset,$take) as $line){$pdf->text($left+5,$ty,$line,8,false,$ink);$ty-=12;}$left+=$w;}$y-=$h;$offset+=$take;}
+   }$y-=18;
+ }
+ $pdf->output('Project-Flow-'.sanitize_file_name($project).'.pdf');
 }
