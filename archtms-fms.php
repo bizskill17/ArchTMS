@@ -2,7 +2,7 @@
 /**
  * Plugin Name: ArchTMS - Flow Management System
  * Description: Independent project workflow add-on for ArchTMS.
- * Version: 1.0.8
+ * Version: 1.0.9
  * Requires PHP: 7.4
  * Author: BizSkill
  */
