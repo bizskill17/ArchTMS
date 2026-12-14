@@ -1,0 +1,26 @@
+name: Inspect public footer markup
+on:
+  push:
+    paths:
+      - '.github/workflows/inspect-public-footer.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Inspect public HTML and footer stylesheet
+        run: |
+          python3 - <<'PY'
+          import urllib.request, re
+          from html.parser import HTMLParser
+          url = 'https://arch.bizskilledu.com/'
+          request = urllib.request.Request(url, headers={'User-Agent':'Mozilla/5.0'})
+          html = urllib.request.urlopen(request, timeout=30).read().decode('utf-8','replace')
+          print('Asset versions:', sorted(set(re.findall(r'atw_v=([0-9.]+)',html))))
+          for match in re.finditer(r'contact\s+the\s+studio',html,re.I):
+              print('Heading markup:',html[max(0,match.start()-250):match.end()+250])
+          for match in re.finditer(r'<footer\b[^>]*>',html,re.I):
+              print('Footer opening:',match.group())
+          PY
