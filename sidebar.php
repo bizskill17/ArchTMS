@@ -1,0 +1,13 @@
+<?php if(!defined('ABSPATH'))exit;
+$navitems=[['tms-dashboard/','Dashboard','▦'],['tms-tasks/','All Tasks','☑'],['tms-tasks/?status=pending','Pending Tasks','◷'],['tms-tasks/?status=completed','Completed Tasks','✓']];
+if($admin)$navitems=array_merge($navitems,[['tms-users/','Users','♙'],['tms-designations/','Designations','▣'],['tms-categories/','Categories','◇']]);
+$navitems=array_merge($navitems,[['tms-task-master/','Task Master','☑'],['tms-project-types/','Project Types','⌂']]);
+if($admin)$navitems[]=['tms-sites/','Projects','⌂'];
+$navitems[]=['tms-action-log/','Action Log','▤'];
+if($admin)$navitems=array_merge($navitems,[['tms-settings/','Admin Settings','⚙'],['tms-notification-log/','Notification Log','▤']]);
+$user=banka_tms_app_current_user();
+?>
+<aside class="afms-sidebar banka-tms-sidebar" id="afms-sidebar"><div class="afms-brand"><img src="<?php echo esc_url(BANKA_TMS_APP_URL.'assets/images/archtms-logo.png');?>" alt="ArchTMS"><a href="https://bizskilledu.com/" target="_blank" rel="noopener noreferrer">Automate with BizSkill</a></div><nav class="afms-nav banka-tms-nav">
+<?php foreach($navitems as $item):?><a class="afms-nav-item banka-tms-nav-item" href="<?php echo esc_url(home_url('/'.$item[0]));?>"><span class="afms-icon" aria-hidden="true"><?php echo esc_html($item[2]);?></span><span><?php echo esc_html($item[1]);?></span></a><?php endforeach;?>
+<?php if(afms_enabled()):?><div class="afms-group">FMS – Flow Management System</div><?php foreach(afms_menu() as $key=>$item):?><a class="afms-nav-item banka-tms-nav-item <?php echo $view===$key?'active':'';?>" href="<?php echo esc_url(afms_url($key));?>" <?php if($view===$key)echo 'aria-current="page"';?>><span class="afms-icon" aria-hidden="true"><?php echo esc_html($item[1]);?></span><span><?php echo esc_html($item[0]);?></span></a><?php endforeach;endif;?></nav>
+<div class="afms-footer"><strong><?php echo esc_html($user->display_name);?></strong><small><?php echo esc_html($user->user_email??'');?></small><a class="afms-signout" href="<?php echo esc_url(add_query_arg('banka_tms_logout','1',home_url('/tms-dashboard/')));?>">⇥ &nbsp; Sign Out</a><small class="afms-credit">Developed by <a href="https://bizskilledu.com/" target="_blank" rel="noopener noreferrer">BizSkill</a></small></div></aside><button type="button" class="afms-toggle" aria-controls="afms-sidebar" aria-expanded="true" aria-label="Hide menu" onclick="const h=document.body.classList.toggle('afms-nav-hidden');this.setAttribute('aria-expanded',String(!h));this.setAttribute('aria-label',h?'Show menu':'Hide menu');this.textContent=h?'☰':'‹';">‹</button>
