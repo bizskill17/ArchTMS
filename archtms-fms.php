@@ -2,7 +2,7 @@
 /**
  * Plugin Name: ArchTMS - Flow Management System
  * Description: Independent project workflow add-on for ArchTMS.
- * Version: 1.0.37
+ * Version: 1.0.38
  * Requires PHP: 7.4
  * Author: BizSkill
  */
@@ -26,7 +26,7 @@ function afms_row($kind,$id){global $wpdb;$t=afms_table($kind);return $wpdb->get
 function afms_visible($s){if(afms_admin())return true;$id=banka_tms_app_current_user_id();foreach($s as $m)foreach($m['steps'] as $x)if($id===$x['assignee']||$id===$x['approver'])return true;return false;}
 add_action('wp_footer',function(){if(!afms_ready()||!is_page()||!banka_tms_app_current_user())return;$slug=get_post_field('post_name',get_queried_object_id());if(strpos($slug,'tms-')!==0)return;afms_nav_script($slug);if(afms_enabled())afms_scroll_script();},99);
 function afms_menu(){
- $items=['dashboard'=>['FMS Dashboard','▦'],'templates'=>['Project Flow Templates','▤'],'flows'=>['Project Flows','☷'],'pending'=>['Pending','☑'],'upcoming'=>['Upcoming','◷']];
+ $items=['dashboard'=>['FMS Dashboard','▦'],'templates'=>['Templates','▤'],'flows'=>['Project Flows','☷'],'pending'=>['Pending','☑'],'upcoming'=>['Upcoming','◷']];
  if(!afms_admin())unset($items['templates']);return $items;
 }
 function afms_nav_script($slug){$enabled=afms_enabled();$admin=afms_admin();if(!$enabled&&!$admin)return;$links=[];if($enabled){foreach(afms_menu() as $key=>$item)$links[]=[$item[0],afms_url($key),$item[1]];} $settings=$admin&&$slug==='tms-settings';?>
