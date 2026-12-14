@@ -2,7 +2,7 @@
 /**
  * Plugin Name: ArchTMS - Flow Management System
  * Description: Independent project workflow add-on for ArchTMS.
- * Version: 1.0.15
+ * Version: 1.0.16
  * Requires PHP: 7.4
  * Author: BizSkill
  */
@@ -45,4 +45,4 @@ if(in_array($view,['flows','mine','approvals','overdue'],true)&&$op==='step'){$r
 
 function afms_scroll_script(){?><script src="<?php echo esc_url(plugins_url('sidebar-scroll.js', __FILE__));?>?ver=1.0.3"></script><?php }
 
-function afms_step_history($x){echo '<div class="afms-history"><h3>Record History</h3>';if(empty($x['history'])){echo '<p class="muted">No recorded updates yet.</p>';}else{echo '<div class="scroll"><table><thead><tr><th>Date &amp; Time</th><th>Updated By</th><th>Previous Status</th><th>New Status</th><th>Remarks</th></tr></thead><tbody>';foreach(array_reverse($x['history']) as $h){echo '<tr>';foreach(['at','by','from','to','remarks'] as $k){$v=$h[$k]??'';if($k==='at'&&$v)$v=date('d/m/Y H:i:s',strtotime($v));echo '<td>'.esc_html($v).'</td>';}echo '</tr>';}echo '</tbody></table></div>';}echo '</div>';}
+function afms_step_history($x){echo '<div class="afms-history">';if(empty($x['history'])){echo '<p class="muted">No recorded updates yet.</p>';}else{echo '<div class="scroll"><table><thead><tr><th>Date &amp; Time</th><th>Updated By</th><th>Previous Status</th><th>New Status</th><th>Remarks</th></tr></thead><tbody>';foreach(array_reverse($x['history']) as $h){echo '<tr>';foreach(['at','by','from','to','remarks'] as $k){$v=$h[$k]??'';if($k==='at'&&$v)$v=date('d/m/Y H:i:s',strtotime($v));echo '<td>'.esc_html($v).'</td>';}echo '</tr>';}echo '</tbody></table></div>';}echo '</div>';}
