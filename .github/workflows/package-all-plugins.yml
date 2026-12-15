@@ -1,0 +1,58 @@
+name: Package independent ArchTMS plugins
+on:
+  push:
+    branches: [email-to-task]
+    paths: ['.github/workflows/package-all-plugins.yml']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: a2f4f0d06baf0824f25688c703a5b80246b125cc
+          path: core
+      - uses: actions/checkout@v4
+        with:
+          ref: 56ab40d1ce07fe3be4bc99cc5fba2cad603f8032
+          path: fms
+      - uses: actions/checkout@v4
+        with:
+          ref: 75272668d91d7df868d7ba63393b586602dab47d
+          path: website
+      - uses: actions/checkout@v4
+        with:
+          ref: e51a68492d5fe55e4e495cad30fab3beb6a25de9
+          path: email
+      - name: Stage separate plugins
+        run: |
+          mkdir -p staging/ArchTMS staging/archtms-fms staging/arch-firm-website
+          cp -a core/banka-tms-app.php core/assets core/includes core/templates core/readme.txt core/install-guide.md "core/ArchTMS Logo.png" staging/ArchTMS/
+          rsync -a --exclude=.git/ fms/ staging/archtms-fms/
+          rsync -a --exclude=.git/ website/ staging/arch-firm-website/
+          cp -a email/archtms-email-to-task staging/
+          cd staging
+          for folder in ArchTMS archtms-fms arch-firm-website archtms-email-to-task; do
+            find "$folder" -name '*.php' -print0 | xargs -0 -n1 php -l
+          done
+          zip -qr ../ArchTMS-3.1.18.zip ArchTMS
+          zip -qr ../archtms-fms-1.0.52.zip archtms-fms
+          zip -qr ../arch-firm-website-3.2.13.zip arch-firm-website
+          zip -qr ../archtms-email-to-task-1.0.5.zip archtms-email-to-task
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ArchTMS-3.1.18
+          path: ArchTMS-3.1.18.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: archtms-fms-1.0.52
+          path: archtms-fms-1.0.52.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arch-firm-website-3.2.13
+          path: arch-firm-website-3.2.13.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: archtms-email-to-task-1.0.5
+          path: archtms-email-to-task-1.0.5.zip
