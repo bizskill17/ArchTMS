@@ -931,6 +931,7 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                     <button type="button" class="banka-tms-modal-close" data-close-modal>×</button>
                     <h2 class="banka-tms-modal-title" id="banka-tms-user-modal-title"><?php echo $edit_user ? 'Edit User' : 'Pre-register User'; ?></h2>
                     <form id="banka-tms-user-form" class="banka-tms-form banka-tms-user-form-grid" method="post">
+                        <div class="banka-tms-user-form-fields">
                         <?php wp_nonce_field('banka_tms_user_form', 'banka_tms_user_nonce'); ?>
                         <input type="hidden" name="banka_tms_user_action" value="save" />
                         <input type="hidden" id="user-id" name="user_id" value="<?php echo esc_attr($edit_user ? $edit_user->ID : 0); ?>" />
@@ -943,7 +944,8 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                         <label class="banka-tms-field-group"><span>Role</span><select id="user-role" name="role"><option value="subscriber" <?php selected($edit_user && in_array('subscriber', $edit_user->roles, true)); ?>>Employee</option><option value="editor" <?php selected($edit_user && in_array('editor', $edit_user->roles, true)); ?>>Manager</option><option value="administrator" <?php selected($edit_user && in_array('administrator', $edit_user->roles, true)); ?>>Admin</option></select></label>
                         <label class="banka-tms-field-group banka-tms-field-full"><span>Password</span><input type="password" id="user-password" name="password" placeholder="Password" <?php echo $edit_user ? '' : 'required'; ?> /><small id="banka-tms-user-password-help" style="display:none">Leave blank to retain the existing password.</small></label>
                         <div id="banka-tms-user-status" class="banka-tms-status banka-tms-field-full"></div>
-                        <div class="banka-tms-modal-actions banka-tms-field-full"><button type="button" class="banka-tms-secondary-btn" data-close-modal>Cancel</button><button type="submit" class="banka-tms-primary-btn" id="banka-tms-user-submit-btn"><?php echo $edit_user ? 'Save Changes' : 'Create User'; ?></button></div>
+                        </div>
+                        <div class="banka-tms-modal-actions banka-tms-field-full banka-tms-user-fixed-footer"><button type="button" class="banka-tms-secondary-btn" data-close-modal>Cancel</button><button type="submit" class="banka-tms-primary-btn" id="banka-tms-user-submit-btn"><?php echo $edit_user ? 'Save Changes' : 'Create User'; ?></button></div>
                     </form>
                 </div>
             </div>
@@ -1676,6 +1678,7 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                     <button type="button" class="banka-tms-modal-close" data-close-modal onclick="<?php echo $edit_user ? "window.location.href='" . esc_js($users_page_url) . "'" : ''; ?>">×</button>
                     <h2 class="banka-tms-modal-title" id="banka-tms-user-modal-title"><?php echo $edit_user ? 'Edit User' : 'Pre-register User'; ?></h2>
                     <form id="banka-tms-user-form" class="banka-tms-form banka-tms-user-form-grid" method="post" data-server-submit="1">
+                        <div class="banka-tms-user-form-fields">
                         <?php wp_nonce_field('banka_tms_user_form', 'banka_tms_user_nonce'); ?>
                         <input type="hidden" name="banka_tms_user_action" value="save" />
                         <input type="hidden" id="user-id" name="user_id" value="<?php echo esc_attr($edit_user ? $edit_user->ID : 0); ?>" />
@@ -1688,7 +1691,8 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                         <label class="banka-tms-field-group"><span>Role</span><select id="user-role" name="role"><option value="subscriber" <?php selected($edit_user && in_array('subscriber', $edit_user->roles, true)); ?>>Employee</option><option value="editor" <?php selected($edit_user && in_array('editor', $edit_user->roles, true)); ?>>Manager</option><option value="administrator" <?php selected($edit_user && in_array('administrator', $edit_user->roles, true)); ?>>Admin</option></select></label>
                         <label class="banka-tms-field-group banka-tms-field-full"><span>Password</span><input type="password" id="user-password" name="password" placeholder="<?php echo $edit_user ? 'Leave blank to retain password' : 'Password'; ?>" <?php echo $edit_user ? '' : 'required'; ?> /></label>
                         <div id="banka-tms-user-status" class="banka-tms-status banka-tms-field-full"></div>
-                        <div class="banka-tms-modal-actions banka-tms-field-full">
+                        </div>
+                        <div class="banka-tms-modal-actions banka-tms-field-full banka-tms-user-fixed-footer">
                             <?php if ($edit_user) : ?><a class="banka-tms-secondary-btn" href="<?php echo esc_url($users_page_url); ?>">Cancel</a><?php else : ?><button type="button" class="banka-tms-secondary-btn" data-close-modal>Cancel</button><?php endif; ?>
                             <button type="submit" class="banka-tms-primary-btn" id="banka-tms-user-submit-btn"><?php echo $edit_user ? 'Save Changes' : 'Create User'; ?></button>
                         </div>
