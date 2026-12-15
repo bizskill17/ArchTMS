@@ -257,7 +257,7 @@ jQuery(function($){
             <button type="button" class="banka-tms-inline-plus banka-tms-quick-add-category" aria-label="Add category">+</button>
           </div>
 
-          <div class="banka-tms-field-group banka-tms-field-with-plus banka-tms-task-field">
+          <div class="banka-tms-field-group banka-tms-field-with-plus banka-tms-task-field banka-tms-project-visibility">
             <label>
               <span>Project <em>*</em></span>
               <select id="task-project">${projectOptions}</select>

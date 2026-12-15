@@ -706,7 +706,7 @@ function banka_tms_app_update_task() {
             'category_name' => $category_name,
             'priority_name' => $priority_name ?: 'Medium',
             'due_date' => $due_date ?: null,
-            'project_name' => $project_name !== '' ? $project_name : 'General Project',
+            'project_name' => get_option('banka_tms_setting_show_project_field', '1') !== '1' ? $locked->project_name : ($project_name !== '' ? $project_name : 'General Project'),
         ),$extras),
         array('id' => $id)
     );

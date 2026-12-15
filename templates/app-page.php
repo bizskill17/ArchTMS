@@ -324,6 +324,7 @@ if ($page_slug === 'tms-settings' && $_SERVER['REQUEST_METHOD'] === 'POST' && is
         $daily_activity_report_time = '';
     }
 
+    update_option('banka_tms_setting_show_project_field', isset($_POST['show_project_field']) && $_POST['show_project_field'] === '1' ? '1' : '0');
     update_option('banka_tms_setting_project_prefix', $project_prefix);
     update_option('banka_tms_setting_organization_logo', $organization_logo);
     update_option('banka_tms_setting_mas_username', $mas_username);
@@ -536,7 +537,7 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <?php wp_head(); ?>
 </head>
-<body <?php body_class('banka-tms-app-body'); ?>>
+<body <?php body_class('banka-tms-app-body' . (get_option('banka_tms_setting_show_project_field', '1') === '1' ? '' : ' banka-tms-hide-task-project')); ?>>
 <div class="banka-tms-shell">
     <aside class="banka-tms-sidebar" id="banka-tms-sidebar">
         <div class="banka-tms-brand">
@@ -794,7 +795,7 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                             <button type="button" class="banka-tms-inline-plus banka-tms-quick-add-category" aria-label="Add category">+</button>
                         </div>
 
-                        <div class="banka-tms-field-group banka-tms-field-with-plus banka-tms-task-field">
+                        <div class="banka-tms-field-group banka-tms-field-with-plus banka-tms-task-field banka-tms-project-visibility">
                             <label>
                                 <span>Project <em>*</em></span>
                                 <select id="task-project">
@@ -907,7 +908,7 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                 <div class="banka-tms-modal-card banka-tms-task-detail-card">
                     <button type="button" class="banka-tms-modal-close" data-close-modal>×</button>
                     <h2 class="banka-tms-modal-title" id="banka-tms-detail-title"></h2>
-                    <div class="banka-tms-detail-scroll"><table class="banka-tms-detail-summary-table" aria-label="Task details"><tbody><tr><th scope="row">Status</th><td id="banka-tms-detail-status"></td><th scope="row">Due Date</th><td id="banka-tms-detail-duedate"></td></tr><tr><th scope="row">Next Action Date</th><td id="banka-tms-detail-next-action-date"></td><th scope="row">Assignees</th><td id="banka-tms-detail-assignee"></td></tr><tr><th scope="row">Owners</th><td id="banka-tms-detail-owner"></td><th scope="row">Category</th><td id="banka-tms-detail-category"></td></tr><tr><th scope="row">Project</th><td id="banka-tms-detail-project"></td><th scope="row">Billable</th><td id="banka-tms-detail-billable"></td></tr><tr><th scope="row">Notes</th><td colspan="3" id="banka-tms-detail-description"></td></tr><tr><th scope="row">Attachments</th><td colspan="3"><div id="banka-tms-detail-attachments"></div></td></tr></tbody></table><div class="banka-tms-detail-section"><h3>Activity Log</h3><div class="banka-tms-detail-activity" id="banka-tms-detail-activity"><div class="banka-tms-detail-loading">Loading activity...</div></div></div></div>
+                    <div class="banka-tms-detail-scroll"><table class="banka-tms-detail-summary-table" aria-label="Task details"><tbody><tr><th scope="row">Status</th><td id="banka-tms-detail-status"></td><th scope="row">Due Date</th><td id="banka-tms-detail-duedate"></td></tr><tr><th scope="row">Next Action Date</th><td id="banka-tms-detail-next-action-date"></td><th scope="row">Assignees</th><td id="banka-tms-detail-assignee"></td></tr><tr><th scope="row">Owners</th><td id="banka-tms-detail-owner"></td><th scope="row">Category</th><td id="banka-tms-detail-category"></td></tr><tr><th scope="row" class="banka-tms-project-visibility">Project</th><td class="banka-tms-project-visibility" id="banka-tms-detail-project"></td><th scope="row">Billable</th><td id="banka-tms-detail-billable"></td></tr><tr><th scope="row">Notes</th><td colspan="3" id="banka-tms-detail-description"></td></tr><tr><th scope="row">Attachments</th><td colspan="3"><div id="banka-tms-detail-attachments"></div></td></tr></tbody></table><div class="banka-tms-detail-section"><h3>Activity Log</h3><div class="banka-tms-detail-activity" id="banka-tms-detail-activity"><div class="banka-tms-detail-loading">Loading activity...</div></div></div></div>
                 </div>
             </div>
             <?php if ($page_slug !== 'tms-users') : ?>
@@ -1087,7 +1088,7 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                                 <option value="Low">Low</option>
                             </select>
                             </div>
-                            <div class="banka-tms-filter-field"><label for="banka-tms-filter-project">Project</label>
+                            <div class="banka-tms-filter-field banka-tms-project-visibility"><label for="banka-tms-filter-project">Project</label>
                                 <select id="banka-tms-filter-project">
                                 <option value="">All Projects</option>
                                 <?php foreach ($wpdb->get_results("SELECT project_name, address FROM {$wpdb->prefix}banka_tms_projects ORDER BY project_name ASC") as $filter_project_row) : ?>
@@ -1148,7 +1149,7 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                                     <th>Category</th>
                                     <th>Assignees</th>
                                     <th>Owner</th>
-                                    <th>Project</th>
+                                    <th class="banka-tms-project-visibility">Project</th>
                                     <th class="banka-tms-pdf-col">PDF</th>
                                     <th class="banka-tms-photo-col">Photo</th>
                                     <th class="banka-tms-due-col">Due Date</th>
@@ -1190,7 +1191,7 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                                         <td class="banka-tms-task-category-cell"><?php echo esc_html($category_name !== '' ? $category_name : '—'); ?></td>
                                         <td class="banka-tms-task-assignee-cell"><?php echo esc_html($assignee_name); ?></td>
                                         <td><?php echo esc_html($owner_name); ?></td>
-                                        <td><?php echo esc_html($project_name); ?></td>
+                                        <td class="banka-tms-project-visibility"><?php echo esc_html($project_name); ?></td>
                                         <?php $task_attachments=$task_attachment_map[(int)$task->id]??array(); ?>
                                         <td class="banka-tms-pdf-col"><div class="banka-tms-pdf-links"><?php foreach($task_attachments as $attachment): if($attachment['mime']!=='application/pdf')continue; ?><a href="<?php echo esc_url(banka_tms_task_attachment_url($attachment['id'],true)); ?>" target="_blank" rel="noopener noreferrer" title="<?php echo esc_attr($attachment['filename']); ?>" aria-label="<?php echo esc_attr('Open '.$attachment['filename']); ?>">Link</a><?php endforeach; ?></div></td>
                                         <td class="banka-tms-photo-col"><div class="banka-tms-photo-thumbs"><?php foreach($task_attachments as $attachment): if(!in_array($attachment['mime'],array('image/jpeg','image/png','image/webp','image/gif'),true))continue; $preview=banka_tms_task_attachment_url($attachment['id'],true); ?><button type="button" class="banka-tms-photo-preview" title="<?php echo esc_attr($attachment['filename']); ?>" aria-label="<?php echo esc_attr('View '.$attachment['filename']); ?>" data-preview="<?php echo esc_url($preview); ?>" data-download="<?php echo esc_url(banka_tms_task_attachment_url($attachment['id'])); ?>" data-filename="<?php echo esc_attr($attachment['filename']); ?>" data-mime="<?php echo esc_attr($attachment['mime']); ?>"><img loading="lazy" decoding="async" width="44" height="44" src="<?php echo esc_url($preview); ?>" alt="<?php echo esc_attr($attachment['filename']); ?>"></button><?php endforeach; ?></div></td>
@@ -1273,7 +1274,7 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                             <button type="button" class="banka-tms-inline-plus banka-tms-quick-add-category" aria-label="Add category">+</button>
                         </div>
 
-                        <div class="banka-tms-field-group banka-tms-field-with-plus banka-tms-task-field">
+                        <div class="banka-tms-field-group banka-tms-field-with-plus banka-tms-task-field banka-tms-project-visibility">
                             <label>
                                 <span>Project <em>*</em></span>
                                 <select id="task-project">
@@ -1386,7 +1387,7 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                 <div class="banka-tms-modal-card banka-tms-task-detail-card">
                     <button type="button" class="banka-tms-modal-close" data-close-modal>×</button>
                     <h2 class="banka-tms-modal-title" id="banka-tms-detail-title"></h2>
-                    <div class="banka-tms-detail-scroll"><table class="banka-tms-detail-summary-table" aria-label="Task details"><tbody><tr><th scope="row">Status</th><td id="banka-tms-detail-status"></td><th scope="row">Due Date</th><td id="banka-tms-detail-duedate"></td></tr><tr><th scope="row">Next Action Date</th><td id="banka-tms-detail-next-action-date"></td><th scope="row">Assignees</th><td id="banka-tms-detail-assignee"></td></tr><tr><th scope="row">Owners</th><td id="banka-tms-detail-owner"></td><th scope="row">Category</th><td id="banka-tms-detail-category"></td></tr><tr><th scope="row">Project</th><td id="banka-tms-detail-project"></td><th scope="row">Billable</th><td id="banka-tms-detail-billable"></td></tr><tr><th scope="row">Notes</th><td colspan="3" id="banka-tms-detail-description"></td></tr><tr><th scope="row">Attachments</th><td colspan="3"><div id="banka-tms-detail-attachments"></div></td></tr></tbody></table><div class="banka-tms-detail-section"><h3>Activity Log</h3><div class="banka-tms-detail-activity" id="banka-tms-detail-activity"><div class="banka-tms-detail-loading">Loading activity...</div></div></div></div>
+                    <div class="banka-tms-detail-scroll"><table class="banka-tms-detail-summary-table" aria-label="Task details"><tbody><tr><th scope="row">Status</th><td id="banka-tms-detail-status"></td><th scope="row">Due Date</th><td id="banka-tms-detail-duedate"></td></tr><tr><th scope="row">Next Action Date</th><td id="banka-tms-detail-next-action-date"></td><th scope="row">Assignees</th><td id="banka-tms-detail-assignee"></td></tr><tr><th scope="row">Owners</th><td id="banka-tms-detail-owner"></td><th scope="row">Category</th><td id="banka-tms-detail-category"></td></tr><tr><th scope="row" class="banka-tms-project-visibility">Project</th><td class="banka-tms-project-visibility" id="banka-tms-detail-project"></td><th scope="row">Billable</th><td id="banka-tms-detail-billable"></td></tr><tr><th scope="row">Notes</th><td colspan="3" id="banka-tms-detail-description"></td></tr><tr><th scope="row">Attachments</th><td colspan="3"><div id="banka-tms-detail-attachments"></div></td></tr></tbody></table><div class="banka-tms-detail-section"><h3>Activity Log</h3><div class="banka-tms-detail-activity" id="banka-tms-detail-activity"><div class="banka-tms-detail-loading">Loading activity...</div></div></div></div>
                 </div>
             </div>
             <div class="banka-tms-modal" id="banka-tms-project-modal" style="display:none">
@@ -2277,6 +2278,7 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                                 </div>
                             </div>
                         </div>
+                        <label class="banka-tms-show-project-setting"><input type="checkbox" name="show_project_field" value="1" <?php checked(get_option('banka_tms_setting_show_project_field', '1'), '1'); ?> /> <span>Show Project Field</span></label>
                     </div>
 
                     <div class="banka-tms-settings-card">

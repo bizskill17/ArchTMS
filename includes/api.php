@@ -71,7 +71,9 @@ function banka_tms_app_save_task() {
     $owner = $owner_id ? banka_tms_app_get_user($owner_id) : false;
     if (!$owner || empty($owner->active)) { wp_send_json_error(array('message' => 'Please select a valid active task owner.'), 422); }
     if ($category === '') { wp_send_json_error(array('message' => 'Please select a category.'), 422); }
-    if ($project_name === '') { wp_send_json_error(array('message' => 'Please select a project.'), 422); }
+    if (get_option('banka_tms_setting_show_project_field', '1') !== '1') {
+        $project_name = 'General Project';
+    } elseif ($project_name === '') { wp_send_json_error(array('message' => 'Please select a project.'), 422); }
 
     // Browser date inputs display DD/MM/YYYY in India but submit YYYY-MM-DD.
     // Accept both values so the visible, valid date is never rejected.
