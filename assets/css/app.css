@@ -3565,3 +3565,27 @@ body.banka-tms-app-body,
 #banka-tms-task-data-table tbody tr[data-id] td.banka-tms-pdf-col,#banka-tms-task-data-table tbody tr[data-id] td.banka-tms-photo-col{order:3!important}
 #banka-tms-task-data-table .banka-tms-photo-thumbs{justify-content:start}
 }
+
+/* 3.0.87: attachment editing in quick Update Task, viewport-safe modal */
+#banka-tms-task-update-modal{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;padding:0!important;overflow:hidden!important}
+#banka-tms-task-update-modal>.banka-tms-task-update-card{position:absolute!important;top:50%!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;margin:0!important;width:min(620px,calc(100vw - 24px))!important;max-width:620px!important;min-height:0!important;height:auto!important;max-height:calc(100vh - 24px)!important;max-height:calc(100dvh - 24px)!important;padding:0!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;box-sizing:border-box}
+#banka-tms-task-update-modal .banka-tms-modal-title{flex:0 0 auto!important;margin:0!important;padding:14px 20px!important}
+#banka-tms-task-update-modal .banka-tms-modal-close{position:absolute!important;top:10px!important;right:14px!important;z-index:25!important}
+#banka-tms-quick-update-form{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;align-content:start;grid-auto-rows:max-content;flex:1 1 auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:12px 20px!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;box-sizing:border-box}
+#banka-tms-quick-update-form .banka-tms-update-attachments{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+#banka-tms-quick-update-form .banka-tms-upload-field{display:grid;gap:5px;min-width:0;font-size:13px}
+#banka-tms-quick-update-form .banka-tms-upload-tile{position:relative;display:flex!important;align-items:center;justify-content:center;min-height:48px;margin:0!important;padding:7px;border:1px dashed #9b9ee5;border-radius:6px;background:#f8f8ff;color:#5145d9;cursor:pointer}
+#banka-tms-quick-update-form .banka-tms-upload-tile:hover,#banka-tms-quick-update-form .banka-tms-upload-tile:focus-within{background:#efedff;border-color:#5145d9}
+#banka-tms-quick-update-form .banka-tms-upload-tile input[type=file]{position:absolute;inset:0;width:100%!important;height:100%!important;opacity:0;cursor:pointer;padding:0!important}
+#banka-tms-quick-update-form .banka-tms-attachment-stack{display:grid;gap:5px;min-width:0}
+#banka-tms-quick-update-form .banka-tms-attachment-stack:empty,#banka-tms-update-existing-attachments:empty,#banka-tms-quick-update-status:empty{display:none!important}
+#banka-tms-quick-update-form .banka-tms-attachment-remove{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 28px;width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;padding:0!important;border:1px solid #f0d8d8!important;border-radius:5px;background:#fff0f0!important;color:#b42318!important;cursor:pointer}
+#banka-tms-quick-update-form .banka-tms-compact-attachment input[hidden]{display:none!important}
+#banka-tms-quick-update-form .banka-tms-compact-attachment.is-removed{background:#fff5f5;border-color:#eacaca}
+#banka-tms-quick-update-form .banka-tms-compact-attachment.is-removed .banka-tms-attachment-name{text-decoration:line-through;color:#778195}
+#banka-tms-quick-update-form .banka-tms-compact-attachment.is-removed .banka-tms-attachment-remove{color:#315efb!important;background:#eaf0ff!important}
+#banka-tms-quick-update-form .banka-tms-attachment-new{border-style:dashed;border-color:#b7c5ed;background:#f4f7ff}
+#banka-tms-quick-update-form .banka-tms-attachment-retry{border:0;background:transparent;color:#315efb;text-decoration:underline;cursor:pointer}
+#banka-tms-task-update-modal .banka-tms-update-fixed-footer{position:relative!important;inset:auto!important;flex:0 0 auto!important;display:flex!important;justify-content:flex-end;gap:8px;margin:0!important;padding:10px 20px!important;border-top:1px solid #e2e5ed;background:white!important;box-sizing:border-box}
+#banka-tms-task-update-modal .banka-tms-update-fixed-footer button{width:auto!important;min-height:36px!important;border-radius:6px!important}
+@media(max-width:480px){#banka-tms-quick-update-form{padding:12px 14px!important}#banka-tms-quick-update-form .banka-tms-update-attachments{grid-template-columns:minmax(0,1fr)}#banka-tms-task-update-modal .banka-tms-update-fixed-footer{padding:10px 14px!important}}
