@@ -431,6 +431,7 @@ function banka_tms_app_quick_update_task() {
         if(is_array($latest_map))$latest_files=$latest_map[$latest_id]??array();
     }
     $notification_results = function_exists('banka_tms_notify_task_update') ? banka_tms_notify_task_update((int) $task->id, $remarks, $manage_attachments ? (int)($activity_id??0) : 0) : array();
+    if($effective_assignee_id !== (int)$task->assignee_id && function_exists('banka_tms_notify_reassignment')) $notification_results['reassignment']=banka_tms_notify_reassignment($id,(int)$task->assignee_id,$remarks,$manage_attachments?(int)($activity_id??0):0);
     wp_send_json_success(array(
         'message' => 'Task updated successfully',
         'access_lost' => !$can_access,
@@ -588,6 +589,7 @@ function banka_tms_app_bulk_tasks() {
         ));
         if (function_exists('banka_tms_notify_task_update')) {
             banka_tms_notify_task_update($task_id, 'Task reassigned through bulk action.');
+            if((int)$assignee_id!==(int)$task->assignee_id && function_exists('banka_tms_notify_reassignment')) banka_tms_notify_reassignment($task_id,(int)$task->assignee_id,'Task reassigned through bulk action.');
         }
         $affected[] = $task_id;
     }

@@ -233,13 +233,7 @@ function banka_tms_dispatch_event_message($event_type, $task, $recipient_user, $
         $mas_text=($mas_message===null?$message:$mas_message).banka_tms_mas_pdf_lines($files);
         $results['whatsapp'] = banka_tms_log_and_send('WhatsApp', $event_type, (int)$task->id, $recipient_user->display_name ?? '', $mobile, $mas_text, $unique_seed, 'banka_tms_send_mas_direct');
         if(!empty($results['whatsapp']['success']))$results['whatsapp_photos']=banka_tms_mas_log_photos('WhatsApp',$event_type,(int)$task->id,$recipient_user->display_name??'',$mobile,$unique_seed,$files);
-        if($event_type==='Task Updated'&&banka_tms_notification_enabled('whatsapp_group_enabled')){
-            $group=trim((string)get_option('banka_tms_setting_whatsapp_group_id',''));
-            if($group!==''){
-                $results['whatsapp_group']=banka_tms_log_and_send('WhatsApp Group',$event_type,(int)$task->id,'WhatsApp Group',$group,$mas_text,$unique_seed,'banka_tms_send_mas_group');
-                if(!empty($results['whatsapp_group']['success']))$results['whatsapp_group_photos']=banka_tms_mas_log_photos('WhatsApp Group',$event_type,(int)$task->id,'WhatsApp Group',$group,$unique_seed,$files,true);
-            }
-        }
+        // WhatsApp group is reserved for scheduled pending reminders and daily reports.
     }
     if (banka_tms_notification_enabled('telegram_enabled')) {
         $chat = get_option('banka_tms_setting_telegram_reporting_group_chat_id', '');
@@ -281,6 +275,34 @@ function banka_tms_notify_new_task($task_id) {
         $results['meta'] = banka_tms_log_and_send_meta('New Task Assigned', (int)$task->id, $assignee->display_name, $assignee->mobile ?? '', get_option('banka_tms_setting_meta_assignment_template','archtms_task_assignment'), get_option('banka_tms_setting_meta_assignment_language','en'), $params, 'created-' . $task->created_at);
     }
     return $results;
+}
+
+function banka_tms_notify_reassignment($task_id,$previous_assignee_id,$remark='',$activity_id=0) {
+    if(!banka_tms_notification_enabled('whatsapp_enabled'))return array();
+    global $wpdb;
+    $task=$wpdb->get_row($wpdb->prepare("SELECT * FROM {$wpdb->prefix}banka_tms_tasks WHERE id=%d",$task_id));
+    if(!$task||empty($task->assignee_id)||(int)$task->assignee_id===(int)$previous_assignee_id||$task->status==='Completed')return array();
+    $assignee=banka_tms_app_get_user((int)$task->assignee_id);
+    if(!$assignee||empty($assignee->active))return array();
+    $previous=$previous_assignee_id?banka_tms_app_get_user((int)$previous_assignee_id):false;
+    $status=$task->status==='Pending'?'Not Yet Started':$task->status;
+    $message="*Task Re-Assigned to:* ".$assignee->display_name."\n"
+        ."*Task:* ".$task->title."\n"
+        ."*Previous Assignee:* ".($previous->display_name??'Unassigned')."\n"
+        ."*Re-Assigned By:* ".banka_tms_current_actor_name()."\n"
+        .(get_option('banka_tms_setting_show_project_field','1')==='1'?"*Project:* ".($task->project_name?:'General Project')."\n":'')
+        ."*Status:* ".$status."\n"
+        ."*Due Date:* ".banka_tms_format_date_message($task->due_date)."\n"
+        .(!empty($task->next_action_date)?"*Next Action Date:* ".banka_tms_format_date_message($task->next_action_date)."\n":'')
+        ."*Task Notes:* ".(trim((string)$task->description)!==''?trim($task->description):'—')."\n"
+        ."*Update Remarks:* ".(trim((string)$remark)!==''?trim($remark):'—');
+    // Provide the new assignee with original task files and this update's files.
+    $files=banka_tms_mas_event_files((int)$task_id);
+    if($activity_id>0)$files=array_merge($files,banka_tms_mas_event_files((int)$task_id,(int)$activity_id));
+    $seed='reassigned-'.$task->updated_at.'-'.$previous_assignee_id.'-'.$task->assignee_id.'-'.$activity_id;
+    $mobile=$assignee->mobile??'';
+    $result=banka_tms_log_and_send('WhatsApp','Task Re-Assigned',(int)$task_id,$assignee->display_name,$mobile,$message.banka_tms_mas_pdf_lines($files),$seed,'banka_tms_send_mas_direct');
+    return array('message'=>$result,'photos'=>!empty($result['success'])?banka_tms_mas_log_photos('WhatsApp','Task Re-Assigned',(int)$task_id,$assignee->display_name,$mobile,$seed,$files):array());
 }
 
 function banka_tms_notify_task_update($task_id, $remark = '', $activity_id=0) {
