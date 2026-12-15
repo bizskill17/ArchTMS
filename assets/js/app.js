@@ -3083,7 +3083,7 @@ jQuery(function($){
         $modal.show();$('#banka-billing-status').trigger('focus');
     });
     $modal.on('click','[data-billing-close]',function(){if(!$form.data('saving'))$modal.hide();});
-    $('#banka-billing-status').on('change',function(){$('#banka-billing-invoice').prop('required',this.value==='Billed');});
+    $('#banka-billing-invoice').prop('required',true);
     $form.on('submit',function(event){
         event.preventDefault();if($form.data('saving'))return;
         const $button=$form.find('button[type=submit]'),$message=$('#banka-billing-message');

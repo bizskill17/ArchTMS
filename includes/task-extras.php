@@ -115,7 +115,7 @@ function banka_tms_update_billing(){
     $status=sanitize_text_field(wp_unslash($_POST['billing_status']??''));
     $invoice=sanitize_text_field(wp_unslash($_POST['invoice_no']??''));
     if(!in_array($status,array('Billed','Not Billed'),true))wp_send_json_error(array('message'=>'Select a billing status.'),422);
-    if($status==='Billed'&&$invoice==='')wp_send_json_error(array('message'=>'Enter invoice number.'),422);
+    if(trim($invoice)==='')wp_send_json_error(array('message'=>'Enter invoice number.'),422);
     if(strlen($invoice)>100)wp_send_json_error(array('message'=>'Invoice number is too long.'),422);
     $table=$wpdb->prefix.'banka_tms_tasks';
     $task=$wpdb->get_row($wpdb->prepare("SELECT * FROM {$table} WHERE id=%d",$id));

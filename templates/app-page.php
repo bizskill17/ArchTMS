@@ -1069,9 +1069,9 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                 <div class="banka-tms-modal" id="banka-tms-billing-modal" style="display:none"><div class="banka-tms-modal-backdrop" data-billing-close></div><div class="banka-tms-modal-card"><button type="button" class="banka-tms-modal-close" data-billing-close>×</button><h2 class="banka-tms-modal-title">Update Billing</h2>
                     <form id="banka-tms-billing-form" class="banka-tms-quick-update-form">
                         <input type="hidden" id="banka-billing-task-id" />
-                        <label>Billing Status<select id="banka-billing-status" required><option value="">Select status</option><option value="Billed">Billed</option><option value="Not Billed">Not Billed</option></select></label>
-                        <label>Inv No.<input type="text" id="banka-billing-invoice" maxlength="100" /></label>
-                        <label>Update By<input type="text" readonly value="<?php echo esc_attr($current_user->display_name??$current_user->name??'Current user'); ?>" /></label>
+                        <label>Billing Status *<select id="banka-billing-status" required><option value="">Select status</option><option value="Billed">Billed</option><option value="Not Billed">Not Billed</option></select></label>
+                        <label>Inv No. *<input type="text" id="banka-billing-invoice" maxlength="100" required /></label>
+                        <label>Update By<input type="text" readonly value="<?php echo esc_attr($sidebar_user_name); ?>" /></label>
                         <div id="banka-billing-message" role="status"></div><div class="banka-tms-modal-actions"><button type="button" class="banka-tms-secondary-btn" data-billing-close>Cancel</button><button type="submit" class="banka-tms-primary-btn">Save</button></div>
                     </form>
                 </div></div>
