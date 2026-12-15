@@ -3649,3 +3649,18 @@ body.banka-tms-app-body,
   color: inherit !important;
   white-space: normal !important;
 }
+
+/* 3.0.92: full task-row colours follow the live data-status attribute. */
+#banka-tms-task-data-table tbody tr[data-id] {
+  --banka-task-row-bg: #ffffff;
+  background-color: var(--banka-task-row-bg) !important;
+}
+#banka-tms-task-data-table tbody tr[data-id][data-status="Completed"] {
+  --banka-task-row-bg: #e8f5e9;
+}
+#banka-tms-task-data-table tbody tr[data-id][data-status="In Progress"] {
+  --banka-task-row-bg: #fff8e1;
+}
+#banka-tms-task-data-table tbody tr[data-id] > td {
+  background-color: var(--banka-task-row-bg) !important;
+}
