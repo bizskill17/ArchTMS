@@ -3633,3 +3633,19 @@ body.banka-tms-app-body,
 #banka-tms-task-data-table tbody tr[data-id] td.banka-tms-update-pdf-col:has(a)::before{content:'Update PDF: '!important}
 #banka-tms-task-data-table tbody tr[data-id] td.banka-tms-update-photo-col:has(button)::before{content:'Update Photo: '!important}
 }
+
+/* 3.0.91: plain-text task table status, including AJAX updates. */
+#banka-tms-task-data-table tbody td.banka-tms-task-status-cell .banka-tms-status-pill {
+  display: inline !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  min-height: 0 !important;
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  line-height: inherit !important;
+  color: inherit !important;
+  white-space: normal !important;
+}
