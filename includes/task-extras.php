@@ -19,7 +19,7 @@ function banka_tms_task_attachment_map($ids) {
     $ids=array_values(array_unique(array_filter(array_map('absint',$ids))));
     foreach(array_chunk($ids,300) as $chunk){
         $placeholders=implode(',',array_fill(0,count($chunk),'%d'));
-        $rows=$wpdb->get_results($wpdb->prepare("SELECT id,task_id,filename,mime FROM {$table} WHERE task_id IN ({$placeholders}) ORDER BY id",$chunk),ARRAY_A);
+        $rows=$wpdb->get_results($wpdb->prepare("SELECT id,task_id,filename,mime FROM {$table} WHERE activity_id=0 AND task_id IN ({$placeholders}) ORDER BY id",$chunk),ARRAY_A);
         foreach((array)$rows as $row)$map[(int)$row['task_id']][]=$row;
     }
     return $map;
@@ -31,7 +31,7 @@ function banka_tms_task_attachment_url($id,$preview=false) {
 }
 function banka_tms_task_attachment_meta($id) {
     global $wpdb; $t=banka_tms_task_attachment_table();
-    return $wpdb->get_results($wpdb->prepare("SELECT id,filename,mime,bytes FROM {$t} WHERE task_id=%d ORDER BY id",$id),ARRAY_A);
+    return $wpdb->get_results($wpdb->prepare("SELECT id,filename,mime,bytes FROM {$t} WHERE task_id=%d AND activity_id=0 ORDER BY id",$id),ARRAY_A);
 }
 function banka_tms_task_prepare_attachments($id=0) {
     $existing=$id?banka_tms_task_attachment_meta($id):array();
@@ -56,11 +56,18 @@ function banka_tms_task_prepare_attachments($id=0) {
     if(count($existing)-count($removed)+count($uploads)>5)wp_send_json_error(array('message'=>'A maximum of 5 PDF/photo attachments per task is allowed.'),422);
     return array($uploads,$removed);
 }
-function banka_tms_task_write_attachments($id,$changes) {
+function banka_tms_task_write_attachments($id,$changes,$activity_id=0) {
     global $wpdb;$t=banka_tms_task_attachment_table();
-    foreach($changes[1] as $remove)if($wpdb->delete($t,array('task_id'=>$id,'id'=>$remove))===false)return false;
-    foreach($changes[0] as $upload){$contents=file_get_contents($upload['tmp']);if($contents===false)return false;unset($upload['tmp']);$upload['task_id']=$id;$upload['contents']=base64_encode($contents);if($wpdb->insert($t,$upload)===false)return false;}
+    foreach($changes[1] as $remove)if($wpdb->delete($t,array('task_id'=>$id,'id'=>$remove,'activity_id'=>(int)$activity_id))===false)return false;
+    foreach($changes[0] as $upload){$contents=file_get_contents($upload['tmp']);if($contents===false)return false;unset($upload['tmp']);$upload['task_id']=$id;$upload['activity_id']=(int)$activity_id;$upload['contents']=base64_encode($contents);if($wpdb->insert($t,$upload)===false)return false;}
     return true;
+}
+function banka_tms_activity_attachment_map($task_id) {
+    global $wpdb;$t=banka_tms_task_attachment_table();$map=array();
+    $rows=$wpdb->get_results($wpdb->prepare("SELECT id,activity_id,filename,mime,bytes FROM {$t} WHERE task_id=%d AND activity_id>0 ORDER BY id",$task_id),ARRAY_A);
+    if(!is_array($rows))return false;
+    foreach($rows as $row){$row['url']=banka_tms_task_attachment_url($row['id']);$map[(int)$row['activity_id']][]=$row;}
+    return $map;
 }
 function banka_tms_task_attachment_access($id) {
     global $wpdb;$user=banka_tms_app_current_user();$task=$wpdb->get_row($wpdb->prepare("SELECT * FROM {$wpdb->prefix}banka_tms_tasks WHERE id=%d",$id));

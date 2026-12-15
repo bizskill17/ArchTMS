@@ -423,6 +423,7 @@ jQuery(function($){
         return '<div class="banka-tms-activity-item"><span class="banka-tms-activity-avatar">♙</span><div class="banka-tms-activity-body"><div><strong>'+escapeHtml(log.user||'User')+'</strong> updated status to <b>'+escapeHtml(log.action||'')+'</b></div><div class="banka-tms-activity-remark">'+escapeHtml(log.remarks||'')+'</div>'+(log.next_action_date?'<div class="banka-tms-activity-next-date"><strong>Next Action Date:</strong> '+escapeHtml(log.next_action_date)+'</div>':'')+'<small>'+escapeHtml(log.date||'')+'</small></div></div>';
       }).join('');
       $activity.html(html);
+      $activity.find('.banka-tms-activity-item').each(function(index){const files=res.data.logs[index].attachments;if(!Array.isArray(files)||!files.length)return;const $files=$('<div>',{class:'banka-tms-activity-attachments'});files.forEach(file=>{const photo=String(file.mime).startsWith('image/'),preview=new URL(file.url,window.location.href);preview.searchParams.set('preview','1');$files.append(attachmentRow(file.filename,photo,preview.href,file.url));});$(this).find('.banka-tms-activity-body').append($files);});
     }).fail(function(xhr){let m='Unable to load activity.'; if(xhr&&xhr.responseJSON&&xhr.responseJSON.data&&xhr.responseJSON.data.message)m=xhr.responseJSON.data.message; $activity.html('<div class="banka-tms-detail-empty">'+escapeHtml(m)+'</div>');});
   }
 
@@ -601,7 +602,7 @@ jQuery(function($){
       $('#quick-update-next-action-date').val($row.data('next-action-date') || '');
       $('#banka-tms-next-action-wrap').toggle(($('#quick-update-status').val() || '') !== 'Completed');
       $('#banka-tms-quick-update-status').text('');
-      $('#quick-update-pdfs,#quick-update-photos').val('');refreshTaskUploadNames('update');loadTaskAttachments($row.data('id'),'#banka-tms-update-existing-attachments',true);
+      $('#quick-update-pdfs,#quick-update-photos').val('');refreshTaskUploadNames('update');
       openModal('#banka-tms-task-update-modal');
     });
     $(document).on('click', '.banka-tms-view-task', function(){
@@ -625,14 +626,10 @@ jQuery(function($){
           return;
         }
       }
-      const $attachmentState=$('#banka-tms-update-existing-attachments');
-      if($attachmentState.data('loading')||$attachmentState.data('failed')){statusBox.text('Please load existing attachments before saving.');return;}
       const payload={action:'banka_tms_app_quick_update_task',nonce:bankaTmsApp.nonce,id:taskId,status:selectedStatus,remarks:$('#quick-update-remarks').val(),assignee_id:$('#quick-update-assignee').val(),next_action_date:nextActionDate,manage_attachments:'1'};
       const formData=new FormData();Object.keys(payload).forEach(k=>formData.append(k,payload[k]??''));
       let count=0;for(const [id,key] of [['quick-update-pdfs','task_pdfs[]'],['quick-update-photos','task_photos[]']]){const input=document.getElementById(id);for(const file of (input?input.files:[])){count++;if(file.size>5*1024*1024){statusBox.text('Each attachment must be 5 MB or smaller.');return;}formData.append(key,file);}}
-      const $remove=$('#banka-tms-quick-update-form .banka-tms-remove-attachment');
-      if(count+$remove.not(':checked').length>5){statusBox.text('Maximum 5 PDF/photo attachments per task.');return;}
-      $remove.filter(':checked').each(function(){formData.append('remove_attachments[]',this.value);});
+      if(count>5){statusBox.text('Maximum 5 PDF/photo attachments per update.');return;}
       const $submit=$('#banka-tms-quick-update-submit');if($submit.prop('disabled'))return;$submit.prop('disabled',true);
       statusBox.text('Updating...');
       $.ajax({url:bankaTmsApp.ajaxUrl,method:'POST',data:formData,processData:false,contentType:false}).always(function(){$submit.prop('disabled',false);}).done(function(res){
@@ -652,11 +649,7 @@ jQuery(function($){
           $row.children('.banka-tms-last-update-remarks').text(res.data.remarks || '');
           $row.attr('data-next-action-date', res.data.next_action_date || '').data('next-action-date', res.data.next_action_date || '');
           $row.children('.banka-tms-next-action-date').text(res.data.next_action_date_display || '');
-          if(res.data.attachments===null){window.location.reload();return;}
-          if(Array.isArray(res.data.attachments)){
-            const $pdf=$row.find('.banka-tms-pdf-links').empty(),$photo=$row.find('.banka-tms-photo-thumbs').empty();
-            res.data.attachments.forEach(file=>{const preview=new URL(file.url,window.location.href);preview.searchParams.set('preview','1');if(file.mime==='application/pdf'){$('<a>',{href:preview.href,target:'_blank',rel:'noopener noreferrer',title:file.filename,'aria-label':'Open '+file.filename}).text('Link').appendTo($pdf);}else if(String(file.mime).startsWith('image/')){const $button=$('<button>',{type:'button',class:'banka-tms-photo-preview',title:file.filename,'aria-label':'View '+file.filename,'data-preview':preview.href,'data-download':file.url,'data-filename':file.filename,'data-mime':file.mime});$('<img>',{src:preview.href,alt:file.filename,width:36,height:36,loading:'lazy'}).appendTo($button);$photo.append($button);}});
-          }
+          if(res.data.access_lost){window.location.reload();return;}
           $('#quick-update-pdfs,#quick-update-photos').val('');refreshTaskUploadNames('update');
           closeModals();
           applyTaskFilters();

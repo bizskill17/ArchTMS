@@ -116,9 +116,9 @@ function banka_tms_task_project_name($task) {
     return 'General Project';
 }
 
-function banka_tms_insert_action_log($args = array()) {
+function banka_tms_insert_action_log($args = array(),$ensure=true) {
     global $wpdb;
-    banka_tms_ensure_action_log_table();
+    if($ensure)banka_tms_ensure_action_log_table();
     $defaults = array(
         'task_id' => 0,
         'task_title' => '',
@@ -337,12 +337,15 @@ function banka_tms_app_quick_update_task() {
 
     $attachment_changes = null;
     if ($manage_attachments) {
+        banka_tms_ensure_action_log_table();
+        if (!empty($_POST['remove_attachments'])) wp_send_json_error(array('message'=>'Original task attachments can only be removed through Edit Task. Refresh this page.'),422);
+        $attachment_changes=banka_tms_task_prepare_attachments(0);
         if ($wpdb->query('START TRANSACTION') === false) wp_send_json_error(array('message'=>'Unable to start task update.'),500);
         $locked=$wpdb->get_row($wpdb->prepare("SELECT * FROM {$task_table} WHERE id=%d FOR UPDATE",$id));
         if(!$locked||!banka_tms_app_user_can_access_task($locked,$current_taskpro_user)){$wpdb->query('ROLLBACK');wp_send_json_error(array('message'=>'Access denied.'),403);}
         if ($assignee_raw === '') $effective_assignee_id=(int)$locked->assignee_id;
         $task=$locked;
-        $attachment_changes=banka_tms_task_prepare_attachments($id);
+
     }
     $updated = $wpdb->update(
         $task_table,
@@ -400,20 +403,10 @@ function banka_tms_app_quick_update_task() {
         wp_send_json_error(array('message' => 'Task update could not be verified after saving'));
     }
 
-    $attachment_response=null;
-    if ($manage_attachments) {
-        if (!banka_tms_task_write_attachments($id,$attachment_changes)) {$wpdb->query('ROLLBACK');wp_send_json_error(array('message'=>'Unable to save attachments.'),500);}
-        if (banka_tms_task_attachment_access($id)) {
-            $attachment_response=banka_tms_task_attachment_meta($id);
-            if(!is_array($attachment_response)){$wpdb->query('ROLLBACK');wp_send_json_error(array('message'=>'Unable to verify saved attachments.'),500);}
-            foreach($attachment_response as &$attachment)$attachment['url']=banka_tms_task_attachment_url($attachment['id']);unset($attachment);
-        }
-        if ($wpdb->query('COMMIT') === false) {$wpdb->query('ROLLBACK');wp_send_json_error(array('message'=>'Unable to commit task update.'),500);}
-    }
     $assignee = $effective_assignee_id > 0 ? banka_tms_app_get_user($effective_assignee_id) : false;
     $owner_id = !empty($task->owner_id) ? (int) $task->owner_id : (int) ($task->created_by ?? 0);
     $owner = $owner_id ? banka_tms_app_get_user($owner_id) : false;
-    banka_tms_insert_action_log(array(
+    $logged=banka_tms_insert_action_log(array(
         'task_id' => (int) $task->id,
         'task_title' => (string) $task->title,
         'action_name' => $status === 'Pending' ? 'Not Yet Started' : $status,
@@ -423,11 +416,17 @@ function banka_tms_app_quick_update_task() {
         'project_name' => banka_tms_task_project_name($task),
         'next_action_date' => $status === 'Completed' ? '' : $next_action_date,
         'created_at' => banka_tms_ist_mysql(),
-    ));
+    ),!$manage_attachments);
+    if ($manage_attachments) {
+        $activity_id=(int)$wpdb->insert_id;
+        if(!$logged||!$activity_id){$wpdb->query('ROLLBACK');wp_send_json_error(array('message'=>'Unable to save task activity.'),500);}
+        if(!banka_tms_task_write_attachments($id,$attachment_changes,$activity_id)){$wpdb->query('ROLLBACK');wp_send_json_error(array('message'=>'Unable to save update attachments.'),500);}
+        if($wpdb->query('COMMIT')===false){$wpdb->query('ROLLBACK');wp_send_json_error(array('message'=>'Unable to commit task update.'),500);}
+    }
     $notification_results = function_exists('banka_tms_notify_task_update') ? banka_tms_notify_task_update((int) $task->id, $remarks) : array();
     wp_send_json_success(array(
         'message' => 'Task updated successfully',
-        'attachments' => $attachment_response,
+        'access_lost' => !banka_tms_task_attachment_access($id),
         'notifications' => $notification_results,
         'status' => $status,
         'status_label' => $status === 'Pending' ? 'Not Yet Started' : $status,
@@ -616,10 +615,13 @@ function banka_tms_app_get_task_activity() {
     $current=function_exists('banka_tms_app_current_user')?banka_tms_app_current_user():false;
     if (!$task || !$current || !banka_tms_app_user_can_access_task($task,$current)) { wp_send_json_error(array('message'=>'You do not have permission to view this task activity.'),403); }
     $rows = $wpdb->get_results($wpdb->prepare("SELECT * FROM " . banka_tms_action_log_table_name() . " WHERE task_id=%d AND action_name <> 'Created' ORDER BY created_at DESC, id DESC", $task_id));
+    $attachment_map=banka_tms_activity_attachment_map($task_id);
+    if($attachment_map===false)wp_send_json_error(array('message'=>'Unable to load update attachments.'),500);
     $data=array();
     foreach($rows as $r){
         $data[]=array(
             'action'=>sanitize_text_field($r->action_name),
+            'attachments'=>$attachment_map[(int)$r->id]??array(),
             'remarks'=>sanitize_textarea_field($r->remarks),
             'user'=>sanitize_text_field($r->assignee_names ?: $r->owner_names),
             'date'=>mysql2date('d/m/Y H:i', $r->created_at),

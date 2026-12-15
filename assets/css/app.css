@@ -3589,3 +3589,6 @@ body.banka-tms-app-body,
 #banka-tms-task-update-modal .banka-tms-update-fixed-footer{position:relative!important;inset:auto!important;flex:0 0 auto!important;display:flex!important;justify-content:flex-end;gap:8px;margin:0!important;padding:10px 20px!important;border-top:1px solid #e2e5ed;background:white!important;box-sizing:border-box}
 #banka-tms-task-update-modal .banka-tms-update-fixed-footer button{width:auto!important;min-height:36px!important;border-radius:6px!important}
 @media(max-width:480px){#banka-tms-quick-update-form{padding:12px 14px!important}#banka-tms-quick-update-form .banka-tms-update-attachments{grid-template-columns:minmax(0,1fr)}#banka-tms-task-update-modal .banka-tms-update-fixed-footer{padding:10px 14px!important}}
+
+/* 3.0.88: attachments belonging to individual updates */
+.banka-tms-activity-attachments{display:grid;gap:5px;margin-top:8px;min-width:0;max-width:100%}.banka-tms-activity-body{min-width:0}.banka-tms-activity-attachments .banka-tms-compact-attachment{max-width:100%}
