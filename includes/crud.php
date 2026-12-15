@@ -423,10 +423,18 @@ function banka_tms_app_quick_update_task() {
         if(!banka_tms_task_write_attachments($id,$attachment_changes,$activity_id)){$wpdb->query('ROLLBACK');wp_send_json_error(array('message'=>'Unable to save update attachments.'),500);}
         if($wpdb->query('COMMIT')===false){$wpdb->query('ROLLBACK');wp_send_json_error(array('message'=>'Unable to commit task update.'),500);}
     }
+    $can_access=banka_tms_task_attachment_access($id);
+    $latest_files=null;
+    if ($can_access && $logged && $remarks !== 'Task details updated.') {
+        $latest_id=(int)$wpdb->get_var($wpdb->prepare("SELECT MAX(id) FROM ".banka_tms_action_log_table_name()." WHERE task_id=%d AND action_name <> 'Created' AND TRIM(COALESCE(remarks, '')) <> 'Task details updated.'",$id));
+        $latest_map=banka_tms_attachments_by_activity_ids(array($latest_id));
+        if(is_array($latest_map))$latest_files=$latest_map[$latest_id]??array();
+    }
     $notification_results = function_exists('banka_tms_notify_task_update') ? banka_tms_notify_task_update((int) $task->id, $remarks) : array();
     wp_send_json_success(array(
         'message' => 'Task updated successfully',
-        'access_lost' => !banka_tms_task_attachment_access($id),
+        'access_lost' => !$can_access,
+        'latest_attachments' => $latest_files,
         'notifications' => $notification_results,
         'status' => $status,
         'status_label' => $status === 'Pending' ? 'Not Yet Started' : $status,

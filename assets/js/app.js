@@ -85,8 +85,8 @@ jQuery(function($){
     $(document).on('click','.banka-tms-photo-preview',function(e){
       e.preventDefault();e.stopPropagation();if(viewer.open)return;
       previousFocus=this;
-      const row=this.closest('tr[data-id]');
-      const buttons=row?Array.from(row.querySelectorAll('.banka-tms-photo-preview')):[this];
+      const group=this.closest('.banka-tms-photo-thumbs');
+      const buttons=group?Array.from(group.querySelectorAll('.banka-tms-photo-preview')):[this];
       gallery=buttons.map(button=>({url:button.dataset.preview,download:button.dataset.download,filename:button.dataset.filename,mime:button.dataset.mime}));
       const start=Math.max(0,buttons.indexOf(this));
       hadModalClass=document.body.classList.contains('banka-tms-modal-open');document.body.classList.add('banka-tms-modal-open');viewer.showModal();
@@ -652,7 +652,9 @@ jQuery(function($){
           $row.children('.banka-tms-last-update-remarks').text(res.data.remarks || '');
           $row.attr('data-next-action-date', res.data.next_action_date || '').data('next-action-date', res.data.next_action_date || '');
           $row.children('.banka-tms-next-action-date').text(res.data.next_action_date_display || '');
-          if(res.data.access_lost){window.location.reload();return;}
+          if(res.data.access_lost||!Array.isArray(res.data.latest_attachments)){window.location.reload();return;}
+          const $pdf=$row.find('.banka-tms-update-pdf-col .banka-tms-pdf-links').empty(),$photo=$row.find('.banka-tms-update-photo-col .banka-tms-photo-thumbs').empty();
+          res.data.latest_attachments.forEach(file=>{const preview=new URL(file.url,window.location.href);preview.searchParams.set('preview','1');if(file.mime==='application/pdf'){$('<a>',{href:preview.href,target:'_blank',rel:'noopener noreferrer',title:file.filename,'aria-label':'Open '+file.filename}).text('Link').appendTo($pdf);}else if(String(file.mime).startsWith('image/')){const $button=$('<button>',{type:'button',class:'banka-tms-photo-preview',title:file.filename,'aria-label':'View '+file.filename,'data-preview':preview.href,'data-download':file.url,'data-filename':file.filename,'data-mime':file.mime});$('<img>',{src:preview.href,alt:file.filename,width:36,height:36,loading:'lazy'}).appendTo($button);$photo.append($button);}});
           $('#quick-update-pdfs,#quick-update-photos').val('');refreshTaskUploadNames('update');
           closeModals();
           applyTaskFilters();
