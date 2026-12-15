@@ -182,13 +182,64 @@ function banka_tms_send_telegram($chat_id, $message) {
     return array('success'=>$code >= 200 && $code < 300, 'http_code'=>$code, 'body'=>wp_remote_retrieve_body($response));
 }
 
-function banka_tms_dispatch_event_message($event_type, $task, $recipient_user, $message, $unique_seed) {
+// MAS attachments are scoped to the original task or the exact saved activity.
+function banka_tms_mas_event_files($task_id,$activity_id=0) {
+    global $wpdb;
+    $table=banka_tms_task_attachment_table();
+    return (array)$wpdb->get_results($wpdb->prepare("SELECT id,filename,mime,bytes FROM {$table} WHERE task_id=%d AND activity_id=%d ORDER BY id",$task_id,$activity_id));
+}
+function banka_tms_mas_pdf_lines($files) {
+    $links=array();
+    foreach($files as $file) if($file->mime==='application/pdf') $links[]='Link '.(count($links)+1).': '.banka_tms_task_attachment_url($file->id,true);
+    return $links ? "\n*PDF:*\n".implode("\n",$links) : '';
+}
+function banka_tms_mas_send_photo($address,$file,$group=false) {
+    global $wpdb;
+    $username=get_option('banka_tms_setting_mas_username','');
+    $password=get_option('banka_tms_setting_mas_password','');
+    $recipient=$group?trim($address):banka_tms_normalize_mobile($address);
+    if($username===''||$password===''||$recipient==='')return array('success'=>false,'error'=>'Missing MAS credentials or recipient');
+    $table=banka_tms_task_attachment_table();
+    $data=base64_decode((string)$wpdb->get_var($wpdb->prepare("SELECT contents FROM {$table} WHERE id=%d",$file->id)),true);
+    if($data===false||strlen($data)!==(int)$file->bytes)return array('success'=>false,'error'=>'Photo unavailable');
+    if(!in_array($file->mime,array('image/jpeg','image/png','image/webp','image/gif'),true))return array('success'=>false,'error'=>'Unsupported photo type');
+    $boundary='MAS'.wp_generate_password(40,false,false);
+    $body='';
+    $fields=array('username'=>$username,'password'=>$password,'receiverMobileNo'=>$group?'':$recipient);
+    if($group)$fields['recipientIds']=$recipient;
+    foreach($fields as $name=>$value)$body.="--{$boundary}\r\nContent-Disposition: form-data; name=\"{$name}\"\r\n\r\n{$value}\r\n";
+    $filename=sanitize_file_name($file->filename);
+    $filename=str_replace(array('"',"\r","\n"),'',$filename);
+    $body.="--{$boundary}\r\nContent-Disposition: form-data; name=\"uploadFile\"; filename=\"{$filename}\"\r\nContent-Type: {$file->mime}\r\n\r\n".$data."\r\n--{$boundary}--\r\n";
+    $response=wp_remote_post('https://app.messageautosender.com/api/v1/message/create',array('timeout'=>30,'redirection'=>0,'headers'=>array('accept'=>'application/json','Authorization'=>'Basic '.base64_encode($username.':'.$password),'Content-Type'=>'multipart/form-data; boundary='.$boundary),'body'=>$body));
+    if(is_wp_error($response))return array('success'=>false,'error'=>$response->get_error_message());
+    $code=wp_remote_retrieve_response_code($response);
+    $result=json_decode(wp_remote_retrieve_body($response),true);
+    $ok=$code>=200&&$code<300&&(!isset($result['status'])||!is_numeric($result['status'])||(int)$result['status']<400);
+    return array('success'=>$ok,'http_code'=>$code);
+}
+function banka_tms_mas_log_photos($channel,$event_type,$task_id,$name,$address,$seed,$files,$group=false) {
+    $results=array();
+    foreach($files as $file) {
+        if(strpos($file->mime,'image/')!==0)continue;
+        $results[]=banka_tms_log_and_send($channel,$event_type.' Photo',$task_id,$name,$address,'Photo: '.$file->filename,$seed.'-photo-'.$file->id,function($recipient,$message)use($file,$group){return banka_tms_mas_send_photo($recipient,$file,$group);});
+    }
+    return $results;
+}
+function banka_tms_dispatch_event_message($event_type, $task, $recipient_user, $message, $unique_seed, $mas_message=null, $files=array()) {
     $results = array();
     if (banka_tms_notification_enabled('whatsapp_enabled')) {
         $mobile = $recipient_user && !empty($recipient_user->mobile) ? $recipient_user->mobile : '';
-        $results['whatsapp'] = banka_tms_log_and_send('WhatsApp', $event_type, (int)$task->id, $recipient_user->display_name ?? '', $mobile, $message, $unique_seed, 'banka_tms_send_mas_direct');
-        // WhatsApp Group is intentionally NOT used for task-created/task-updated events.
-        // Group delivery is restricted to Pending Task Reminders and Daily Activity Reports only.
+        $mas_text=($mas_message===null?$message:$mas_message).banka_tms_mas_pdf_lines($files);
+        $results['whatsapp'] = banka_tms_log_and_send('WhatsApp', $event_type, (int)$task->id, $recipient_user->display_name ?? '', $mobile, $mas_text, $unique_seed, 'banka_tms_send_mas_direct');
+        if(!empty($results['whatsapp']['success']))$results['whatsapp_photos']=banka_tms_mas_log_photos('WhatsApp',$event_type,(int)$task->id,$recipient_user->display_name??'',$mobile,$unique_seed,$files);
+        if($event_type==='Task Updated'&&banka_tms_notification_enabled('whatsapp_group_enabled')){
+            $group=trim((string)get_option('banka_tms_setting_whatsapp_group_id',''));
+            if($group!==''){
+                $results['whatsapp_group']=banka_tms_log_and_send('WhatsApp Group',$event_type,(int)$task->id,'WhatsApp Group',$group,$mas_text,$unique_seed,'banka_tms_send_mas_group');
+                if(!empty($results['whatsapp_group']['success']))$results['whatsapp_group_photos']=banka_tms_mas_log_photos('WhatsApp Group',$event_type,(int)$task->id,'WhatsApp Group',$group,$unique_seed,$files,true);
+            }
+        }
     }
     if (banka_tms_notification_enabled('telegram_enabled')) {
         $chat = get_option('banka_tms_setting_telegram_reporting_group_chat_id', '');
@@ -211,7 +262,13 @@ function banka_tms_notify_new_task($task_id) {
         . "*Due date:* " . banka_tms_format_date_message($task->due_date) . "\n"
         . "*Task notes:* " . (trim((string)$task->description) !== '' ? trim($task->description) : '—') . "\n\n"
         . "Please review the task and complete.";
-    $results = banka_tms_dispatch_event_message('New Task Assigned', $task, $assignee, $message, 'created-' . $task->created_at);
+    $mas_message = "*New Task Assigned to:* ".$assignee->display_name."\n"
+        ."*Task:* ".$task->title."\n"
+        ."*Assigned By:* ".banka_tms_current_actor_name()."\n"
+        .(get_option('banka_tms_setting_show_project_field','1')==='1'?"*Project:* ".($task->project_name?:'General Project')."\n":'')
+        ."*Due Date:* ".banka_tms_format_date_message($task->due_date)."\n"
+        ."*Notes :* ".(trim((string)$task->description)!==''?trim($task->description):'—');
+    $results = banka_tms_dispatch_event_message('New Task Assigned', $task, $assignee, $message, 'created-' . $task->created_at,$mas_message,banka_tms_mas_event_files((int)$task->id));
     if (banka_tms_notification_enabled('meta_whatsapp_enabled') && banka_tms_notification_enabled('meta_assignment_enabled', '1')) {
         $params = array(
             $assignee->display_name,
@@ -226,7 +283,7 @@ function banka_tms_notify_new_task($task_id) {
     return $results;
 }
 
-function banka_tms_notify_task_update($task_id, $remark = '') {
+function banka_tms_notify_task_update($task_id, $remark = '', $activity_id=0) {
     global $wpdb;
     $task = $wpdb->get_row($wpdb->prepare("SELECT * FROM {$wpdb->prefix}banka_tms_tasks WHERE id=%d", $task_id));
     if (!$task) { return array(); }
@@ -242,7 +299,15 @@ function banka_tms_notify_task_update($task_id, $remark = '') {
         . "*Due date:* " . banka_tms_format_date_message($task->due_date) . "\n"
         . "*Update remarks:* " . (trim((string)$remark) !== '' ? trim($remark) : (trim((string)$task->remarks) !== '' ? trim($task->remarks) : '—')) . "\n\n"
         . "Please review the latest task status and remarks.";
-    $results = banka_tms_dispatch_event_message('Task Updated', $task, $owner, $message, 'updated-' . $task->updated_at . '-' . md5($remark . $status));
+    $mas_message="*Task Updated.*\n\n"
+        ."*Task name:* ".$task->title."\n"
+        ."*Updated by:* ".banka_tms_current_actor_name()."\n"
+        ."*New status:* ".$status."\n"
+        .(get_option('banka_tms_setting_show_project_field','1')==='1'?"*Project name:* ".($task->project_name?:'General Project')."\n":'')
+        ."*Due date:* ".banka_tms_format_date_message($task->due_date)."\n"
+        ."*Update remarks:* ".(trim((string)$remark)!==''?trim($remark):(trim((string)$task->remarks)!==''?trim($task->remarks):'—'));
+    $files=$activity_id>0?banka_tms_mas_event_files((int)$task->id,(int)$activity_id):array();
+    $results = banka_tms_dispatch_event_message('Task Updated', $task, $owner, $message, 'updated-' . $task->updated_at . '-' . md5($remark . $status).($activity_id>0?'-activity-'.$activity_id:''),$mas_message,$files);
     if (banka_tms_notification_enabled('meta_whatsapp_enabled') && banka_tms_notification_enabled('meta_update_enabled', '1')) {
         $params = array(
             $task->title,
@@ -301,14 +366,20 @@ function banka_tms_send_pending_reminders_now($test_mode = false) {
             }
         }
 
+        $mas_message=$message;
+        if(get_option('banka_tms_setting_show_project_field','1')!=='1'){
+            $mas_message='Hi *'.$assignee->display_name."*, here are your pending tasks for today:\n\n";
+            $i=1;
+            foreach($rows as $task)$mas_message.=$i++.'. '.$task->title.' (Due: '.banka_tms_format_date_message($task->due_date).")\n";
+        }
         $summary['recipients']++;
         $did_attempt = false;
         if (banka_tms_notification_enabled('whatsapp_enabled')) {
             $did_attempt = true;
-            $result = banka_tms_log_and_send('WhatsApp', $test_mode ? 'Pending Reminder Test' : 'Pending Reminder', 0, $assignee->display_name, $assignee->mobile ?? '', $message, $seed_base . '-' . $assignee_id . '-wa', 'banka_tms_send_mas_direct');
+            $result = banka_tms_log_and_send('WhatsApp', $test_mode ? 'Pending Reminder Test' : 'Pending Reminder', 0, $assignee->display_name, $assignee->mobile ?? '', $mas_message, $seed_base . '-' . $assignee_id . '-wa', 'banka_tms_send_mas_direct');
             if (!empty($result['success'])) { $summary['sent']++; } else { $summary['failed']++; }
 
-            // WhatsApp Group receives only Pending Reminder and Daily Activity Report messages.
+            // Pending reminders also go to the configured WhatsApp group.
             if (banka_tms_notification_enabled('whatsapp_group_enabled')) {
                 $group = trim((string)get_option('banka_tms_setting_whatsapp_group_id', ''));
                 if ($group !== '') {
@@ -318,7 +389,7 @@ function banka_tms_send_pending_reminders_now($test_mode = false) {
                         0,
                         'WhatsApp Group',
                         $group,
-                        $message,
+                        $mas_message,
                         $seed_base . '-' . $assignee_id . '-wa-group',
                         'banka_tms_send_mas_group'
                     );
