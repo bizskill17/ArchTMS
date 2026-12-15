@@ -175,13 +175,7 @@ jQuery(function($){
           <input type="hidden" id="task-id" value="0" />
           <input type="hidden" id="task-status" value="Pending" />
 
-          <div class="banka-tms-field-group banka-tms-field-with-plus banka-tms-task-field banka-tms-task-field-task">
-            <label>
-              <span>Task</span>
-              <select id="task-title" required>${taskMasterOptions}</select>
-            </label>
-            <button type="button" class="banka-tms-inline-plus" id="banka-tms-quick-add-task-master" aria-label="Add task to Task Master">+</button>
-          </div>
+          <label class="banka-tms-field-group banka-tms-task-field banka-tms-task-field-task"><span>Task <em>*</em></span><input type="text" id="task-title" maxlength="255" required placeholder="Enter task name"></label>
 
           <label class="banka-tms-field-group banka-tms-task-field">
             <span>Priority <em>*</em></span>
@@ -225,7 +219,12 @@ jQuery(function($){
               <button type="button" class="banka-tms-calendar-trigger" aria-label="Open calendar" title="Open calendar">📅</button>
             </span>
           </label>
-          <label class="banka-tms-field-group banka-tms-field-half banka-tms-task-field banka-tms-task-status-display is-hidden" id="banka-tms-task-status-field">
+          <label class="banka-tms-field-group banka-tms-task-field"><span>Time</span><input type="time" id="task-due-time" /></label>
+<label class="banka-tms-field-group banka-tms-task-field"><span>Billable</span><span class="banka-tms-billable-options"><label><input type="radio" name="task-billable" value="1"><span>Yes</span></label><label><input type="radio" name="task-billable" value="0" checked><span>No</span></label></span></label>
+<label class="banka-tms-field-group banka-tms-task-field"><span>PDF</span><input type="file" id="task-pdfs" multiple accept=".pdf,application/pdf"></label>
+<label class="banka-tms-field-group banka-tms-task-field"><span>Photo</span><input type="file" id="task-photos" multiple accept="image/jpeg,image/png,image/webp,image/gif"></label>
+<div class="banka-tms-field-full banka-tms-task-attachments"><small>Optional — maximum 5 files total, up to 5 MB each.</small><div id="banka-tms-existing-attachments"></div></div>
+<label class="banka-tms-field-group banka-tms-field-half banka-tms-task-field banka-tms-task-status-display is-hidden" id="banka-tms-task-status-field">
             <span>Status</span>
             <input type="text" id="task-status-display" value="" readonly />
           </label>
@@ -248,6 +247,17 @@ jQuery(function($){
 
   forceModernTaskModal();
 
+  function loadTaskAttachments(id, target, editable){
+    const $target=$(target).empty().data('task',String(id));
+    if(!id)return;
+    $target.text('Loading attachments...');
+    $.post(bankaTmsApp.ajaxUrl,{action:'banka_tms_task_attachment_list',nonce:bankaTmsApp.nonce,task_id:id}).done(function(res){
+      if($target.data('task')!==String(id))return;$target.empty();
+      if(!res.success){$target.text('Unable to load attachments.');return;}
+      if(!res.data.length){$target.text('No attachments.');return;}
+      res.data.forEach(function(file){const $item=$('<div>').addClass('banka-tms-attachment-item');$('<a>').attr({href:file.url,target:'_blank',rel:'noopener'}).text(file.filename).appendTo($item);if(editable){const $label=$('<label>').text(' Remove');$('<input>',{type:'checkbox',class:'banka-tms-remove-attachment',value:file.id}).prependTo($label);$item.append($label);}$target.append($item);});
+    }).fail(function(){if($target.data('task')===String(id))$target.text('Unable to load attachments.');});
+  }
   function resetTaskForm(){
     $('#task-id').val('0');
     $('#task-title').val('');
@@ -258,6 +268,7 @@ jQuery(function($){
     $('#task-category').val('');
     $('#task-project').val('');
     $('#task-due-date').val('');
+    $('#task-due-time,#task-pdfs,#task-photos').val('');$('input[name="task-billable"][value="0"]').prop('checked',true);$('#banka-tms-existing-attachments').empty().data('task','');
     $('#task-owner-id').val($('#task-owner-id option:first').val());
     $('#task-status-display').val('');
     $('#banka-tms-task-status-field').addClass('is-hidden');
@@ -276,6 +287,7 @@ jQuery(function($){
     $('#task-category').val(($row.data('category') || '').toString()).trigger('change');
     $('#task-project').val(($row.data('project') || '').toString()).trigger('change');
     $('#task-due-date').val(($row.data('duedate') || '').toString());
+    $('#task-due-time').val($row.attr('data-due-time')||'');$('#task-pdfs,#task-photos').val('');$('input[name="task-billable"][value="'+($row.attr('data-billable')==='1'?'1':'0')+'"]').prop('checked',true);loadTaskAttachments($row.data('id'),'#banka-tms-existing-attachments',true);
     const ownerId = ($row.data('ownerid') || '').toString();
     if (ownerId) $('#task-owner-id').val(ownerId).trigger('change');
     const rawStatus = ($row.data('status') || 'Pending').toString();
@@ -303,7 +315,8 @@ jQuery(function($){
     $('#banka-tms-detail-owner').text($row.data('owner') || '—');
     $('#banka-tms-detail-category').text($row.data('category') || '—');
     $('#banka-tms-detail-project').text($row.data('project') || '—');
-    $('#banka-tms-detail-duedate').text(formatDisplayDate($row.data('duedate'), false) || '—');
+    $('#banka-tms-detail-duedate').text((formatDisplayDate($row.data('duedate'), false)+' '+($row.attr('data-due-time')||'')).trim() || '—');
+    $('#banka-tms-detail-billable').text($row.attr('data-billable')==='1'?'Yes':'No');loadTaskAttachments($row.data('id'),'#banka-tms-detail-attachments',false);
     $('#banka-tms-detail-next-action-date').text(formatDisplayDate($row.data('next-action-date'), false) || '—');
     $('#banka-tms-detail-description').text($row.data('description') || '—');
     const $activity=$('#banka-tms-detail-activity').html('<div class="banka-tms-detail-loading">Loading activity...</div>');
@@ -743,7 +756,7 @@ jQuery(function($){
       const taskId = $('#task-id').val();
       statusBox.text('Saving...');
       const action = taskId && taskId !== '0' ? 'banka_tms_app_update_task' : 'banka_tms_app_save_task';
-      $.post(bankaTmsApp.ajaxUrl, {
+      const payload = {
         action: action,
         nonce: bankaTmsApp.nonce,
         id: taskId,
@@ -755,8 +768,9 @@ jQuery(function($){
         category: $('#task-category').val(),
         priority: $('#task-priority').val(),
         due_date: $('#task-due-date').val(),
-        project: $('#task-project').val()
-      }).done(function(res){
+        project: $('#task-project').val(),due_time:$('#task-due-time').val(),billable:$('input[name="task-billable"]:checked').val()||'0'
+      };const formData=new FormData();Object.keys(payload).forEach(k=>formData.append(k,payload[k]??''));let count=0;for(const [id,key] of [['task-pdfs','task_pdfs[]'],['task-photos','task_photos[]']]){const input=document.getElementById(id);for(const file of (input?input.files:[])){count++;if(file.size>5*1024*1024){statusBox.text('Each attachment must be 5 MB or smaller.');return;}formData.append(key,file);}}const $remove=$('.banka-tms-remove-attachment');if(count+$remove.not(':checked').length>5){statusBox.text('Maximum 5 PDF/photo attachments per task.');return;}$remove.filter(':checked').each(function(){formData.append('remove_attachments[]',this.value);});const $submit=$('#banka-tms-task-submit-btn').prop('disabled',true);
+      $.ajax({url:bankaTmsApp.ajaxUrl,method:'POST',data:formData,processData:false,contentType:false}).always(function(){$submit.prop('disabled',false);}).done(function(res){
         if (res.success) {
           statusBox.text('Task saved successfully.');
           window.location.reload();

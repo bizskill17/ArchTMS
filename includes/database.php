@@ -21,6 +21,8 @@ function banka_tms_app_create_tables() {
         category_name VARCHAR(150) NULL,
         priority_name VARCHAR(50) NULL,
         due_date DATE NULL,
+        due_time TIME NULL,
+        billable TINYINT(1) NOT NULL DEFAULT 0,
         next_action_date DATE NULL,
         project_name VARCHAR(255) NULL,
         created_by BIGINT UNSIGNED NULL,
@@ -140,6 +142,16 @@ function banka_tms_app_create_tables() {
         KEY action_name (action_name)
     ) $charset_collate;";
 
+    $sql[] = "CREATE TABLE {$wpdb->prefix}banka_tms_task_attachments (
+        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+        task_id BIGINT UNSIGNED NOT NULL,
+        filename VARCHAR(255) NOT NULL,
+        mime VARCHAR(80) NOT NULL,
+        bytes INT UNSIGNED NOT NULL,
+        contents LONGTEXT NOT NULL,
+        PRIMARY KEY  (id),
+        KEY task_id (task_id)
+    ) ENGINE=InnoDB $charset_collate;";
     require_once ABSPATH . 'wp-admin/includes/upgrade.php';
     foreach ($sql as $query) {
         dbDelta($query);
@@ -148,6 +160,7 @@ function banka_tms_app_create_tables() {
     // dbDelta can fail to add columns to an existing table on some shared
     // hosting configurations. Verify every Project column explicitly.
     banka_tms_ensure_project_columns();
+    $task_table=$wpdb->prefix.'banka_tms_tasks';foreach(banka_tms_task_extra_columns() as $col=>$def){if(!$wpdb->get_var($wpdb->prepare("SHOW COLUMNS FROM {$task_table} LIKE %s",$col)))$wpdb->query("ALTER TABLE {$task_table} ADD COLUMN {$col} {$def}");}
 
     // Master data is intentionally not seeded here.
     // This function runs on every TaskPro request for schema repair, so inserting

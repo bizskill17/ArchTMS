@@ -488,6 +488,7 @@ function banka_tms_app_bulk_tasks() {
                 $errors[] = 'Task #' . $task_id . ': ' . ($wpdb->last_error ?: 'database delete failed');
                 continue;
             }
+            $wpdb->delete(banka_tms_task_attachment_table(),array('task_id'=>$task_id),array('%d'));
             if (function_exists('banka_tms_action_log_table_name')) {
                 $wpdb->delete(banka_tms_action_log_table_name(), array('task_id' => $task_id), array('%d'));
             }
@@ -654,9 +655,12 @@ function banka_tms_app_update_task() {
         if (!$exists) { $wpdb->query("ALTER TABLE {$task_table} ADD COLUMN {$column_name} {$definition}"); }
     }
     $old_task = $wpdb->get_row($wpdb->prepare("SELECT * FROM {$task_table} WHERE id=%d LIMIT 1", $id));
+    if(!$old_task||!banka_tms_app_user_can_access_task($old_task,banka_tms_app_current_user()))wp_send_json_error(array('message'=>'Access denied.'),403);
+    $extras=banka_tms_task_extra_values($old_task);$attachments=banka_tms_task_prepare_attachments($id);
+    $wpdb->query('START TRANSACTION');
     $updated = $wpdb->update(
         $task_table,
-        array(
+        array_merge(array(
             'title' => $title,
             'description' => $description,
             'status' => $status,
@@ -666,13 +670,15 @@ function banka_tms_app_update_task() {
             'priority_name' => $priority_name ?: 'Medium',
             'due_date' => $due_date ?: null,
             'project_name' => $project_name !== '' ? $project_name : 'General Project',
-        ),
+        ),$extras),
         array('id' => $id)
     );
 
-    if ($updated === false) {
+    if ($updated === false || !banka_tms_task_write_attachments($id,$attachments)) {
+        $wpdb->query('ROLLBACK');
         wp_send_json_error(array('message' => 'Unable to update task'));
     }
+    $wpdb->query('COMMIT');
 
     // Editing the main task details should not create a visible action-log or notification entry.
     wp_send_json_success(array('message' => 'Task updated', 'notifications'=>array()));
@@ -695,6 +701,7 @@ function banka_tms_app_delete_task() {
         wp_send_json_error(array('message' => 'Unable to delete task'));
     }
 
+    $wpdb->delete(banka_tms_task_attachment_table(),array('task_id'=>$id),array('%d'));
     wp_send_json_success(array('message' => 'Task deleted'));
 }
 

@@ -68,7 +68,7 @@ function banka_tms_app_save_task() {
         ? banka_tms_normalize_selected_project($project_raw)
         : sanitize_text_field($project_raw);
 
-    if ($title === '') { wp_send_json_error(array('message' => 'Please select a task.'), 422); }
+    if ($title === '') { wp_send_json_error(array('message' => 'Please enter a task name.'), 422); }
     $assignee = $assignee_id ? banka_tms_app_get_user($assignee_id) : false;
     if (!$assignee || empty($assignee->active)) { wp_send_json_error(array('message' => 'Please select a valid active assignee.'), 422); }
     $owner = $owner_id ? banka_tms_app_get_user($owner_id) : false;
@@ -96,6 +96,7 @@ function banka_tms_app_save_task() {
     $allowed_priorities=array('Low','Medium','High');
     if (!in_array($priority,$allowed_priorities,true)) { $priority='Medium'; }
 
+    $extras=banka_tms_task_extra_values();$attachments=banka_tms_task_prepare_attachments();
     $now=banka_tms_ist_mysql();
     $insert_data=array(
         'title'=>$title,
@@ -112,14 +113,17 @@ function banka_tms_app_save_task() {
         'created_at'=>$now,
         'updated_at'=>$now,
     );
-    $inserted=$wpdb->insert($task_table,$insert_data,array('%s','%s','%s','%s','%d','%d','%s','%s','%s','%s','%d','%s','%s'));
+    $wpdb->query('START TRANSACTION');
+    $inserted=$wpdb->insert($task_table,array_merge($insert_data,$extras));
     if ($inserted===false) {
-        $db_error=trim((string)$wpdb->last_error);
+        $db_error=trim((string)$wpdb->last_error);$wpdb->query('ROLLBACK');
         error_log('TaskPro task insert failed: '.$db_error.' | '.$wpdb->last_query);
         wp_send_json_error(array('message'=>'Unable to save task. Database error: '.($db_error ?: 'Unknown insert failure.')),500);
     }
 
     $task_id=(int)$wpdb->insert_id;
+    if(!banka_tms_task_write_attachments($task_id,$attachments)){$wpdb->query('ROLLBACK');wp_send_json_error(array('message'=>'Unable to save attachments.'),500);}
+    $wpdb->query('COMMIT');
     if (function_exists('banka_tms_insert_action_log')) {
         banka_tms_insert_action_log(array(
             'task_id'=>$task_id,

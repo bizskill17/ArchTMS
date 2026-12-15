@@ -21,11 +21,6 @@ function banka_tms_app_create_required_pages() {
             'option' => 'banka_tms_app_users_page_id',
         ),
         array(
-            'slug' => 'tms-task-master',
-            'title' => 'Task Master',
-            'option' => 'banka_tms_app_task_master_page_id',
-        ),
-        array(
             'slug' => 'tms-vendors',
             'title' => 'Vendors',
             'option' => 'banka_tms_app_vendors_page_id',

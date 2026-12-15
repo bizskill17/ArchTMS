@@ -2,7 +2,7 @@
 /*
 Plugin Name: Banka TMS App
 Description: Recreates the Banka TMS workflow as a WordPress plugin with app-style pages and blank-template rendering.
-Version: 3.0.75
+Version: 3.0.76
 Author: Copilot
 */
 
@@ -10,7 +10,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('BANKA_TMS_APP_VERSION', '3.0.75');
+define('BANKA_TMS_APP_VERSION', '3.0.76');
 define('BANKA_TMS_APP_DIR', plugin_dir_path(__FILE__));
 define('BANKA_TMS_APP_URL', plugin_dir_url(__FILE__));
 
@@ -55,6 +55,7 @@ require_once BANKA_TMS_APP_DIR . 'includes/auth.php';
 require_once BANKA_TMS_APP_DIR . 'includes/tasks.php';
 require_once BANKA_TMS_APP_DIR . 'includes/users.php';
 require_once BANKA_TMS_APP_DIR . 'includes/settings.php';
+require_once BANKA_TMS_APP_DIR . 'includes/task-extras.php';
 require_once BANKA_TMS_APP_DIR . 'includes/api.php';
 require_once BANKA_TMS_APP_DIR . 'includes/crud.php';
 require_once BANKA_TMS_APP_DIR . 'includes/modules.php';
@@ -112,6 +113,7 @@ function banka_tms_app_disable_frontend_cache() {
     header('X-LiteSpeed-Cache-Control: no-cache', true);
 }
 add_action('template_redirect', 'banka_tms_app_disable_frontend_cache', 0);
+add_action('template_redirect',function(){if(is_page('tms-task-master')){wp_safe_redirect(home_url('/tms-tasks/'));exit;}},1);
 
 add_action('wp_enqueue_scripts', 'banka_tms_app_enqueue_assets');
 add_filter('template_include', 'banka_tms_app_template_include');

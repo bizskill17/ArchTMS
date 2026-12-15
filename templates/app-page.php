@@ -558,7 +558,7 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                 <?php banka_tms_nav_item('tms-designations', 'Designations', 'designations', $page_slug); ?>
                 <?php banka_tms_nav_item('tms-categories', 'Categories', 'categories', $page_slug); ?>
             <?php endif; ?>
-            <?php banka_tms_nav_item('tms-task-master', 'Task Master', 'tasks', $page_slug); ?>
+            
             <?php banka_tms_nav_item('tms-project-types', 'Project Types', 'sites', $page_slug); ?>
             <?php if ($is_admin_user) : ?><?php banka_tms_nav_item('tms-sites', 'Projects', 'sites', $page_slug); ?><?php endif; ?>
             <?php banka_tms_nav_item('tms-action-log', 'Action Log', 'log', $page_slug); ?>
@@ -751,18 +751,7 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                         <input type="hidden" id="task-id" value="0" />
                         <input type="hidden" id="task-status" value="Pending" />
 
-                        <div class="banka-tms-field-group banka-tms-field-with-plus banka-tms-task-field banka-tms-task-field-task">
-                            <label>
-                                <span>Task</span>
-                                <select id="task-title" required>
-                                    <option value="">Select a task...</option>
-                                    <?php foreach ($wpdb->get_results("SELECT name FROM {$wpdb->prefix}banka_tms_task_master ORDER BY name ASC") as $task_master_row) : ?>
-                                        <option value="<?php echo esc_attr($task_master_row->name); ?>"><?php echo esc_html($task_master_row->name); ?></option>
-                                    <?php endforeach; ?>
-                                </select>
-                            </label>
-                            <button type="button" class="banka-tms-inline-plus" id="banka-tms-quick-add-task-master" aria-label="Add task to Task Master">+</button>
-                        </div>
+                        <label class="banka-tms-field-group banka-tms-task-field banka-tms-task-field-task"><span>Task <em>*</em></span><input type="text" id="task-title" maxlength="255" required placeholder="Enter task name"></label>
 
                         <label class="banka-tms-field-group banka-tms-task-field">
                             <span>Priority <em>*</em></span>
@@ -826,7 +815,12 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                                 <button type="button" class="banka-tms-calendar-trigger" aria-label="Open calendar" title="Open calendar">📅</button>
                             </span>
                         </label>
-                        <label class="banka-tms-field-group banka-tms-field-half banka-tms-task-field banka-tms-task-status-display is-hidden" id="banka-tms-task-status-field">
+                        <label class="banka-tms-field-group banka-tms-task-field"><span>Time</span><input type="time" id="task-due-time" /></label>
+<label class="banka-tms-field-group banka-tms-task-field"><span>Billable</span><span class="banka-tms-billable-options"><label><input type="radio" name="task-billable" value="1"><span>Yes</span></label><label><input type="radio" name="task-billable" value="0" checked><span>No</span></label></span></label>
+<label class="banka-tms-field-group banka-tms-task-field"><span>PDF</span><input type="file" id="task-pdfs" multiple accept=".pdf,application/pdf"></label>
+<label class="banka-tms-field-group banka-tms-task-field"><span>Photo</span><input type="file" id="task-photos" multiple accept="image/jpeg,image/png,image/webp,image/gif"></label>
+<div class="banka-tms-field-full banka-tms-task-attachments"><small>Optional — maximum 5 files total, up to 5 MB each.</small><div id="banka-tms-existing-attachments"></div></div>
+<label class="banka-tms-field-group banka-tms-field-half banka-tms-task-field banka-tms-task-status-display is-hidden" id="banka-tms-task-status-field">
                             <span>Status</span>
                             <input type="text" id="task-status-display" value="" readonly />
                         </label>
@@ -927,7 +921,7 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                         <div class="banka-tms-detail-item"><span class="banka-tms-detail-icon amber"><?php echo banka_tms_icon('categories'); ?></span><div><small>Category</small><strong id="banka-tms-detail-category"></strong></div></div>
                         <div class="banka-tms-detail-item"><span class="banka-tms-detail-icon violet"><?php echo banka_tms_icon('sites'); ?></span><div><small>Project</small><strong id="banka-tms-detail-project"></strong></div></div>
                     </div>
-                    <div class="banka-tms-detail-section"><h3>Notes</h3><div class="banka-tms-detail-notes" id="banka-tms-detail-description"></div></div>
+                    <div class="banka-tms-detail-section"><h3>Billable</h3><div id="banka-tms-detail-billable"></div></div><div class="banka-tms-detail-section"><h3>Attachments</h3><div id="banka-tms-detail-attachments"></div></div><div class="banka-tms-detail-section"><h3>Notes</h3><div class="banka-tms-detail-notes" id="banka-tms-detail-description"></div></div>
                     <div class="banka-tms-detail-section"><h3>Activity Log</h3><div class="banka-tms-detail-activity" id="banka-tms-detail-activity"><div class="banka-tms-detail-loading">Loading activity...</div></div></div>
                 </div>
             </div>
@@ -1195,7 +1189,7 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                                     $last_update_remarks = $last_update ? (string) $last_update->remarks : '';
                                     $next_action_date = !empty($task->next_action_date) ? (string)$task->next_action_date : '';
                                     ?>
-                                    <tr data-id="<?php echo esc_attr($task->id); ?>" data-title="<?php echo esc_attr($task->title); ?>" data-description="<?php echo esc_attr($task->description); ?>" data-remarks="<?php echo esc_attr($task->remarks ?? ''); ?>" data-status="<?php echo esc_attr($status_value); ?>" data-priority="<?php echo esc_attr($priority_name); ?>" data-project="<?php echo esc_attr($project_name); ?>" data-owner="<?php echo esc_attr($owner_name); ?>" data-assignee="<?php echo esc_attr($assignee_name); ?>" data-duedate="<?php echo esc_attr($due_date); ?>" data-due-date="<?php echo esc_attr($task->due_date ?? ''); ?>" data-assigneeid="<?php echo esc_attr((int) $task->assignee_id); ?>" data-ownerid="<?php echo esc_attr($owner_id); ?>" data-category="<?php echo esc_attr($category_name); ?>" data-last-update-date="<?php echo esc_attr($last_update_date); ?>" data-last-update-remarks="<?php echo esc_attr($last_update_remarks); ?>" data-next-action-date="<?php echo esc_attr($next_action_date); ?>">
+                                    <tr data-id="<?php echo esc_attr($task->id); ?>" data-title="<?php echo esc_attr($task->title); ?>" data-description="<?php echo esc_attr($task->description); ?>" data-remarks="<?php echo esc_attr($task->remarks ?? ''); ?>" data-status="<?php echo esc_attr($status_value); ?>" data-priority="<?php echo esc_attr($priority_name); ?>" data-project="<?php echo esc_attr($project_name); ?>" data-owner="<?php echo esc_attr($owner_name); ?>" data-assignee="<?php echo esc_attr($assignee_name); ?>" data-duedate="<?php echo esc_attr($due_date); ?>" data-due-date="<?php echo esc_attr($task->due_date ?? ''); ?>" data-due-time="<?php echo esc_attr(substr((string)($task->due_time??''),0,5)); ?>" data-billable="<?php echo (int)($task->billable??0); ?>" data-assigneeid="<?php echo esc_attr((int) $task->assignee_id); ?>" data-ownerid="<?php echo esc_attr($owner_id); ?>" data-category="<?php echo esc_attr($category_name); ?>" data-last-update-date="<?php echo esc_attr($last_update_date); ?>" data-last-update-remarks="<?php echo esc_attr($last_update_remarks); ?>" data-next-action-date="<?php echo esc_attr($next_action_date); ?>">
                                         <td class="banka-tms-col-check"><input type="checkbox" class="banka-tms-row-check" /></td>
                                         <td><?php echo esc_html($sno); ?></td>
                                         <td class="banka-tms-task-name-cell"><?php echo esc_html($task->title); ?></td>
@@ -1237,18 +1231,7 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                         <input type="hidden" id="task-id" value="0" />
                         <input type="hidden" id="task-status" value="Pending" />
 
-                        <div class="banka-tms-field-group banka-tms-field-with-plus banka-tms-task-field banka-tms-task-field-task">
-                            <label>
-                                <span>Task</span>
-                                <select id="task-title" required>
-                                    <option value="">Select a task...</option>
-                                    <?php foreach ($wpdb->get_results("SELECT name FROM {$wpdb->prefix}banka_tms_task_master ORDER BY name ASC") as $task_master_row) : ?>
-                                        <option value="<?php echo esc_attr($task_master_row->name); ?>"><?php echo esc_html($task_master_row->name); ?></option>
-                                    <?php endforeach; ?>
-                                </select>
-                            </label>
-                            <button type="button" class="banka-tms-inline-plus" id="banka-tms-quick-add-task-master" aria-label="Add task to Task Master">+</button>
-                        </div>
+                        <label class="banka-tms-field-group banka-tms-task-field banka-tms-task-field-task"><span>Task <em>*</em></span><input type="text" id="task-title" maxlength="255" required placeholder="Enter task name"></label>
 
                         <label class="banka-tms-field-group banka-tms-task-field">
                             <span>Priority <em>*</em></span>
@@ -1312,7 +1295,12 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                                 <button type="button" class="banka-tms-calendar-trigger" aria-label="Open calendar" title="Open calendar">📅</button>
                             </span>
                         </label>
-                        <label class="banka-tms-field-group banka-tms-field-half banka-tms-task-field banka-tms-task-status-display is-hidden" id="banka-tms-task-status-field">
+                        <label class="banka-tms-field-group banka-tms-task-field"><span>Time</span><input type="time" id="task-due-time" /></label>
+<label class="banka-tms-field-group banka-tms-task-field"><span>Billable</span><span class="banka-tms-billable-options"><label><input type="radio" name="task-billable" value="1"><span>Yes</span></label><label><input type="radio" name="task-billable" value="0" checked><span>No</span></label></span></label>
+<label class="banka-tms-field-group banka-tms-task-field"><span>PDF</span><input type="file" id="task-pdfs" multiple accept=".pdf,application/pdf"></label>
+<label class="banka-tms-field-group banka-tms-task-field"><span>Photo</span><input type="file" id="task-photos" multiple accept="image/jpeg,image/png,image/webp,image/gif"></label>
+<div class="banka-tms-field-full banka-tms-task-attachments"><small>Optional — maximum 5 files total, up to 5 MB each.</small><div id="banka-tms-existing-attachments"></div></div>
+<label class="banka-tms-field-group banka-tms-field-half banka-tms-task-field banka-tms-task-status-display is-hidden" id="banka-tms-task-status-field">
                             <span>Status</span>
                             <input type="text" id="task-status-display" value="" readonly />
                         </label>
@@ -1413,7 +1401,7 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                         <div class="banka-tms-detail-item"><span class="banka-tms-detail-icon amber"><?php echo banka_tms_icon('categories'); ?></span><div><small>Category</small><strong id="banka-tms-detail-category"></strong></div></div>
                         <div class="banka-tms-detail-item"><span class="banka-tms-detail-icon violet"><?php echo banka_tms_icon('sites'); ?></span><div><small>Project</small><strong id="banka-tms-detail-project"></strong></div></div>
                     </div>
-                    <div class="banka-tms-detail-section"><h3>Notes</h3><div class="banka-tms-detail-notes" id="banka-tms-detail-description"></div></div>
+                    <div class="banka-tms-detail-section"><h3>Billable</h3><div id="banka-tms-detail-billable"></div></div><div class="banka-tms-detail-section"><h3>Attachments</h3><div id="banka-tms-detail-attachments"></div></div><div class="banka-tms-detail-section"><h3>Notes</h3><div class="banka-tms-detail-notes" id="banka-tms-detail-description"></div></div>
                     <div class="banka-tms-detail-section"><h3>Activity Log</h3><div class="banka-tms-detail-activity" id="banka-tms-detail-activity"><div class="banka-tms-detail-loading">Loading activity...</div></div></div>
                 </div>
             </div>
