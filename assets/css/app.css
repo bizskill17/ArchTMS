@@ -3476,3 +3476,13 @@ body.banka-tms-app-body,
 #banka-tms-task-modal .banka-tms-task-fixed-footer{position:relative!important;inset:auto!important;flex:0 0 auto!important;display:flex!important;justify-content:flex-end;align-items:center;gap:8px!important;margin:0!important;padding:10px 20px!important;border-top:1px solid #e2e5ed;background:#fff!important;box-sizing:border-box;z-index:2!important}
 #banka-tms-task-modal .banka-tms-task-fixed-footer button{display:inline-flex!important;align-items:center;justify-content:center;width:auto!important;min-height:36px!important;border-radius:6px!important;padding:8px 16px!important;white-space:nowrap}
 @media(max-width:720px){#banka-tms-task-modal>.banka-tms-task-modal-card-exact{width:calc(100vw - 16px)!important;max-height:calc(100vh - 16px)!important;max-height:calc(100dvh - 16px)!important}#banka-tms-task-modal #banka-tms-task-form{padding:12px 14px!important}#banka-tms-task-modal .banka-tms-task-fixed-footer{padding:10px 14px!important}}
+
+/* 3.0.80: expanding task name and compact scheduling row */
+#banka-tms-task-modal #banka-tms-task-form textarea#task-title{box-sizing:border-box!important;min-height:36px!important;height:36px;max-height:none!important;overflow:hidden!important;resize:none!important;line-height:1.45!important;padding:8px 11px!important;white-space:pre-wrap;overflow-wrap:anywhere;display:block!important}
+#banka-tms-task-modal #banka-tms-task-form .banka-tms-task-schedule-row{grid-column:1/-1!important;display:grid!important;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start;min-width:0;width:100%}
+#banka-tms-task-modal #banka-tms-task-form .banka-tms-task-schedule-row>.banka-tms-task-field{grid-column:auto!important;width:100%!important;min-width:0;max-width:none!important;align-self:start}
+#banka-tms-task-modal #banka-tms-task-form .banka-tms-task-schedule-row .banka-tms-date-input-wrap{width:100%;min-width:0}
+#banka-tms-task-modal #banka-tms-task-form .banka-tms-task-schedule-row .banka-tms-billable-options{display:flex;gap:6px;flex-wrap:nowrap}
+#banka-tms-task-modal #banka-tms-task-form .banka-tms-task-schedule-row .banka-tms-billable-options label span{padding:7px clamp(8px,1.5vw,20px);min-height:36px;box-sizing:border-box;display:flex;align-items:center;justify-content:center}
+@media(max-width:520px){#banka-tms-task-modal #banka-tms-task-form .banka-tms-task-schedule-row{grid-template-columns:1fr 1fr;gap:10px}#banka-tms-task-modal #banka-tms-task-form .banka-tms-task-schedule-row>.banka-tms-billable-row{grid-column:1/-1!important}}
+@media(max-width:340px){#banka-tms-task-modal #banka-tms-task-form .banka-tms-task-schedule-row{grid-template-columns:1fr}}

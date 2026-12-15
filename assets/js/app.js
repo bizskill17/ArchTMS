@@ -49,7 +49,7 @@ jQuery(function($){
     }
     $emptyRow.toggle(visible === 0);
   });
-  function openModal(selector){ $(selector).fadeIn(120, function(){ if(this.id==='banka-tms-task-modal'){const form=this.querySelector('#banka-tms-task-form');if(form)form.scrollTop=0;} }); $('body').addClass('banka-tms-modal-open'); }
+  function openModal(selector){ $(selector).fadeIn(120, function(){ if(this.id==='banka-tms-task-modal'){const form=this.querySelector('#banka-tms-task-form');if(form)form.scrollTop=0;resizeTaskTitle();} }); $('body').addClass('banka-tms-modal-open'); }
   function closeModals(){ $('.banka-tms-modal').fadeOut(120); $('body').removeClass('banka-tms-modal-open'); }
 
   function setSidebarVisibility(collapsed, persist){
@@ -175,7 +175,7 @@ jQuery(function($){
           <input type="hidden" id="task-id" value="0" />
           <input type="hidden" id="task-status" value="Pending" />
 
-          <label class="banka-tms-field-group banka-tms-task-field banka-tms-task-field-task"><span>Task <em>*</em></span><input type="text" id="task-title" maxlength="255" required></label>
+          <label class="banka-tms-field-group banka-tms-task-field banka-tms-task-field-task"><span>Task <em>*</em></span><textarea id="task-title" rows="1" maxlength="255" required></textarea></label>
 
           <label class="banka-tms-field-group banka-tms-task-field">
             <span>Priority <em>*</em></span>
@@ -212,7 +212,7 @@ jQuery(function($){
             <button type="button" class="banka-tms-inline-plus banka-tms-quick-add-project" aria-label="Add project">+</button>
           </div>
 
-          <label class="banka-tms-field-group banka-tms-field-half banka-tms-task-field banka-tms-task-due-date-field">
+          <div class="banka-tms-field-full banka-tms-task-schedule-row"><label class="banka-tms-field-group banka-tms-task-field banka-tms-task-due-date-field">
             <span>Due Date <em>*</em></span>
             <span class="banka-tms-date-input-wrap">
               <input type="date" id="task-due-date" />
@@ -220,7 +220,7 @@ jQuery(function($){
             </span>
           </label>
           <label class="banka-tms-field-group banka-tms-task-field"><span>Time</span><input type="time" id="task-due-time" /></label>
-<div class="banka-tms-field-group banka-tms-task-field banka-tms-field-full banka-tms-billable-row"><span>Billable</span><span class="banka-tms-billable-options"><label><input type="radio" name="task-billable" value="1"><span>Yes</span></label><label><input type="radio" name="task-billable" value="0" checked><span>No</span></label></span></div>
+<div class="banka-tms-field-group banka-tms-task-field banka-tms-billable-row"><span>Billable</span><span class="banka-tms-billable-options"><label><input type="radio" name="task-billable" value="1"><span>Yes</span></label><label><input type="radio" name="task-billable" value="0" checked><span>No</span></label></span></div></div>
 <div class="banka-tms-field-group banka-tms-task-field banka-tms-upload-field"><span>PDF</span><label class="banka-tms-upload-tile" for="task-pdfs" title="Add PDF"><input type="file" id="task-pdfs" aria-label="Add PDF" multiple accept=".pdf,application/pdf"><svg width="29" height="29" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H5v20h14V7zM14 2v6h5M8 12h7M8 16h5"/><circle cx="19" cy="19" r="4" fill="#fff"/><path d="M19 17v4m-2-2h4"/></svg><span class="banka-tms-upload-names" aria-live="polite"></span></label></div>
 <div class="banka-tms-field-group banka-tms-task-field banka-tms-upload-field"><span>Photo</span><label class="banka-tms-upload-tile" for="task-photos" title="Add Photo"><input type="file" id="task-photos" aria-label="Add Photo" multiple accept="image/jpeg,image/png,image/webp,image/gif"><svg width="29" height="29" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="18" height="17" rx="2"/><circle cx="7" cy="8" r="1.5"/><path d="m2 17 6-6 5 5 3-3 4 4"/><circle cx="19" cy="19" r="4" fill="#fff"/><path d="M19 17v4m-2-2h4"/></svg><span class="banka-tms-upload-names" aria-live="polite"></span></label></div>
 <div class="banka-tms-field-full banka-tms-task-attachments"><div id="banka-tms-existing-attachments"></div></div>
@@ -246,6 +246,17 @@ jQuery(function($){
   }
 
   forceModernTaskModal();
+  function resizeTaskTitle(){
+    const field=document.querySelector('#banka-tms-task-modal textarea#task-title');
+    if(!field||!field.getClientRects().length)return;
+    field.style.height='auto';
+    const style=window.getComputedStyle(field);
+    const border=(parseFloat(style.borderTopWidth)||0)+(parseFloat(style.borderBottomWidth)||0);
+    field.style.height=Math.max(36,Math.ceil(field.scrollHeight+border))+'px';
+  }
+  $(document).on('input','#banka-tms-task-modal #task-title',resizeTaskTitle);
+  $(window).on('resize',resizeTaskTitle);
+
   function refreshTaskUploadNames(){
     $('#task-pdfs,#task-photos').each(function(){const names=Array.from(this.files||[]).map(f=>f.name);$(this).closest('.banka-tms-upload-tile').find('.banka-tms-upload-names').text(names.join(', '));});
   }
