@@ -1,3 +1,68 @@
+/* 3.1.2: independent mouse panning, not dependent on app initialization. */
+(function(){
+  'use strict';
+  var tables='#banka-tms-task-data-table,#banka-tms-project-table,#banka-tms-action-log-table';
+  var controls='a,button,input,select,textarea,label,[contenteditable],[data-no-drag]';
+  var drag=null, suppress=false;
+  function wrapperFor(table){
+    var el=table.parentElement;
+    while(el&&el!==document.body){
+      var style=window.getComputedStyle(el);
+      if(el.scrollWidth>el.clientWidth+1&&/auto|scroll|overlay/.test(style.overflowX))return el;
+      el=el.parentElement;
+    }
+    return null;
+  }
+  function refresh(){
+    document.querySelectorAll(tables).forEach(function(table){
+      var wrap=wrapperFor(table);
+      if(wrap)wrap.classList.add('banka-tms-can-drag');
+    });
+  }
+  function down(e){
+    suppress=false;
+    if(e.button!==0||!(e.target instanceof Element)||e.target.closest(controls))return;
+    var cell=e.target.closest('td,th');
+    var table=cell&&cell.closest(tables);
+    var wrap=table&&wrapperFor(table);
+    if(!wrap)return;
+    drag={wrap:wrap,x:e.clientX,left:wrap.scrollLeft,active:false};
+  }
+  function move(e){
+    if(!drag)return;
+    if(!(e.buttons&1)){finish();return;}
+    var delta=e.clientX-drag.x;
+    if(!drag.active&&Math.abs(delta)<4)return;
+    e.preventDefault();
+    if(!drag.active){
+      drag.active=true;
+      drag.wrap.classList.add('banka-tms-table-dragging');
+      var selection=window.getSelection();if(selection)selection.removeAllRanges();
+    }
+    drag.wrap.scrollLeft=drag.left-delta;
+  }
+  function finish(){
+    if(!drag)return;
+    suppress=drag.active;
+    drag.wrap.classList.remove('banka-tms-table-dragging');
+    drag=null;
+  }
+  document.addEventListener('mousedown',down,true);
+  document.addEventListener('mousemove',move,{capture:true,passive:false});
+  document.addEventListener('mouseup',finish,true);
+  window.addEventListener('blur',finish);
+  document.addEventListener('selectstart',function(e){if(drag&&drag.active)e.preventDefault();},true);
+  document.addEventListener('click',function(e){if(suppress){suppress=false;e.preventDefault();e.stopImmediatePropagation();}},true);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',refresh);else refresh();
+  window.addEventListener('load',refresh);
+  window.addEventListener('resize',refresh);
+  if(typeof ResizeObserver==='function'){
+    var observer=new ResizeObserver(refresh);
+    function observe(){document.querySelectorAll(tables).forEach(function(table){observer.observe(table);if(table.parentElement)observer.observe(table.parentElement);});}
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',observe);else observe();
+  }
+})();
+
 jQuery(function($){
 
   // Loading feedback for actual AJAX operations, including existing handlers.
@@ -2441,60 +2506,6 @@ jQuery(function($){
   });
 
 
-
-  // Mouse-only horizontal panning. Preserve native touch scrolling and controls.
-  const tableDragInteractive='a,button,input,select,textarea,label,[role="button"],[contenteditable],[data-no-drag]';
-  const tableDragTables='#banka-tms-task-data-table,#banka-tms-project-table,#banka-tms-action-log-table';
-  let tableDrag=null, suppressDragClick=false;
-  function refreshDragAvailability(){
-    document.querySelectorAll(tableDragTables).forEach(table=>{
-      const wrapper=table.closest('.banka-tms-table-wrap');
-      if(wrapper)wrapper.classList.toggle('banka-tms-can-drag',wrapper.scrollWidth>wrapper.clientWidth+1);
-    });
-  }
-  const dragObserver=typeof ResizeObserver==='function'?new ResizeObserver(refreshDragAvailability):null;
-  document.querySelectorAll(tableDragTables).forEach(table=>{
-    const wrapper=table.closest('.banka-tms-table-wrap');
-    if(wrapper&&dragObserver){dragObserver.observe(wrapper);dragObserver.observe(table);}
-  });
-  window.addEventListener('resize',refreshDragAvailability);
-  refreshDragAvailability();
-  document.addEventListener('pointerdown',event=>{
-    suppressDragClick=false;
-    if(event.pointerType!=='mouse'||event.button!==0||!(event.target instanceof Element))return;
-    const cell=event.target.closest('td');
-    if(!cell||event.target.closest(tableDragInteractive))return;
-    const table=cell.closest(tableDragTables);
-    const wrapper=table&&table.closest('.banka-tms-table-wrap');
-    if(!wrapper||wrapper.scrollWidth<=wrapper.clientWidth+1)return;
-    tableDrag={wrapper,id:event.pointerId,x:event.clientX,left:wrapper.scrollLeft,active:false};
-  },true);
-  document.addEventListener('pointermove',event=>{
-    if(!tableDrag||event.pointerId!==tableDrag.id)return;
-    if(!(event.buttons&1)){finishTableDrag();return;}
-    const distance=event.clientX-tableDrag.x;
-    if(!tableDrag.active&&Math.abs(distance)<5)return;
-    event.preventDefault();
-    if(!tableDrag.active){
-      tableDrag.active=true;
-      tableDrag.wrapper.classList.add('banka-tms-table-dragging');
-      try{tableDrag.wrapper.setPointerCapture(event.pointerId);}catch(ignore){}
-      window.getSelection()?.removeAllRanges();
-    }
-    tableDrag.wrapper.scrollLeft=tableDrag.left-distance;
-  },{capture:true,passive:false});
-  function finishTableDrag(event){
-    if(!tableDrag||(event&&event.pointerId!==tableDrag.id))return;
-    const drag=tableDrag;tableDrag=null;
-    if(drag.active)suppressDragClick=true;
-    drag.wrapper.classList.remove('banka-tms-table-dragging');
-    if(drag.wrapper.hasPointerCapture(drag.id))drag.wrapper.releasePointerCapture(drag.id);
-  }
-  ['pointerup','pointercancel','lostpointercapture'].forEach(type=>document.addEventListener(type,finishTableDrag,true));
-  window.addEventListener('blur',()=>finishTableDrag());
-  document.addEventListener('click',event=>{
-    if(suppressDragClick){suppressDragClick=false;event.preventDefault();event.stopImmediatePropagation();}
-  },true);
 
   // v3.0.21 - Clickable sorting for every data table.
   function bankaTmsSortValue(text){

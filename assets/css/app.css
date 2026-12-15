@@ -3708,3 +3708,6 @@ button.banka-tms-request-busy::after,a.banka-tms-request-busy::after{content:'';
 .banka-tms-can-drag.banka-tms-table-dragging,.banka-tms-can-drag.banka-tms-table-dragging *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
 .banka-tms-can-drag.banka-tms-table-dragging{scroll-behavior:auto!important}
 }
+
+/* 3.1.2: grab cursor on actual scrollable wrappers. */
+@media(hover:hover) and (pointer:fine){.banka-tms-can-drag :is(td,th){cursor:grab!important}.banka-tms-can-drag :is(a,button,input,select,textarea,label){cursor:pointer!important}.banka-tms-table-dragging,.banka-tms-table-dragging *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}}
