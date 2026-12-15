@@ -220,7 +220,7 @@ jQuery(function($){
             </span>
           </label>
           <label class="banka-tms-field-group banka-tms-task-field"><span>Time</span><input type="time" id="task-due-time" /></label>
-<label class="banka-tms-field-group banka-tms-task-field"><span>Billable</span><span class="banka-tms-billable-options"><label><input type="radio" name="task-billable" value="1"><span>Yes</span></label><label><input type="radio" name="task-billable" value="0" checked><span>No</span></label></span></label>
+<div class="banka-tms-field-group banka-tms-task-field"><span>Billable</span><span class="banka-tms-billable-options"><label><input type="radio" name="task-billable" value="1"><span>Yes</span></label><label><input type="radio" name="task-billable" value="0" checked><span>No</span></label></span></div>
 <label class="banka-tms-field-group banka-tms-task-field"><span>PDF</span><input type="file" id="task-pdfs" multiple accept=".pdf,application/pdf"></label>
 <label class="banka-tms-field-group banka-tms-task-field"><span>Photo</span><input type="file" id="task-photos" multiple accept="image/jpeg,image/png,image/webp,image/gif"></label>
 <div class="banka-tms-field-full banka-tms-task-attachments"><small>Optional — maximum 5 files total, up to 5 MB each.</small><div id="banka-tms-existing-attachments"></div></div>

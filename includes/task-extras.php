@@ -62,9 +62,9 @@ function banka_tms_task_attachment_list() {
 function banka_tms_task_attachment_download() {
     global $wpdb;$id=absint($_GET['attachment_id']??0);$t=banka_tms_task_attachment_table();
     $row=$wpdb->get_row($wpdb->prepare("SELECT task_id,filename,mime,bytes FROM {$t} WHERE id=%d",$id));
-    if(!$row||!banka_tms_task_attachment_access((int)$row->task_id))wp_die('Access denied.',403);
+    if(!$row||!banka_tms_task_attachment_access((int)$row->task_id))wp_die('Access denied.','',array('response'=>403));
     $data=base64_decode((string)$wpdb->get_var($wpdb->prepare("SELECT contents FROM {$t} WHERE id=%d",$id)),true);
-    if($data===false||strlen($data)!==(int)$row->bytes)wp_die('File unavailable.',500);
+    if($data===false||strlen($data)!==(int)$row->bytes)wp_die('File unavailable.','',array('response'=>500));
     nocache_headers();header('X-Content-Type-Options: nosniff');header('Content-Type: '.$row->mime);header('Content-Disposition: attachment; filename="'.sanitize_file_name($row->filename).'"');header('Content-Length: '.strlen($data));echo $data;exit;
 }
 foreach(array('banka_tms_task_attachment_list','banka_tms_task_attachment_download') as $fn){add_action('wp_ajax_'.$fn,$fn);add_action('wp_ajax_nopriv_'.$fn,$fn);}

@@ -656,8 +656,11 @@ function banka_tms_app_update_task() {
     }
     $old_task = $wpdb->get_row($wpdb->prepare("SELECT * FROM {$task_table} WHERE id=%d LIMIT 1", $id));
     if(!$old_task||!banka_tms_app_user_can_access_task($old_task,banka_tms_app_current_user()))wp_send_json_error(array('message'=>'Access denied.'),403);
-    $extras=banka_tms_task_extra_values($old_task);$attachments=banka_tms_task_prepare_attachments($id);
+    $extras=banka_tms_task_extra_values($old_task);
     $wpdb->query('START TRANSACTION');
+    $locked=$wpdb->get_row($wpdb->prepare("SELECT * FROM {$task_table} WHERE id=%d FOR UPDATE",$id));
+    if(!$locked||!banka_tms_app_user_can_access_task($locked,banka_tms_app_current_user())){$wpdb->query('ROLLBACK');wp_send_json_error(array('message'=>'Access denied.'),403);}
+    $attachments=banka_tms_task_prepare_attachments($id);
     $updated = $wpdb->update(
         $task_table,
         array_merge(array(

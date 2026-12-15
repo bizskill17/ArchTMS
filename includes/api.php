@@ -16,10 +16,7 @@ function banka_tms_app_save_task() {
     if (!function_exists('banka_tms_app_is_logged_in') || !banka_tms_app_is_logged_in()) {
         wp_send_json_error(array('message' => 'Your TaskPro session has expired. Please sign in again.'), 401);
     }
-    if (!empty($_POST['nonce']) && !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['nonce'])), 'banka_tms_app_nonce')) {
-        // Continue for a valid TaskPro session. This avoids failures when a
-        // WordPress administrator cookie and TaskPro login coexist.
-    }
+    banka_tms_app_check_ajax_nonce();
 
     global $wpdb;
     $task_table = $wpdb->prefix . 'banka_tms_tasks';
