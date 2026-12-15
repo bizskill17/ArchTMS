@@ -606,6 +606,9 @@ function banka_tms_send_urgent_reminder(){
     $id=absint($_POST['task_id']??0);
     $task=$wpdb->get_row($wpdb->prepare("SELECT * FROM {$wpdb->prefix}banka_tms_tasks WHERE id=%d",$id));
     if(!$task||!banka_tms_app_user_can_access_task($task,banka_tms_app_current_user()))wp_send_json_error(array('message'=>'Access denied.'),403);
+    $actor_id=(int)banka_tms_app_current_user_id();
+    $owner_id=!empty($task->owner_id)?(int)$task->owner_id:(int)($task->created_by??0);
+    if(!banka_tms_app_is_admin_user(banka_tms_app_current_user())&&($actor_id<=0||$actor_id!==$owner_id))wp_send_json_error(array('message'=>'Only the administrator or task owner may send reminders.'),403);
     if($task->status==='Completed')wp_send_json_error(array('message'=>'This task is already completed.'),422);
     if(!banka_tms_notification_enabled('whatsapp_enabled'))wp_send_json_error(array('message'=>'WhatsApp notifications are disabled in Admin Settings.'),422);
     $assignee=!empty($task->assignee_id)?banka_tms_app_get_user((int)$task->assignee_id):false;
