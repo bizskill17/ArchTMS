@@ -3688,3 +3688,6 @@ body.banka-tms-app-body,
 #banka-tms-project-table th[data-project-field],#banka-tms-project-table td[data-project-field] {min-width:100px!important;}
 #banka-tms-project-table th[data-project-field="project_name"],#banka-tms-project-table td[data-project-field="project_name"],#banka-tms-project-table th[data-project-field="client_name"],#banka-tms-project-table td[data-project-field="client_name"],#banka-tms-project-table th[data-project-field="address"],#banka-tms-project-table td[data-project-field="address"] {min-width:150px!important;}
 #banka-tms-project-table th.banka-tms-config-hidden,#banka-tms-project-table td.banka-tms-config-hidden {display:none!important;}
+
+/* 3.0.99: server-rendered Project form field visibility. */
+#banka-tms-project-form .banka-tms-project-form-scroll label.banka-tms-config-hidden {display:none!important;}

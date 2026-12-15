@@ -945,49 +945,85 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                     <form id="banka-tms-project-form" class="banka-tms-project-form-exact">
                         <input type="hidden" id="project-id" value="0" />
                         <div class="banka-tms-project-form-scroll">
-                            <div class="banka-tms-project-section-title">Basic Details</div>
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full"><input type="text" id="project-name" placeholder="Project Name *" required /></label>
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full"><input type="text" id="project-telegram-group-id" placeholder="Telegram Group ID" /></label>
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full"><textarea id="project-address" rows="4" placeholder="Address *" required></textarea></label>
-                            <input type="hidden" id="project-code" value="" />
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full"><input type="text" id="project-client-name" placeholder="Client Name" /></label>
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full">
-                                <select id="project-type" required>
-                                    <option value="">Select Project Type</option>
+<?php $project_field_config = banka_tms_project_field_config(); ?>
+<input type="hidden" id="project-code" value="" />
+<?php foreach ($project_field_config as $project_field_key => $project_field_settings) : switch ($project_field_key) { case 'project_code': break; ?>
+<?php case 'project_name': ?>
+<label data-project-form-key="project_name" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-name" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php case 'telegram_group_id': ?>
+<label data-project-form-key="telegram_group_id" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-telegram-group-id" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php case 'address': ?>
+<label data-project-form-key="address" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><textarea id="project-address" rows="4" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> ></textarea></label>
+<?php break; ?>
+<?php case 'client_name': ?>
+<label data-project-form-key="client_name" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-client-name" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php case 'project_type': ?>
+<label data-project-form-key="project_type" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>>
+                                <select id="project-type" <?php if ($project_field_settings['required']) echo 'required'; ?> >
+                                    <option value=""><?php echo esc_html('Select ' . $project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?></option>
                                     <?php foreach ($project_type_options as $project_type_option) : ?>
                                         <option value="<?php echo esc_attr($project_type_option); ?>"><?php echo esc_html($project_type_option); ?></option>
                                     <?php endforeach; ?>
                                 </select>
                             </label>
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full">
-                                <select id="project-category" required>
-                                    <option value="">Select Category</option>
+<?php break; ?>
+<?php case 'category': ?>
+<label data-project-form-key="category" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>>
+                                <select id="project-category" <?php if ($project_field_settings['required']) echo 'required'; ?> >
+                                    <option value=""><?php echo esc_html('Select ' . $project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?></option>
                                     <?php foreach ($project_category_options as $category_option) : ?>
                                         <option value="<?php echo esc_attr($category_option); ?>"><?php echo esc_html($category_option); ?></option>
                                     <?php endforeach; ?>
                                 </select>
                             </label>
-
-                            <div class="banka-tms-project-section-title">Consultants</div>
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full"><input type="text" id="project-architect-1" placeholder="Architect / Interior" /></label>
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full"><input type="text" id="project-architect-2" placeholder="Architect / Interior - 2" /></label>
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full"><input type="text" id="project-asst-architect" placeholder="Asst. Architect / Interior" /></label>
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full"><input type="text" id="project-structural-inhouse" placeholder="In-House Structural" /></label>
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full"><input type="text" id="project-structural-consultant" placeholder="Structural Consultant" /></label>
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full"><input type="text" id="project-mep-consultant" placeholder="MEP Consultant" /></label>
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full"><input type="text" id="project-landscape-consultant" placeholder="Landscape Consultant" /></label>
-
-                            <div class="banka-tms-project-section-title">Drawings &amp; Status</div>
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full"><input type="text" id="project-views-3d" placeholder="3D Views" /></label>
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full"><input type="text" id="project-working" placeholder="Working" /></label>
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full"><input type="text" id="project-permission-drawing" placeholder="Permission Drawing" /></label>
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full"><input type="text" id="project-site-engineer" placeholder="Site Engineer" /></label>
-                            <div class="banka-tms-project-status-grid">
-                                <label class="banka-tms-project-form-field"><input type="text" id="project-status-1" placeholder="Status 1" /></label>
-                                <label class="banka-tms-project-form-field"><input type="text" id="project-status-2" placeholder="Status 2" /></label>
-                                <label class="banka-tms-project-form-field"><input type="text" id="project-status-3" placeholder="Status 3" /></label>
-                            </div>
-                            <div id="banka-tms-project-status" class="banka-tms-status banka-tms-field-full"></div>
+<?php break; ?>
+<?php case 'architect_1': ?>
+<label data-project-form-key="architect_1" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-architect-1" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php case 'architect_2': ?>
+<label data-project-form-key="architect_2" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-architect-2" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php case 'asst_architect': ?>
+<label data-project-form-key="asst_architect" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-asst-architect" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php case 'structural_inhouse': ?>
+<label data-project-form-key="structural_inhouse" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-structural-inhouse" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php case 'structural_consultant': ?>
+<label data-project-form-key="structural_consultant" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-structural-consultant" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php case 'mep_consultant': ?>
+<label data-project-form-key="mep_consultant" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-mep-consultant" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php case 'landscape_consultant': ?>
+<label data-project-form-key="landscape_consultant" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-landscape-consultant" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php case 'views_3d': ?>
+<label data-project-form-key="views_3d" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-views-3d" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php case 'working': ?>
+<label data-project-form-key="working" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-working" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php case 'permission_drawing': ?>
+<label data-project-form-key="permission_drawing" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-permission-drawing" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php case 'site_engineer': ?>
+<label data-project-form-key="site_engineer" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-site-engineer" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php case 'status_1': ?>
+<label data-project-form-key="status_1" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-status-1" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php case 'status_2': ?>
+<label data-project-form-key="status_2" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-status-2" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php case 'status_3': ?>
+<label data-project-form-key="status_3" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-status-3" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php } endforeach; ?>
+<div id="banka-tms-project-status" class="banka-tms-status banka-tms-field-full"></div>
                         </div>
                         <div class="banka-tms-modal-actions banka-tms-project-modal-actions"><button type="submit" class="banka-tms-primary-btn" id="banka-tms-project-submit-btn">Add New Project</button><button type="button" class="banka-tms-secondary-btn" data-close-modal>Cancel</button></div>
                     </form>
@@ -1400,49 +1436,85 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                     <form id="banka-tms-project-form" class="banka-tms-project-form-exact">
                         <input type="hidden" id="project-id" value="0" />
                         <div class="banka-tms-project-form-scroll">
-                            <div class="banka-tms-project-section-title">Basic Details</div>
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full"><input type="text" id="project-name" placeholder="Project Name *" required /></label>
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full"><input type="text" id="project-telegram-group-id" placeholder="Telegram Group ID" /></label>
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full"><textarea id="project-address" rows="4" placeholder="Address *" required></textarea></label>
-                            <input type="hidden" id="project-code" value="" />
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full"><input type="text" id="project-client-name" placeholder="Client Name" /></label>
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full">
-                                <select id="project-type" required>
-                                    <option value="">Select Project Type</option>
+<?php $project_field_config = banka_tms_project_field_config(); ?>
+<input type="hidden" id="project-code" value="" />
+<?php foreach ($project_field_config as $project_field_key => $project_field_settings) : switch ($project_field_key) { case 'project_code': break; ?>
+<?php case 'project_name': ?>
+<label data-project-form-key="project_name" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-name" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php case 'telegram_group_id': ?>
+<label data-project-form-key="telegram_group_id" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-telegram-group-id" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php case 'address': ?>
+<label data-project-form-key="address" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><textarea id="project-address" rows="4" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> ></textarea></label>
+<?php break; ?>
+<?php case 'client_name': ?>
+<label data-project-form-key="client_name" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-client-name" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php case 'project_type': ?>
+<label data-project-form-key="project_type" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>>
+                                <select id="project-type" <?php if ($project_field_settings['required']) echo 'required'; ?> >
+                                    <option value=""><?php echo esc_html('Select ' . $project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?></option>
                                     <?php foreach ($project_type_options as $project_type_option) : ?>
                                         <option value="<?php echo esc_attr($project_type_option); ?>"><?php echo esc_html($project_type_option); ?></option>
                                     <?php endforeach; ?>
                                 </select>
                             </label>
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full">
-                                <select id="project-category" required>
-                                    <option value="">Select Category</option>
+<?php break; ?>
+<?php case 'category': ?>
+<label data-project-form-key="category" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>>
+                                <select id="project-category" <?php if ($project_field_settings['required']) echo 'required'; ?> >
+                                    <option value=""><?php echo esc_html('Select ' . $project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?></option>
                                     <?php foreach ($project_category_options as $category_option) : ?>
                                         <option value="<?php echo esc_attr($category_option); ?>"><?php echo esc_html($category_option); ?></option>
                                     <?php endforeach; ?>
                                 </select>
                             </label>
-
-                            <div class="banka-tms-project-section-title">Consultants</div>
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full"><input type="text" id="project-architect-1" placeholder="Architect / Interior" /></label>
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full"><input type="text" id="project-architect-2" placeholder="Architect / Interior - 2" /></label>
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full"><input type="text" id="project-asst-architect" placeholder="Asst. Architect / Interior" /></label>
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full"><input type="text" id="project-structural-inhouse" placeholder="In-House Structural" /></label>
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full"><input type="text" id="project-structural-consultant" placeholder="Structural Consultant" /></label>
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full"><input type="text" id="project-mep-consultant" placeholder="MEP Consultant" /></label>
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full"><input type="text" id="project-landscape-consultant" placeholder="Landscape Consultant" /></label>
-
-                            <div class="banka-tms-project-section-title">Drawings &amp; Status</div>
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full"><input type="text" id="project-views-3d" placeholder="3D Views" /></label>
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full"><input type="text" id="project-working" placeholder="Working" /></label>
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full"><input type="text" id="project-permission-drawing" placeholder="Permission Drawing" /></label>
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full"><input type="text" id="project-site-engineer" placeholder="Site Engineer" /></label>
-                            <div class="banka-tms-project-status-grid">
-                                <label class="banka-tms-project-form-field"><input type="text" id="project-status-1" placeholder="Status 1" /></label>
-                                <label class="banka-tms-project-form-field"><input type="text" id="project-status-2" placeholder="Status 2" /></label>
-                                <label class="banka-tms-project-form-field"><input type="text" id="project-status-3" placeholder="Status 3" /></label>
-                            </div>
-                            <div id="banka-tms-project-status" class="banka-tms-status banka-tms-field-full"></div>
+<?php break; ?>
+<?php case 'architect_1': ?>
+<label data-project-form-key="architect_1" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-architect-1" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php case 'architect_2': ?>
+<label data-project-form-key="architect_2" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-architect-2" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php case 'asst_architect': ?>
+<label data-project-form-key="asst_architect" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-asst-architect" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php case 'structural_inhouse': ?>
+<label data-project-form-key="structural_inhouse" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-structural-inhouse" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php case 'structural_consultant': ?>
+<label data-project-form-key="structural_consultant" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-structural-consultant" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php case 'mep_consultant': ?>
+<label data-project-form-key="mep_consultant" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-mep-consultant" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php case 'landscape_consultant': ?>
+<label data-project-form-key="landscape_consultant" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-landscape-consultant" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php case 'views_3d': ?>
+<label data-project-form-key="views_3d" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-views-3d" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php case 'working': ?>
+<label data-project-form-key="working" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-working" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php case 'permission_drawing': ?>
+<label data-project-form-key="permission_drawing" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-permission-drawing" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php case 'site_engineer': ?>
+<label data-project-form-key="site_engineer" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-site-engineer" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php case 'status_1': ?>
+<label data-project-form-key="status_1" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-status-1" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php case 'status_2': ?>
+<label data-project-form-key="status_2" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-status-2" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php case 'status_3': ?>
+<label data-project-form-key="status_3" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-status-3" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php } endforeach; ?>
+<div id="banka-tms-project-status" class="banka-tms-status banka-tms-field-full"></div>
                         </div>
                         <div class="banka-tms-modal-actions banka-tms-project-modal-actions"><button type="submit" class="banka-tms-primary-btn" id="banka-tms-project-submit-btn">Add New Project</button><button type="button" class="banka-tms-secondary-btn" data-close-modal>Cancel</button></div>
                     </form>
@@ -1963,49 +2035,85 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                     <form id="banka-tms-project-form" class="banka-tms-project-form-exact">
                         <input type="hidden" id="project-id" value="0" />
                         <div class="banka-tms-project-form-scroll">
-                            <div class="banka-tms-project-section-title">Basic Details</div>
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full"><input type="text" id="project-name" placeholder="Project Name *" required /></label>
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full"><input type="text" id="project-telegram-group-id" placeholder="Telegram Group ID" /></label>
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full"><textarea id="project-address" rows="4" placeholder="Address *" required></textarea></label>
-                            <input type="hidden" id="project-code" value="" />
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full"><input type="text" id="project-client-name" placeholder="Client Name" /></label>
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full">
-                                <select id="project-type" required>
-                                    <option value="">Select Project Type</option>
+<?php $project_field_config = banka_tms_project_field_config(); ?>
+<input type="hidden" id="project-code" value="" />
+<?php foreach ($project_field_config as $project_field_key => $project_field_settings) : switch ($project_field_key) { case 'project_code': break; ?>
+<?php case 'project_name': ?>
+<label data-project-form-key="project_name" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-name" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php case 'telegram_group_id': ?>
+<label data-project-form-key="telegram_group_id" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-telegram-group-id" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php case 'address': ?>
+<label data-project-form-key="address" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><textarea id="project-address" rows="4" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> ></textarea></label>
+<?php break; ?>
+<?php case 'client_name': ?>
+<label data-project-form-key="client_name" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-client-name" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php case 'project_type': ?>
+<label data-project-form-key="project_type" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>>
+                                <select id="project-type" <?php if ($project_field_settings['required']) echo 'required'; ?> >
+                                    <option value=""><?php echo esc_html('Select ' . $project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?></option>
                                     <?php foreach ($project_type_options as $project_type_option) : ?>
                                         <option value="<?php echo esc_attr($project_type_option); ?>"><?php echo esc_html($project_type_option); ?></option>
                                     <?php endforeach; ?>
                                 </select>
                             </label>
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full">
-                                <select id="project-category" required>
-                                    <option value="">Select Category</option>
+<?php break; ?>
+<?php case 'category': ?>
+<label data-project-form-key="category" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>>
+                                <select id="project-category" <?php if ($project_field_settings['required']) echo 'required'; ?> >
+                                    <option value=""><?php echo esc_html('Select ' . $project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?></option>
                                     <?php foreach ($project_category_options as $category_option) : ?>
                                         <option value="<?php echo esc_attr($category_option); ?>"><?php echo esc_html($category_option); ?></option>
                                     <?php endforeach; ?>
                                 </select>
                             </label>
-
-                            <div class="banka-tms-project-section-title">Consultants</div>
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full"><input type="text" id="project-architect-1" placeholder="Architect / Interior" /></label>
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full"><input type="text" id="project-architect-2" placeholder="Architect / Interior - 2" /></label>
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full"><input type="text" id="project-asst-architect" placeholder="Asst. Architect / Interior" /></label>
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full"><input type="text" id="project-structural-inhouse" placeholder="In-House Structural" /></label>
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full"><input type="text" id="project-structural-consultant" placeholder="Structural Consultant" /></label>
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full"><input type="text" id="project-mep-consultant" placeholder="MEP Consultant" /></label>
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full"><input type="text" id="project-landscape-consultant" placeholder="Landscape Consultant" /></label>
-
-                            <div class="banka-tms-project-section-title">Drawings &amp; Status</div>
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full"><input type="text" id="project-views-3d" placeholder="3D Views" /></label>
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full"><input type="text" id="project-working" placeholder="Working" /></label>
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full"><input type="text" id="project-permission-drawing" placeholder="Permission Drawing" /></label>
-                            <label class="banka-tms-project-form-field banka-tms-project-form-field-full"><input type="text" id="project-site-engineer" placeholder="Site Engineer" /></label>
-                            <div class="banka-tms-project-status-grid">
-                                <label class="banka-tms-project-form-field"><input type="text" id="project-status-1" placeholder="Status 1" /></label>
-                                <label class="banka-tms-project-form-field"><input type="text" id="project-status-2" placeholder="Status 2" /></label>
-                                <label class="banka-tms-project-form-field"><input type="text" id="project-status-3" placeholder="Status 3" /></label>
-                            </div>
-                            <div id="banka-tms-project-status" class="banka-tms-status banka-tms-field-full"></div>
+<?php break; ?>
+<?php case 'architect_1': ?>
+<label data-project-form-key="architect_1" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-architect-1" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php case 'architect_2': ?>
+<label data-project-form-key="architect_2" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-architect-2" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php case 'asst_architect': ?>
+<label data-project-form-key="asst_architect" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-asst-architect" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php case 'structural_inhouse': ?>
+<label data-project-form-key="structural_inhouse" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-structural-inhouse" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php case 'structural_consultant': ?>
+<label data-project-form-key="structural_consultant" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-structural-consultant" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php case 'mep_consultant': ?>
+<label data-project-form-key="mep_consultant" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-mep-consultant" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php case 'landscape_consultant': ?>
+<label data-project-form-key="landscape_consultant" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-landscape-consultant" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php case 'views_3d': ?>
+<label data-project-form-key="views_3d" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-views-3d" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php case 'working': ?>
+<label data-project-form-key="working" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-working" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php case 'permission_drawing': ?>
+<label data-project-form-key="permission_drawing" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-permission-drawing" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php case 'site_engineer': ?>
+<label data-project-form-key="site_engineer" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-site-engineer" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php case 'status_1': ?>
+<label data-project-form-key="status_1" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-status-1" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php case 'status_2': ?>
+<label data-project-form-key="status_2" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-status-2" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php case 'status_3': ?>
+<label data-project-form-key="status_3" class="banka-tms-project-form-field banka-tms-project-form-field-full<?php if (!$project_field_settings['form']) echo ' banka-tms-config-hidden'; ?>" <?php if (!$project_field_settings['form']) echo 'style="display:none!important"'; ?>><input type="text" id="project-status-3" placeholder="<?php echo esc_attr($project_field_settings['label'] . ($project_field_settings['required'] ? ' *' : '')); ?>" <?php if ($project_field_settings['required']) echo 'required'; ?> /></label>
+<?php break; ?>
+<?php } endforeach; ?>
+<div id="banka-tms-project-status" class="banka-tms-status banka-tms-field-full"></div>
                         </div>
                         <div class="banka-tms-modal-actions banka-tms-project-modal-actions"><button type="submit" class="banka-tms-primary-btn" id="banka-tms-project-submit-btn">Add New Project</button><button type="button" class="banka-tms-secondary-btn" data-close-modal>Cancel</button></div>
                     </form>

@@ -1459,6 +1459,7 @@ jQuery(function($){
   }
   function configureProjectForm(){
     const $form=$('#banka-tms-project-form'),$scroll=$form.find('.banka-tms-project-form-scroll');
+    if($scroll.find('[data-project-form-key]').length)return;
     if(!$scroll.length||!Object.keys(projectFieldConfig).length)return;
     const idFor=key=>'project-'+({project_name:'name',project_type:'type'}[key]||key.replace(/_/g,'-'));
     $scroll.find('.banka-tms-project-section-title').hide();
@@ -1864,17 +1865,17 @@ jQuery(function($){
   // Project form: Project Type comes from its master; Category is restricted to Architect and Interior.
   if($('#project-type').length && window.bankaTmsApp){
     const currentType=$('#project-type').val()||'';
-    const typeOptions=['<option value="">Select Project Type</option>'];
+    const typeOptions=['<option value="">'+escapeHtml('Select '+(projectFieldConfig.project_type?.label||'Project Type'))+'</option>'];
     (bankaTmsApp.projectTypes||[]).forEach(function(name){ typeOptions.push('<option value="'+escProjectMaster(name)+'">'+escProjectMaster(name)+'</option>'); });
     $('#project-type').html(typeOptions.join('')).val(currentType);
 
     const currentCategory=$('#project-category').val()||'';
     const allowed=(bankaTmsApp.projectCategories||[]).filter(function(name){ return ['architect','interior'].indexOf(String(name).toLowerCase())!==-1; });
     const categories=allowed.length?allowed:['Architect','Interior'];
-    const catOptions=['<option value="">Select Category</option>'];
+    const catOptions=['<option value="">'+escapeHtml('Select '+(projectFieldConfig.category?.label||'Category'))+'</option>'];
     categories.forEach(function(name){ catOptions.push('<option value="'+escProjectMaster(name)+'">'+escProjectMaster(name)+'</option>'); });
     $('#project-category').html(catOptions.join('')).val(currentCategory);
-    $('#project-type,#project-category').prop('required',true);
+    // Required attributes are supplied by the saved server-side field configuration.
   }
   configureProjectForm(); configureProjectTable();
 
