@@ -1,5 +1,81 @@
 jQuery(function($){
 
+  // Loading feedback for actual AJAX operations, including existing handlers.
+  let bankaPendingRequests=0;
+  let bankaActionTrigger=null;
+  const bankaBusyButtons=new Map();
+  function bankaSetBusy(button){
+    if(!button||!button.isConnected)return;
+    const previous=bankaBusyButtons.get(button);
+    if(previous){previous.count++;return;}
+    bankaBusyButtons.set(button,{count:1,disabled:button.disabled,aria:button.getAttribute('aria-busy')});
+    button.setAttribute('aria-busy','true');
+    button.classList.add('banka-tms-request-busy');
+  }
+  function bankaClearBusy(button){
+    const previous=bankaBusyButtons.get(button);if(!previous)return;
+    if(--previous.count>0)return;
+    bankaBusyButtons.delete(button);
+    button.classList.remove('banka-tms-request-busy');
+    if(previous.aria===null)button.removeAttribute('aria-busy');else button.setAttribute('aria-busy',previous.aria);
+  }
+  document.addEventListener('click',function(event){
+    const button=event.target.closest('button,input[type=submit],a');
+    if(!button)return;
+    if(button.classList.contains('banka-tms-request-busy')){
+      event.preventDefault();event.stopImmediatePropagation();return;
+    }
+    bankaActionTrigger=button;
+    queueMicrotask(function(){if(bankaActionTrigger===button)bankaActionTrigger=null;});
+  },true);
+  document.addEventListener('submit',function(event){
+    const form=event.target;
+    const button=event.submitter||form.querySelector('button[type=submit],input[type=submit]')||document.querySelector('button[form="'+form.id+'"][type=submit]');
+    if(form.dataset.bankaRequestBusy==='1'||(button&&button.classList.contains('banka-tms-request-busy'))){
+      event.preventDefault();event.stopImmediatePropagation();return;
+    }
+    if(button){bankaActionTrigger=button;queueMicrotask(function(){if(bankaActionTrigger===button)bankaActionTrigger=null;});}
+  },true);
+  const bankaLoading=$('<div class="banka-tms-request-indicator" role="status" aria-live="polite" hidden><span class="banka-tms-request-spinner" aria-hidden="true"></span><span>Processing...</span></div>').appendTo(document.body);
+  $(document).on('ajaxSend.bankaLoading',function(event,xhr,settings){
+    const url=String(settings.url||'');
+    if(!window.bankaTmsApp||!url.includes('admin-ajax.php')&&url!==bankaTmsApp.ajaxUrl)return;
+    const data=settings.data;
+    let action='';
+    if(data instanceof FormData)action=String(data.get('action')||'');
+    else if(typeof data==='string')action=new URLSearchParams(data).get('action')||'';
+    else if(data&&typeof data==='object')action=String(data.action||'');
+    if(!action){try{action=new URL(url,location.href).searchParams.get('action')||'';}catch(e){}}
+    if(!action.startsWith('banka_tms'))return;
+    const mutation=/(save|update|delete|create|bulk|reassign|import|complete|cancel|send|remove|add|correct)/i.test(action)&&!/(list|get|fetch|preview|validate)/i.test(action);
+    const button=mutation?bankaActionTrigger:null;
+    xhr.bankaLoading={button};
+    if(button)bankaSetBusy(button);
+    bankaPendingRequests++;
+    bankaLoading.prop('hidden',false);
+  });
+  $(document).on('ajaxComplete.bankaLoading',function(event,xhr){
+    if(!xhr.bankaLoading)return;
+    bankaClearBusy(xhr.bankaLoading.button);
+    bankaPendingRequests=Math.max(0,bankaPendingRequests-1);
+    if(!bankaPendingRequests)bankaLoading.prop('hidden',true);
+  });
+  // Native settings and other non-AJAX form submissions.
+  $(document).on('submit.bankaLoading','form',function(event){
+    if(event.isDefaultPrevented())return;
+    if(this.dataset.bankaRequestBusy==='1'){event.preventDefault();return;}
+    this.dataset.bankaRequestBusy='1';
+    bankaLoading.prop('hidden',false);
+    const button=event.originalEvent?.submitter;
+    if(button)bankaSetBusy(button);
+  });
+  window.addEventListener('pageshow',function(){
+    document.querySelectorAll('form[data-banka-request-busy]').forEach(form=>delete form.dataset.bankaRequestBusy);
+    for(const button of bankaBusyButtons.keys()){button.classList.remove('banka-tms-request-busy');button.removeAttribute('aria-busy');}
+    bankaBusyButtons.clear();bankaPendingRequests=0;bankaLoading.prop('hidden',true);
+  });
+
+
 
   // Reliable delegated search for every TaskPro table/search field.
   // Delegation keeps search working even when rows or modules are loaded dynamically.

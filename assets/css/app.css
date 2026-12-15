@@ -3691,3 +3691,12 @@ body.banka-tms-app-body,
 
 /* 3.0.99: server-rendered Project form field visibility. */
 #banka-tms-project-form .banka-tms-project-form-scroll label.banka-tms-config-hidden {display:none!important;}
+
+/* 3.1.0: non-blocking request indicator and button loading feedback. */
+.banka-tms-request-indicator{position:fixed;right:24px;bottom:24px;z-index:2147483000;display:flex;align-items:center;gap:10px;padding:12px 16px;border:1px solid #dce3f2;border-radius:8px;background:#fff;color:#23345d;box-shadow:0 5px 20px rgba(20,35,70,.16);font-size:13px;font-weight:600;pointer-events:none}
+.banka-tms-request-indicator[hidden]{display:none!important}
+.banka-tms-request-spinner,.banka-tms-request-busy::after{display:inline-block;width:16px;height:16px;border:2px solid #b9c8ef;border-top-color:#315efb;border-radius:50%;animation:bankaRequestSpin .75s linear infinite;flex:none;box-sizing:border-box}
+button.banka-tms-request-busy::after,a.banka-tms-request-busy::after{content:'';margin-inline-start:6px;vertical-align:middle;border-color:currentColor;border-right-color:transparent}
+.banka-tms-request-busy{cursor:wait!important;opacity:.75}
+@keyframes bankaRequestSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.banka-tms-request-spinner,.banka-tms-request-busy::after{animation-duration:1.8s}}
