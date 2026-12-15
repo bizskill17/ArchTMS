@@ -54,20 +54,43 @@ jQuery(function($){
     const viewer=document.createElement('dialog');
     viewer.id='banka-tms-photo-viewer';
     viewer.setAttribute('aria-label','Photo preview');
-    viewer.innerHTML='<div class="banka-tms-photo-toolbar"><span class="banka-tms-photo-filename"></span><div class="banka-tms-photo-tools"><a class="banka-tms-photo-download" title="Download" aria-label="Download"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span>Download</span></a><button type="button" class="banka-tms-photo-share" title="Share" aria-label="Share"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10 6-3M9 14l6 3"/></svg><span>Share</span></button><button type="button" class="banka-tms-photo-close" title="Close" aria-label="Close">×</button></div></div><div class="banka-tms-photo-stage"><img alt=""><div class="banka-tms-photo-error" role="status"></div></div><div class="banka-tms-photo-message" role="status" aria-live="polite"></div>';
+    viewer.innerHTML='<div class="banka-tms-photo-toolbar"><div class="banka-tms-photo-caption"><span class="banka-tms-photo-filename"></span><span class="banka-tms-photo-count" aria-live="polite"></span></div><div class="banka-tms-photo-tools"><a class="banka-tms-photo-download" title="Download" aria-label="Download"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span>Download</span></a><button type="button" class="banka-tms-photo-share" title="Share" aria-label="Share"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10 6-3M9 14l6 3"/></svg><span>Share</span></button><button type="button" class="banka-tms-photo-close" title="Close" aria-label="Close">×</button></div></div><div class="banka-tms-photo-stage"><img alt=""><div class="banka-tms-photo-error" role="status"></div><button type="button" class="banka-tms-gallery-arrow banka-tms-gallery-prev" aria-label="Previous photo" title="Previous photo"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><button type="button" class="banka-tms-gallery-arrow banka-tms-gallery-next" aria-label="Next photo" title="Next photo"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button></div><div class="banka-tms-gallery-strip" aria-label="Other photos of this task"></div><div class="banka-tms-photo-message" role="status" aria-live="polite"></div>';
     document.body.appendChild(viewer);
     const image=viewer.querySelector('.banka-tms-photo-stage img'),name=viewer.querySelector('.banka-tms-photo-filename'),download=viewer.querySelector('.banka-tms-photo-download'),share=viewer.querySelector('.banka-tms-photo-share'),message=viewer.querySelector('.banka-tms-photo-message'),error=viewer.querySelector('.banka-tms-photo-error');
-    let active=null,shareFile=null,request=null,previousFocus=null,hadModalClass=false;
+    const strip=viewer.querySelector('.banka-tms-gallery-strip'),counter=viewer.querySelector('.banka-tms-photo-count'),prev=viewer.querySelector('.banka-tms-gallery-prev'),next=viewer.querySelector('.banka-tms-gallery-next');
+    let active=null,shareFile=null,request=null,previousFocus=null,hadModalClass=false,gallery=[],photoIndex=0;
+    function showPhoto(index){
+      if(!gallery.length)return;
+      if(request)request.abort();request=null;shareFile=null;
+      photoIndex=(index+gallery.length)%gallery.length;active=gallery[photoIndex];
+      message.textContent='';error.textContent='';
+      name.textContent=active.filename;image.alt=active.filename;image.src=active.url;download.href=active.download;download.download=active.filename;
+      counter.textContent=(photoIndex+1)+' / '+gallery.length;
+      Array.from(strip.children).forEach((button,i)=>{button.classList.toggle('is-current',i===photoIndex);if(i===photoIndex)button.setAttribute('aria-current','true');else button.removeAttribute('aria-current');});
+      if(gallery.length>1){const selected=strip.children[photoIndex];if(selected){const left=selected.offsetLeft-strip.offsetLeft;const right=left+selected.offsetWidth;if(left<strip.scrollLeft)strip.scrollLeft=left;else if(right>strip.scrollLeft+strip.clientWidth)strip.scrollLeft=right-strip.clientWidth;}}
+      if(navigator.share&&typeof File==='function'&&navigator.canShare){const current=active;request=new AbortController();fetch(current.url,{credentials:'same-origin',signal:request.signal}).then(r=>{if(!r.ok||!(r.headers.get('Content-Type')||'').startsWith('image/'))throw Error('Unavailable');return r.blob();}).then(blob=>{if(active===current)shareFile=new File([blob],current.filename,{type:current.mime});}).catch(()=>{});}
+    }
+    function buildGallery(){
+      strip.replaceChildren();
+      const multiple=gallery.length>1;strip.hidden=!multiple;prev.hidden=!multiple;next.hidden=!multiple;
+      gallery.forEach((item,i)=>{const button=document.createElement('button');button.type='button';button.title=item.filename;button.setAttribute('aria-label','View photo '+(i+1)+': '+item.filename);const thumb=document.createElement('img');thumb.src=item.url;thumb.alt=item.filename;button.appendChild(thumb);button.addEventListener('click',()=>showPhoto(i));strip.appendChild(button);});
+    }
+    prev.addEventListener('click',()=>showPhoto(photoIndex-1));next.addEventListener('click',()=>showPhoto(photoIndex+1));
+    viewer.addEventListener('keydown',function(e){if(!viewer.open||gallery.length<2)return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();showPhoto(photoIndex+(e.key==='ArrowLeft'?-1:1));}});
+
     function closePhoto(){if(viewer.open)viewer.close();}
     viewer.querySelector('.banka-tms-photo-close').addEventListener('click',closePhoto);
-    viewer.addEventListener('close',function(){if(request)request.abort();request=null;active=null;shareFile=null;image.removeAttribute('src');if(!hadModalClass)document.body.classList.remove('banka-tms-modal-open');if(previousFocus&&previousFocus.isConnected)previousFocus.focus();});
+    viewer.addEventListener('close',function(){if(request)request.abort();request=null;active=null;shareFile=null;gallery=[];strip.replaceChildren();counter.textContent='';image.removeAttribute('src');if(!hadModalClass)document.body.classList.remove('banka-tms-modal-open');if(previousFocus&&previousFocus.isConnected)previousFocus.focus();});
     image.addEventListener('error',function(){if(active)error.textContent='Unable to load this photo.';});
     $(document).on('click','.banka-tms-photo-preview',function(e){
       e.preventDefault();e.stopPropagation();if(viewer.open)return;
-      previousFocus=this;active={url:this.dataset.preview,download:this.dataset.download,filename:this.dataset.filename,mime:this.dataset.mime};shareFile=null;message.textContent='';error.textContent='';
-      name.textContent=active.filename;image.alt=active.filename;image.src=active.url;download.href=active.download;download.download=active.filename;
-      hadModalClass=document.body.classList.contains('banka-tms-modal-open');document.body.classList.add('banka-tms-modal-open');viewer.showModal();viewer.querySelector('.banka-tms-photo-close').focus();
-      if(navigator.share&&typeof File==='function'&&navigator.canShare){const current=active;request=new AbortController();fetch(current.url,{credentials:'same-origin',signal:request.signal}).then(r=>{if(!r.ok||!(r.headers.get('Content-Type')||'').startsWith('image/'))throw Error('Unavailable');return r.blob();}).then(blob=>{if(active===current)shareFile=new File([blob],current.filename,{type:current.mime});}).catch(()=>{});}
+      previousFocus=this;
+      const row=this.closest('tr[data-id]');
+      const buttons=row?Array.from(row.querySelectorAll('.banka-tms-photo-preview')):[this];
+      gallery=buttons.map(button=>({url:button.dataset.preview,download:button.dataset.download,filename:button.dataset.filename,mime:button.dataset.mime}));
+      const start=Math.max(0,buttons.indexOf(this));
+      hadModalClass=document.body.classList.contains('banka-tms-modal-open');document.body.classList.add('banka-tms-modal-open');viewer.showModal();
+      buildGallery();showPhoto(start);viewer.querySelector('.banka-tms-photo-close').focus();
     });
     share.addEventListener('click',async function(){
       if(!active)return;const item=active;message.textContent='';
