@@ -277,12 +277,7 @@ jQuery(function($){
 <div class="banka-tms-field-group banka-tms-task-field banka-tms-upload-field"><span>PDF</span><label class="banka-tms-upload-tile" for="task-pdfs" title="Add PDF"><input type="file" id="task-pdfs" aria-label="Add PDF" multiple accept=".pdf,application/pdf"><svg width="29" height="29" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H5v20h14V7zM14 2v6h5M8 12h7M8 16h5"/><circle cx="19" cy="19" r="4" fill="#fff"/><path d="M19 17v4m-2-2h4"/></svg></label><div class="banka-tms-attachment-stack" id="banka-tms-existing-pdf"></div><div class="banka-tms-attachment-stack" id="banka-tms-new-pdf"></div></div>
 <div class="banka-tms-field-group banka-tms-task-field banka-tms-upload-field"><span>Photo</span><label class="banka-tms-upload-tile" for="task-photos" title="Add Photo"><input type="file" id="task-photos" aria-label="Add Photo" multiple accept="image/jpeg,image/png,image/webp,image/gif"><svg width="29" height="29" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="18" height="17" rx="2"/><circle cx="7" cy="8" r="1.5"/><path d="m2 17 6-6 5 5 3-3 4 4"/><circle cx="19" cy="19" r="4" fill="#fff"/><path d="M19 17v4m-2-2h4"/></svg></label><div class="banka-tms-attachment-stack" id="banka-tms-existing-photo"></div><div class="banka-tms-attachment-stack" id="banka-tms-new-photo"></div></div>
 <div class="banka-tms-field-full banka-tms-task-attachments"><div id="banka-tms-existing-attachments"></div></div>
-<label class="banka-tms-field-group banka-tms-field-half banka-tms-task-field banka-tms-task-status-display is-hidden" id="banka-tms-task-status-field">
-            <span>Status</span>
-            <input type="text" id="task-status-display" value="" readonly />
-          </label>
-
-          <label class="banka-tms-field-group banka-tms-field-full banka-tms-task-field">
+<label class="banka-tms-field-group banka-tms-field-full banka-tms-task-field">
             <span>Notes</span>
             <textarea id="task-description"></textarea>
           </label>
@@ -374,8 +369,6 @@ jQuery(function($){
     $('#task-due-date').val('');
     $('#task-due-time,#task-pdfs,#task-photos').val('');refreshTaskUploadNames();$('input[name="task-billable"][value="0"]').prop('checked',true);$('#banka-tms-existing-attachments').empty().data('task','').data('loading',false).data('failed',false);$('#banka-tms-existing-pdf,#banka-tms-existing-photo').empty();
     $('#task-owner-id').val($('#task-owner-id option:first').val());
-    $('#task-status-display').val('');
-    $('#banka-tms-task-status-field').addClass('is-hidden');
     $('#banka-tms-task-status').text('');
     $('#banka-tms-task-modal-title').text('Add Task');
     $('#banka-tms-task-submit-btn').text('Create Task');
@@ -394,10 +387,6 @@ jQuery(function($){
     $('#task-due-time').val($row.attr('data-due-time')||'');$('#task-pdfs,#task-photos').val('');refreshTaskUploadNames();$('input[name="task-billable"][value="'+($row.attr('data-billable')==='1'?'1':'0')+'"]').prop('checked',true);loadTaskAttachments($row.data('id'),'#banka-tms-existing-attachments',true);
     const ownerId = ($row.data('ownerid') || '').toString();
     if (ownerId) $('#task-owner-id').val(ownerId).trigger('change');
-    const rawStatus = ($row.data('status') || 'Pending').toString();
-    const displayStatus = rawStatus === 'Pending' ? 'Not Yet Started' : rawStatus;
-    $('#task-status-display').val(displayStatus);
-    $('#banka-tms-task-status-field').removeClass('is-hidden');
     $('#banka-tms-task-status').text('');
     $('#banka-tms-task-modal-title').text('Edit Task');
     $('#banka-tms-task-submit-btn').text('Save Changes');

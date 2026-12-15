@@ -820,12 +820,7 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
 <div class="banka-tms-field-group banka-tms-task-field banka-tms-upload-field"><span>PDF</span><label class="banka-tms-upload-tile" for="task-pdfs" title="Add PDF"><input type="file" id="task-pdfs" aria-label="Add PDF" multiple accept=".pdf,application/pdf"><svg width="29" height="29" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H5v20h14V7zM14 2v6h5M8 12h7M8 16h5"/><circle cx="19" cy="19" r="4" fill="#fff"/><path d="M19 17v4m-2-2h4"/></svg></label><div class="banka-tms-attachment-stack" id="banka-tms-existing-pdf"></div><div class="banka-tms-attachment-stack" id="banka-tms-new-pdf"></div></div>
 <div class="banka-tms-field-group banka-tms-task-field banka-tms-upload-field"><span>Photo</span><label class="banka-tms-upload-tile" for="task-photos" title="Add Photo"><input type="file" id="task-photos" aria-label="Add Photo" multiple accept="image/jpeg,image/png,image/webp,image/gif"><svg width="29" height="29" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="18" height="17" rx="2"/><circle cx="7" cy="8" r="1.5"/><path d="m2 17 6-6 5 5 3-3 4 4"/><circle cx="19" cy="19" r="4" fill="#fff"/><path d="M19 17v4m-2-2h4"/></svg></label><div class="banka-tms-attachment-stack" id="banka-tms-existing-photo"></div><div class="banka-tms-attachment-stack" id="banka-tms-new-photo"></div></div>
 <div class="banka-tms-field-full banka-tms-task-attachments"><div id="banka-tms-existing-attachments"></div></div>
-<label class="banka-tms-field-group banka-tms-field-half banka-tms-task-field banka-tms-task-status-display is-hidden" id="banka-tms-task-status-field">
-                            <span>Status</span>
-                            <input type="text" id="task-status-display" value="" readonly />
-                        </label>
-
-                        <label class="banka-tms-field-group banka-tms-field-full banka-tms-task-field">
+<label class="banka-tms-field-group banka-tms-field-full banka-tms-task-field">
                             <span>Notes</span>
                             <textarea id="task-description" placeholder=""></textarea>
                         </label>
@@ -1161,14 +1156,14 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                                     <th>Assignees</th>
                                     <th>Owner</th>
                                     <th>Project</th>
+                                    <th class="banka-tms-pdf-col">PDF</th>
+                                    <th class="banka-tms-photo-col">Photo</th>
                                     <th>Status</th>
                                     <th>Last Update Date</th>
                                     <th>Last Update Remarks</th>
                                     <th>Next Action Date</th>
                                     <th>Priority</th>
                                     <th>DueDate</th>
-                                    <th class="banka-tms-pdf-col">PDF</th>
-                                    <th class="banka-tms-photo-col">Photo</th>
                                     <th>Actions</th>
                                 </tr>
                             </thead>
@@ -1201,15 +1196,15 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                                         <td class="banka-tms-task-assignee-cell"><?php echo esc_html($assignee_name); ?></td>
                                         <td><?php echo esc_html($owner_name); ?></td>
                                         <td><?php echo esc_html($project_name); ?></td>
+                                        <?php $task_attachments=$task_attachment_map[(int)$task->id]??array(); ?>
+                                        <td class="banka-tms-pdf-col"><div class="banka-tms-pdf-links"><?php foreach($task_attachments as $attachment): if($attachment['mime']!=='application/pdf')continue; ?><a href="<?php echo esc_url(banka_tms_task_attachment_url($attachment['id'],true)); ?>" target="_blank" rel="noopener noreferrer" title="<?php echo esc_attr($attachment['filename']); ?>" aria-label="<?php echo esc_attr('Open '.$attachment['filename']); ?>">Link</a><?php endforeach; ?></div></td>
+                                        <td class="banka-tms-photo-col"><div class="banka-tms-photo-thumbs"><?php foreach($task_attachments as $attachment): if(!in_array($attachment['mime'],array('image/jpeg','image/png','image/webp','image/gif'),true))continue; $preview=banka_tms_task_attachment_url($attachment['id'],true); ?><button type="button" class="banka-tms-photo-preview" title="<?php echo esc_attr($attachment['filename']); ?>" aria-label="<?php echo esc_attr('View '.$attachment['filename']); ?>" data-preview="<?php echo esc_url($preview); ?>" data-download="<?php echo esc_url(banka_tms_task_attachment_url($attachment['id'])); ?>" data-filename="<?php echo esc_attr($attachment['filename']); ?>" data-mime="<?php echo esc_attr($attachment['mime']); ?>"><img loading="lazy" decoding="async" width="44" height="44" src="<?php echo esc_url($preview); ?>" alt="<?php echo esc_attr($attachment['filename']); ?>"></button><?php endforeach; ?></div></td>
                                         <td class="banka-tms-task-status-cell"><span class="banka-tms-status-pill <?php echo $status_value === 'Completed' ? 'completed' : ($status_value === 'In Progress' ? 'progress' : 'pending'); ?>"><?php echo esc_html($status_label); ?></span></td>
                                         <td class="banka-tms-last-update-date"><?php echo esc_html($last_update_date); ?></td>
                                         <td class="banka-tms-last-update-remarks"><?php echo esc_html($last_update_remarks); ?></td>
                                         <td class="banka-tms-next-action-date"><?php echo esc_html($next_action_date !== '' ? wp_date('d/m/Y', strtotime($next_action_date), banka_tms_ist_timezone()) : ''); ?></td>
                                         <td><?php echo esc_html($priority_name); ?></td>
                                         <td><?php echo esc_html($due_date !== '' ? wp_date('d/m/Y', strtotime($due_date), banka_tms_ist_timezone()) : ''); ?></td>
-                                        <?php $task_attachments=$task_attachment_map[(int)$task->id]??array(); ?>
-                                        <td class="banka-tms-pdf-col"><div class="banka-tms-pdf-links"><?php foreach($task_attachments as $attachment): if($attachment['mime']!=='application/pdf')continue; ?><a href="<?php echo esc_url(banka_tms_task_attachment_url($attachment['id'],true)); ?>" target="_blank" rel="noopener noreferrer" title="<?php echo esc_attr($attachment['filename']); ?>" aria-label="<?php echo esc_attr('Open '.$attachment['filename']); ?>">Link</a><?php endforeach; ?></div></td>
-                                        <td class="banka-tms-photo-col"><div class="banka-tms-photo-thumbs"><?php foreach($task_attachments as $attachment): if(!in_array($attachment['mime'],array('image/jpeg','image/png','image/webp','image/gif'),true))continue; $preview=banka_tms_task_attachment_url($attachment['id'],true); ?><button type="button" class="banka-tms-photo-preview" title="<?php echo esc_attr($attachment['filename']); ?>" aria-label="<?php echo esc_attr('View '.$attachment['filename']); ?>" data-preview="<?php echo esc_url($preview); ?>" data-download="<?php echo esc_url(banka_tms_task_attachment_url($attachment['id'])); ?>" data-filename="<?php echo esc_attr($attachment['filename']); ?>" data-mime="<?php echo esc_attr($attachment['mime']); ?>"><img loading="lazy" decoding="async" width="44" height="44" src="<?php echo esc_url($preview); ?>" alt="<?php echo esc_attr($attachment['filename']); ?>"></button><?php endforeach; ?></div></td>
                                         <td>
                                             <div class="banka-tms-action-buttons">
                                                 <button type="button" class="banka-tms-table-btn banka-tms-quick-update-task">Update</button>
@@ -1306,12 +1301,7 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
 <div class="banka-tms-field-group banka-tms-task-field banka-tms-upload-field"><span>PDF</span><label class="banka-tms-upload-tile" for="task-pdfs" title="Add PDF"><input type="file" id="task-pdfs" aria-label="Add PDF" multiple accept=".pdf,application/pdf"><svg width="29" height="29" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H5v20h14V7zM14 2v6h5M8 12h7M8 16h5"/><circle cx="19" cy="19" r="4" fill="#fff"/><path d="M19 17v4m-2-2h4"/></svg></label><div class="banka-tms-attachment-stack" id="banka-tms-existing-pdf"></div><div class="banka-tms-attachment-stack" id="banka-tms-new-pdf"></div></div>
 <div class="banka-tms-field-group banka-tms-task-field banka-tms-upload-field"><span>Photo</span><label class="banka-tms-upload-tile" for="task-photos" title="Add Photo"><input type="file" id="task-photos" aria-label="Add Photo" multiple accept="image/jpeg,image/png,image/webp,image/gif"><svg width="29" height="29" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="18" height="17" rx="2"/><circle cx="7" cy="8" r="1.5"/><path d="m2 17 6-6 5 5 3-3 4 4"/><circle cx="19" cy="19" r="4" fill="#fff"/><path d="M19 17v4m-2-2h4"/></svg></label><div class="banka-tms-attachment-stack" id="banka-tms-existing-photo"></div><div class="banka-tms-attachment-stack" id="banka-tms-new-photo"></div></div>
 <div class="banka-tms-field-full banka-tms-task-attachments"><div id="banka-tms-existing-attachments"></div></div>
-<label class="banka-tms-field-group banka-tms-field-half banka-tms-task-field banka-tms-task-status-display is-hidden" id="banka-tms-task-status-field">
-                            <span>Status</span>
-                            <input type="text" id="task-status-display" value="" readonly />
-                        </label>
-
-                        <label class="banka-tms-field-group banka-tms-field-full banka-tms-task-field">
+<label class="banka-tms-field-group banka-tms-field-full banka-tms-task-field">
                             <span>Notes</span>
                             <textarea id="task-description" placeholder=""></textarea>
                         </label>
