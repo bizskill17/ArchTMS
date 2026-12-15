@@ -3094,3 +3094,16 @@ jQuery(function($){
         }).fail(function(xhr){$message.text(xhr.responseJSON?.data?.message||'Unable to update billing.');}).always(function(){$form.data('saving',false);$button.prop('disabled',false);});
     });
 });
+
+jQuery(function($){
+    $(document).on('click','.banka-tms-send-urgent-reminder',function(e){
+        e.preventDefault();e.stopPropagation();
+        const $btn=$(this),$row=$btn.closest('tr');
+        if($btn.prop('disabled')||$row.attr('data-status')==='Completed')return;
+        $btn.prop('disabled',true).attr('aria-busy','true');
+        $.post(bankaTmsApp.ajaxUrl,{action:'banka_tms_send_urgent_reminder',nonce:bankaTmsApp.nonce,task_id:$row.attr('data-id')})
+        .done(function(res){window.alert(res?.data?.message||(res?.success?'Reminder submitted.':'Reminder failed.'));})
+        .fail(function(xhr){window.alert(xhr.responseJSON?.data?.message||'Unable to send reminder.');})
+        .always(function(){$btn.prop('disabled',false).removeAttr('aria-busy');});
+    });
+});

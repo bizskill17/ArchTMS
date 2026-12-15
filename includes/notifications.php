@@ -596,3 +596,25 @@ function banka_tms_app_run_internal_scheduler_ajax() {
 }
 add_action('wp_ajax_banka_tms_app_run_internal_scheduler', 'banka_tms_app_run_internal_scheduler_ajax');
 add_action('wp_ajax_nopriv_banka_tms_app_run_internal_scheduler', 'banka_tms_app_run_internal_scheduler_ajax');
+
+add_action('wp_ajax_banka_tms_send_urgent_reminder','banka_tms_send_urgent_reminder');
+add_action('wp_ajax_nopriv_banka_tms_send_urgent_reminder','banka_tms_send_urgent_reminder');
+function banka_tms_send_urgent_reminder(){
+    if(!banka_tms_app_is_logged_in())wp_send_json_error(array('message'=>'Please sign in again.'),401);
+    banka_tms_app_check_ajax_nonce();
+    global $wpdb;
+    $id=absint($_POST['task_id']??0);
+    $task=$wpdb->get_row($wpdb->prepare("SELECT * FROM {$wpdb->prefix}banka_tms_tasks WHERE id=%d",$id));
+    if(!$task||!banka_tms_app_user_can_access_task($task,banka_tms_app_current_user()))wp_send_json_error(array('message'=>'Access denied.'),403);
+    if($task->status==='Completed')wp_send_json_error(array('message'=>'This task is already completed.'),422);
+    if(!banka_tms_notification_enabled('whatsapp_enabled'))wp_send_json_error(array('message'=>'WhatsApp notifications are disabled in Admin Settings.'),422);
+    $assignee=!empty($task->assignee_id)?banka_tms_app_get_user((int)$task->assignee_id):false;
+    if(!$assignee||empty($assignee->active)||!banka_tms_normalize_mobile($assignee->mobile??''))wp_send_json_error(array('message'=>'The assignee must be active and have a valid mobile number.'),422);
+    $message="*Urgent Reminder.*\n"
+        ."*Task:* ".$task->title."\n"
+        .(get_option('banka_tms_setting_show_project_field','1')==='1'?"*Site Name:* ".($task->project_name?:'General Project')."\n":'')
+        ."*Task Notes:* ".(trim((string)$task->description)!==''?trim($task->description):'—')."\n";
+    $result=banka_tms_log_and_send('WhatsApp','Urgent Reminder',$id,$assignee->display_name,$assignee->mobile,$message,'manual-'.wp_generate_uuid4(),'banka_tms_send_mas_direct');
+    if(empty($result['success']))wp_send_json_error(array('message'=>'Reminder failed. Check MAS settings and Notification Log.'),502);
+    wp_send_json_success(array('message'=>'Reminder submitted to WhatsApp for '.$assignee->display_name.'.'));
+}

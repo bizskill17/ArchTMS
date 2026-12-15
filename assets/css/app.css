@@ -3734,3 +3734,5 @@ button.banka-tms-request-busy::after,a.banka-tms-request-busy::after{content:'';
 
 /* Pending Billing dashboard metric */
 .banka-tms-stats-grid .banka-tms-pending-billing-stat .banka-tms-stat-label,.banka-tms-stats-grid .banka-tms-pending-billing-stat .banka-tms-stat-value{color:#0d9488!important}
+
+.banka-tms-task-data-table .banka-tms-send-urgent-reminder{background:#16847c!important;border-color:#16847c!important;color:#fff!important;border-radius:50%!important;display:inline-flex;align-items:center;justify-content:center;width:34px;min-width:34px;height:34px;padding:0!important;flex-shrink:0}.banka-tms-send-urgent-reminder:disabled{opacity:.55;cursor:wait}.banka-tms-task-data-table tr[data-status='Completed'] .banka-tms-send-urgent-reminder{display:none!important}
