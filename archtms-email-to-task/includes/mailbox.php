@@ -65,6 +65,7 @@ function aet_mailbox_fetch(){
  if(!add_option('aet_mailbox_lock',time(),'','no'))throw new RuntimeException('Mailbox fetch already running.');
  $m=aet_mailbox();
  $conn=null;$count=0;try{
+ aet_storage_upgrade();
  $conn=aet_mailbox_open($m);$status=imap_status($conn,'{'.$m['host'].':993/imap/ssl/validate-cert}INBOX',SA_UIDVALIDITY|SA_UIDNEXT);if(!$status||empty($status->uidvalidity))throw new RuntimeException('Unable to read mailbox state.');
  $cursor=get_option('aet_mailbox_cursor',[]);$validity=(int)$status->uidvalidity;
  if((int)($cursor['validity']??0)!==$validity||(int)($cursor['start']??0)!==(int)$m['start']||(int)($cursor['account_id']??0)!==(int)$m['account_id'])$cursor=['validity'=>$validity,'uid'=>0,'start'=>(int)$m['start'],'account_id'=>(int)$m['account_id']];
@@ -78,7 +79,7 @@ function aet_mailbox_fetch(){
  if(!is_email($sender)){aet_log(0,'Mailbox skipped','Invalid sender for UID '.$uid);$cursor['uid']=$uid;update_option('aet_mailbox_cursor',$cursor,false);continue;}
  $structure=imap_fetchstructure($conn,$uid,FT_UID);if(!$structure)throw new RuntimeException('Unable to read message body.');
  $plain='';$html='';$files=[];aet_mailbox_parts($conn,$uid,$structure,'',$plain,$html,$files);
- aet_ingest((int)$m['account_id'],['message_id'=>'imap:'.$validity.':'.$uid,'from'=>$sender,'subject'=>aet_mailbox_text($o->subject??''),'body'=>trim($plain)!==''?$plain:$html,'received_at'=>gmdate('c',$received?:time()),'attachments'=>$files]);
+ try{aet_ingest((int)$m['account_id'],['message_id'=>'imap:'.$validity.':'.$uid,'from'=>$sender,'subject'=>aet_mailbox_text($o->subject??''),'body'=>trim($plain)!==''?$plain:$html,'received_at'=>gmdate('c',$received?:time()),'attachments'=>$files]);}catch(Throwable $e){throw new RuntimeException('Email UID '.(int)$uid.': '.$e->getMessage());}
  $cursor['uid']=$uid;update_option('aet_mailbox_cursor',$cursor,false);$count++;
  }
  update_option('aet_mailbox_last_fetch',time(),false);update_option('aet_mailbox_status',['ok'=>true,'message'=>'Fetch completed: '.$count.' emails','at'=>aet_now()],false);aet_log(0,'Mailbox fetch',$count.' emails imported');

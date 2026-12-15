@@ -13,9 +13,9 @@ jobs:
       - name: PHP syntax checks
         run: find archtms-email-to-task -name '*.php' -print0 | xargs -0 -n1 php -l
       - name: Package only the add-on
-        run: zip -r archtms-email-to-task-1.0.3.zip archtms-email-to-task
+        run: zip -r archtms-email-to-task-1.0.4.zip archtms-email-to-task
       - uses: actions/upload-artifact@v4
         with:
-          name: archtms-email-to-task-1.0.3
-          path: archtms-email-to-task-1.0.3.zip
+          name: archtms-email-to-task-1.0.4
+          path: archtms-email-to-task-1.0.4.zip
           compression-level: 0

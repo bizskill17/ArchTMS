@@ -15,8 +15,40 @@ $schemas=[
 $cols=str_replace("(email_id,\ncandidate_no)","(email_id,candidate_no)",$cols);
 $cols=str_replace("(project_id,\ncategory)","(project_id,category)",$cols);
 dbDelta("CREATE TABLE $table (\nid bigint unsigned NOT NULL AUTO_INCREMENT,\n$cols,\nPRIMARY KEY  (id)\n) ENGINE=InnoDB $charset;");
-if($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s',$wpdb->esc_like($table)))!==$table)wp_die('Email to Task storage setup failed.');}
+if($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s',$wpdb->esc_like($table)))!==$table)throw new RuntimeException('Email to Task storage setup failed: '.$name);}
 add_option('aet_config',['mode'=>'manual','model'=>'gpt-4.1-mini','days'=>3,'billable'=>0,'actor'=>0,'interval'=>5,'allowed'=>'','blocked'=>'']);}
+function aet_storage_upgrade(){
+ global $wpdb;if(get_option('aet_schema_version')==='1.0.4')return;
+ aet_install();
+ // dbDelta alone does not upgrade existing table encodings. Gmail may contain emoji.
+ $tables=['emails','attachments','analysis','logs'];
+ foreach($tables as $name){
+  $table=aet_table($name);
+  $row=$wpdb->get_row($wpdb->prepare('SHOW TABLE STATUS LIKE %s',$wpdb->esc_like($table)));
+  if(!$row)throw new RuntimeException('Email storage table missing: '.$name);
+  if(strpos((string)$row->Collation,'utf8mb4_')!==0){
+   if($wpdb->query("ALTER TABLE ".$table." CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci")===false)throw new RuntimeException('Email storage encoding upgrade failed: '.$name);
+  }
+ }
+ update_option('aet_schema_version','1.0.4',false);
+}
+function aet_clean_text($value,$limit){
+ $value=wp_check_invalid_utf8((string)$value,true);
+ if(function_exists('mb_strcut'))return mb_strcut($value,0,$limit,'UTF-8');
+ $value=substr($value,0,$limit);while($value!==''&&!preg_match('//u',$value))$value=substr($value,0,-1);return $value;
+}
+function aet_storage_error($operation){
+ global $wpdb;$error=(string)$wpdb->last_error;
+ // Avoid copying SQL, email content or credentials into logs and REST responses.
+ $kind='database rejected the record';
+ if(preg_match('/incorrect string value|invalid utf|character set/i',$error))$kind='unsupported character encoding';
+ elseif(preg_match('/data too long/i',$error))$kind='field length exceeded';
+ elseif(preg_match('/unknown column|doesn.t exist|no such table/i',$error))$kind='database schema mismatch';
+ elseif(preg_match('/packet|server has gone away/i',$error))$kind='database packet or connection limit';
+ elseif(preg_match('/denied|permission/i',$error))$kind='database permissions';
+ elseif(preg_match('/duplicate/i',$error))$kind='duplicate key';
+ return new RuntimeException($operation.': '.$kind.'.');
+}
 function aet_cfg(){return wp_parse_args(get_option('aet_config',[]),['mode'=>'manual','model'=>'gpt-4.1-mini','days'=>3,'billable'=>0,'actor'=>0,'interval'=>5,'allowed'=>'','blocked'=>'']);}
 function aet_log($id,$event,$detail=''){global $wpdb;$wpdb->insert(aet_table('logs'),['email_id'=>(int)$id,'event'=>sanitize_text_field($event),'detail'=>substr(sanitize_textarea_field($detail),0,2000),'created_at'=>aet_now()]);}
 function aet_row($table,$id){global $wpdb;return $wpdb->get_row($wpdb->prepare('SELECT * FROM '.aet_table($table).' WHERE id=%d',$id));}

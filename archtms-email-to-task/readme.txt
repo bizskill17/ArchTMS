@@ -1,5 +1,5 @@
 === ArchTMS – Email to Task ===
-Version: 1.0.3
+Version: 1.0.4
 Requires PHP: 7.4
 Requires ArchTMS: 3.1.18
 Independent add-on. Package only the archtms-email-to-task directory. Activate after main ArchTMS. No FMS dependency. Deactivation preserves data and tasks.
@@ -13,3 +13,5 @@ Scheduling: WP-Cron every five minutes (or configured longer interval); actual e
 1.0.2: Independent WordPress native updater. Checks public GitHub email-to-task branch for newer versions and installs only the add-on directory. Automatic updates enabled by default for this add-on; normal WordPress cron, filesystem permissions and update restrictions apply. Keep Deployer for Git on main for Banka TMS. No credentials required for public GitHub repository.
 
 1.0.3: From Date (IST) for direct IMAP. Existing mailbox start timestamp remains effective until settings are saved. Changing date resets the cursor, retains imported emails and skips duplicate message keys. Blank password retains saved credential; credential status displayed.
+
+1.0.4: Upgrade existing email storage to utf8mb4 where required, preserve valid UTF-8 at field boundaries, report categorized database errors and failing IMAP UID. Migration runs on first fetch/ingest; no existing email or credential is deleted.
