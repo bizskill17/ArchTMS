@@ -246,7 +246,7 @@ function banka_tms_app_quick_update_task() {
     $id = absint($_POST['id'] ?? 0);
     $status = sanitize_text_field(wp_unslash($_POST['status'] ?? 'Pending'));
     $remarks = sanitize_textarea_field(wp_unslash($_POST['remarks'] ?? ''));
-    $assignee_raw = isset($_POST['assignee_id']) ? trim((string) wp_unslash($_POST['assignee_id'])) : '';
+    $assignee_raw = $status !== 'Completed' && isset($_POST['assignee_id']) ? trim((string) wp_unslash($_POST['assignee_id'])) : '';
     $next_action_input = sanitize_text_field(wp_unslash($_POST['next_action_date'] ?? ''));
     $next_action_date = '';
     if ($status !== 'Completed' && $next_action_input !== '') {

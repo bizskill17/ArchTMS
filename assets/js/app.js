@@ -749,7 +749,7 @@ jQuery(function($){
       $('#quick-update-task-id').val($row.data('id'));
       $('#quick-update-status').val('In Progress');
       $('#quick-update-remarks').val($row.data('remarks') || '');
-      $('#quick-update-assignee').val('');
+      $('#quick-update-assignee').val('').prop('disabled',false).closest('.banka-tms-reassign-field').show();
       $('#quick-update-next-action-date').val($row.data('next-action-date') || '');
       $('#banka-tms-next-action-wrap').toggle(($('#quick-update-status').val() || '') !== 'Completed');
       $('#banka-tms-quick-update-status').text('');
@@ -777,7 +777,7 @@ jQuery(function($){
           return;
         }
       }
-      const payload={action:'banka_tms_app_quick_update_task',nonce:bankaTmsApp.nonce,id:taskId,status:selectedStatus,remarks:$('#quick-update-remarks').val(),assignee_id:$('#quick-update-assignee').val(),next_action_date:nextActionDate,manage_attachments:'1'};
+      const payload={action:'banka_tms_app_quick_update_task',nonce:bankaTmsApp.nonce,id:taskId,status:selectedStatus,remarks:$('#quick-update-remarks').val(),assignee_id:selectedStatus==='Completed'?'':$('#quick-update-assignee').val(),next_action_date:nextActionDate,manage_attachments:'1'};
       const formData=new FormData();Object.keys(payload).forEach(k=>formData.append(k,payload[k]??''));
       let count=0;for(const [id,key] of [['quick-update-pdfs','task_pdfs[]'],['quick-update-photos','task_photos[]']]){const input=document.getElementById(id);for(const file of (input?input.files:[])){count++;if(file.size>5*1024*1024){statusBox.text('Each attachment must be 5 MB or smaller.');return;}formData.append(key,file);}}
       if(count>5){statusBox.text('Maximum 5 PDF/photo attachments per update.');return;}
@@ -2794,7 +2794,7 @@ jQuery(function($){
     });
 })();
 
-(function($){ if(!$){ return; } $(document).on('change','#quick-update-status',function(){const completed=$(this).val()==='Completed'; $('#banka-tms-next-action-wrap').toggle(!completed); if(completed) $('#quick-update-next-action-date').val('');}); })(window.jQuery);
+(function($){ if(!$){ return; } $(document).on('change','#quick-update-status',function(){const completed=$(this).val()==='Completed'; $('#banka-tms-next-action-wrap').toggle(!completed); $('#quick-update-assignee').prop('disabled',completed).closest('.banka-tms-reassign-field').toggle(!completed); if(completed) { $('#quick-update-next-action-date').val(''); $('#quick-update-assignee').val('').trigger('change'); }}); })(window.jQuery);
 
 /* v3.0.0 bulk template upload */
 (function(){
