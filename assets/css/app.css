@@ -3731,3 +3731,6 @@ button.banka-tms-request-busy::after,a.banka-tms-request-busy::after{content:'';
 .banka-tms-content .banka-tms-list-header .banka-tms-list-subtitle{display:none!important}
 }
 @media(max-width:760px){.banka-tms-header-view-name{font-size:16px}.banka-tms-header-menu-controls{gap:8px!important}}
+
+/* Pending Billing dashboard metric */
+.banka-tms-stats-grid .banka-tms-pending-billing-stat .banka-tms-stat-label,.banka-tms-stats-grid .banka-tms-pending-billing-stat .banka-tms-stat-value{color:#0d9488!important}

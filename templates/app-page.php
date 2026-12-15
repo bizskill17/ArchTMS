@@ -472,6 +472,7 @@ $pending_tasks = $scoped_count("status <> 'Completed'");
 $not_started_tasks = $scoped_count("status IN ('Pending','Not Yet Started')");
 $in_progress_tasks = $scoped_count("status='In Progress'");
 $completed_tasks = $scoped_count("status='Completed'");
+$pending_billing_tasks = $page_slug === 'tms-dashboard' ? $scoped_count("status='Completed' AND billable=1 AND TRIM(COALESCE(billing_status,''))=''") : 0;
 $dashboard_user_rows = banka_tms_app_get_users(array('orderby' => 'display_name', 'order' => 'ASC'));
 $dashboard_user_rows = array_values(array_filter($dashboard_user_rows, function($user_row) {
     return !banka_tms_app_is_protected_wp_admin((object) array('wp_user_id' => $user_row->wp_user_id ?? 0));
@@ -685,6 +686,7 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                     <a class="banka-tms-stat-card banka-tms-dashboard-link" href="<?php echo esc_url(add_query_arg(array('status' => 'pending', 'overdue' => '1'), home_url('/tms-tasks/'))); ?>"><span class="banka-tms-stat-label">Overdue Tasks</span><strong class="banka-tms-stat-value"><?php echo esc_html($overdue_tasks); ?></strong></a>
                     <a class="banka-tms-stat-card banka-tms-dashboard-link" href="<?php echo esc_url(home_url('/tms-tasks/?status=completed')); ?>"><span class="banka-tms-stat-label">Completed Tasks</span><strong class="banka-tms-stat-value"><?php echo esc_html($completed_tasks); ?></strong></a>
                     <?php if ($is_admin_user) : ?><a class="banka-tms-stat-card banka-tms-dashboard-link" href="<?php echo esc_url($users_page_url); ?>"><span class="banka-tms-stat-label">Total Users</span><strong class="banka-tms-stat-value"><?php echo esc_html($total_users); ?></strong></a><?php endif; ?>
+                    <a class="banka-tms-stat-card banka-tms-dashboard-link banka-tms-pending-billing-stat" href="<?php echo esc_url(home_url('/tms-tasks/?status=pending-billing')); ?>"><span class="banka-tms-stat-label">Pending Billing</span><strong class="banka-tms-stat-value"><?php echo esc_html($pending_billing_tasks); ?></strong></a>
                 </div>
 
                 <div class="banka-tms-card banka-tms-report-card">
