@@ -3700,3 +3700,11 @@ button.banka-tms-request-busy::after,a.banka-tms-request-busy::after{content:'';
 .banka-tms-request-busy{cursor:wait!important;opacity:.75}
 @keyframes bankaRequestSpin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.banka-tms-request-spinner,.banka-tms-request-busy::after{animation-duration:1.8s}}
+
+/* 3.1.1: mouse-drag horizontal table scrolling */
+@media (hover:hover) and (pointer:fine){
+.banka-tms-can-drag tbody td{cursor:grab}
+.banka-tms-can-drag tbody td :is(a,button,input,select,textarea,label,[role="button"],[contenteditable]){cursor:pointer}
+.banka-tms-can-drag.banka-tms-table-dragging,.banka-tms-can-drag.banka-tms-table-dragging *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
+.banka-tms-can-drag.banka-tms-table-dragging{scroll-behavior:auto!important}
+}

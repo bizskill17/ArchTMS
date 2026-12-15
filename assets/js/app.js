@@ -2442,34 +2442,59 @@ jQuery(function($){
 
 
 
-  const tableDragSelector = '.banka-tms-table-wrap, .banka-tms-advanced-table-wrap';
-  let tableDrag = null;
-  $(document).on('pointerdown', tableDragSelector, function(event){
-    const pointer = event.originalEvent;
-    if (pointer.pointerType !== 'mouse' || pointer.button !== 0 || this.scrollWidth <= this.clientWidth) return;
-    if (!$(pointer.target).closest('tbody td').length ||
-        $(pointer.target).closest('a, button, input, select, textarea, label, [role="button"], [contenteditable]').length) return;
-    tableDrag = {wrapper:this, pointerId:pointer.pointerId, x:pointer.clientX, left:this.scrollLeft, active:false};
+  // Mouse-only horizontal panning. Preserve native touch scrolling and controls.
+  const tableDragInteractive='a,button,input,select,textarea,label,[role="button"],[contenteditable],[data-no-drag]';
+  const tableDragTables='#banka-tms-task-data-table,#banka-tms-project-table,#banka-tms-action-log-table';
+  let tableDrag=null, suppressDragClick=false;
+  function refreshDragAvailability(){
+    document.querySelectorAll(tableDragTables).forEach(table=>{
+      const wrapper=table.closest('.banka-tms-table-wrap');
+      if(wrapper)wrapper.classList.toggle('banka-tms-can-drag',wrapper.scrollWidth>wrapper.clientWidth+1);
+    });
+  }
+  const dragObserver=typeof ResizeObserver==='function'?new ResizeObserver(refreshDragAvailability):null;
+  document.querySelectorAll(tableDragTables).forEach(table=>{
+    const wrapper=table.closest('.banka-tms-table-wrap');
+    if(wrapper&&dragObserver){dragObserver.observe(wrapper);dragObserver.observe(table);}
   });
-  $(document).on('pointermove', function(event){
-    const pointer = event.originalEvent;
-    if (!tableDrag || pointer.pointerId !== tableDrag.pointerId) return;
-    const distance = pointer.clientX - tableDrag.x;
-    if (!tableDrag.active && Math.abs(distance) < 5) return;
+  window.addEventListener('resize',refreshDragAvailability);
+  refreshDragAvailability();
+  document.addEventListener('pointerdown',event=>{
+    suppressDragClick=false;
+    if(event.pointerType!=='mouse'||event.button!==0||!(event.target instanceof Element))return;
+    const cell=event.target.closest('td');
+    if(!cell||event.target.closest(tableDragInteractive))return;
+    const table=cell.closest(tableDragTables);
+    const wrapper=table&&table.closest('.banka-tms-table-wrap');
+    if(!wrapper||wrapper.scrollWidth<=wrapper.clientWidth+1)return;
+    tableDrag={wrapper,id:event.pointerId,x:event.clientX,left:wrapper.scrollLeft,active:false};
+  },true);
+  document.addEventListener('pointermove',event=>{
+    if(!tableDrag||event.pointerId!==tableDrag.id)return;
+    if(!(event.buttons&1)){finishTableDrag();return;}
+    const distance=event.clientX-tableDrag.x;
+    if(!tableDrag.active&&Math.abs(distance)<5)return;
     event.preventDefault();
-    if (!tableDrag.active) {
-      tableDrag.active = true;
-      tableDrag.wrapper.setPointerCapture(pointer.pointerId);
+    if(!tableDrag.active){
+      tableDrag.active=true;
       tableDrag.wrapper.classList.add('banka-tms-table-dragging');
-      if (window.getSelection()) window.getSelection().removeAllRanges();
+      try{tableDrag.wrapper.setPointerCapture(event.pointerId);}catch(ignore){}
+      window.getSelection()?.removeAllRanges();
     }
-    tableDrag.wrapper.scrollLeft = tableDrag.left - distance;
-  });
-  $(document).on('pointerup pointercancel lostpointercapture', function(event){
-    if (!tableDrag || event.originalEvent.pointerId !== tableDrag.pointerId) return;
-    tableDrag.wrapper.classList.remove('banka-tms-table-dragging');
-    tableDrag = null;
-  });
+    tableDrag.wrapper.scrollLeft=tableDrag.left-distance;
+  },{capture:true,passive:false});
+  function finishTableDrag(event){
+    if(!tableDrag||(event&&event.pointerId!==tableDrag.id))return;
+    const drag=tableDrag;tableDrag=null;
+    if(drag.active)suppressDragClick=true;
+    drag.wrapper.classList.remove('banka-tms-table-dragging');
+    if(drag.wrapper.hasPointerCapture(drag.id))drag.wrapper.releasePointerCapture(drag.id);
+  }
+  ['pointerup','pointercancel','lostpointercapture'].forEach(type=>document.addEventListener(type,finishTableDrag,true));
+  window.addEventListener('blur',()=>finishTableDrag());
+  document.addEventListener('click',event=>{
+    if(suppressDragClick){suppressDragClick=false;event.preventDefault();event.stopImmediatePropagation();}
+  },true);
 
   // v3.0.21 - Clickable sorting for every data table.
   function bankaTmsSortValue(text){
