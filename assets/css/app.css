@@ -3592,3 +3592,30 @@ body.banka-tms-app-body,
 
 /* 3.0.88: attachments belonging to individual updates */
 .banka-tms-activity-attachments{display:grid;gap:5px;margin-top:8px;min-width:0;max-width:100%}.banka-tms-activity-body{min-width:0}.banka-tms-activity-attachments .banka-tms-compact-attachment{max-width:100%}
+
+/* 3.0.89: compact task details and tabular activity history */
+#banka-tms-task-view-modal{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;padding:0!important;overflow:hidden!important}
+#banka-tms-task-view-modal>.banka-tms-task-detail-card{position:absolute!important;top:12px!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translateX(-50%)!important;margin:0!important;width:min(920px,calc(100vw - 24px))!important;max-width:920px!important;height:auto!important;min-height:0!important;max-height:calc(100vh - 24px)!important;max-height:calc(100dvh - 24px)!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;padding:0!important;scrollbar-gutter:auto!important;box-sizing:border-box}
+#banka-tms-task-view-modal .banka-tms-task-detail-card>.banka-tms-modal-title{position:relative!important;flex:0 0 auto;margin:0!important;padding:12px 48px 12px 16px!important;border-bottom:1px solid #e2e5ed;font-size:18px!important;line-height:1.4;overflow-wrap:anywhere}
+#banka-tms-task-view-modal .banka-tms-task-detail-card>.banka-tms-modal-close{position:absolute!important;float:none!important;top:9px!important;right:12px!important;margin:0!important;z-index:6!important}
+#banka-tms-task-view-modal .banka-tms-detail-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:12px 16px 16px;scrollbar-width:thin}
+#banka-tms-task-view-modal .banka-tms-detail-summary-table,#banka-tms-task-view-modal .banka-tms-detail-activity-table{width:100%;border-collapse:collapse;font-size:12px;line-height:1.45;margin:0;table-layout:fixed}
+#banka-tms-task-view-modal .banka-tms-detail-summary-table th,#banka-tms-task-view-modal .banka-tms-detail-summary-table td,#banka-tms-task-view-modal .banka-tms-detail-activity-table th,#banka-tms-task-view-modal .banka-tms-detail-activity-table td{border:1px solid #d8dfeb;padding:7px 9px;text-align:left;vertical-align:top;overflow-wrap:anywhere;white-space:normal}
+#banka-tms-task-view-modal .banka-tms-detail-summary-table th{width:19%;background:#edf2fb;color:#253b67;font-weight:600}
+#banka-tms-task-view-modal .banka-tms-detail-summary-table td{background:#fff}
+#banka-tms-task-view-modal #banka-tms-detail-description{white-space:pre-wrap}
+#banka-tms-task-view-modal #banka-tms-detail-attachments{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#banka-tms-task-view-modal .banka-tms-detail-section{margin:12px 0 0!important;padding:0!important}
+#banka-tms-task-view-modal .banka-tms-detail-section h3{font-size:14px!important;margin:0 0 7px!important}
+#banka-tms-task-view-modal #banka-tms-detail-activity{display:block!important;overflow-x:auto;max-width:100%;margin:0!important}
+#banka-tms-task-view-modal .banka-tms-detail-activity-table{min-width:660px}
+#banka-tms-task-view-modal .banka-tms-detail-activity-table th{background:#315efb!important;color:#fff!important;font-weight:600}
+#banka-tms-task-view-modal .banka-tms-detail-activity-table th:nth-child(1){width:16%}
+#banka-tms-task-view-modal .banka-tms-detail-activity-table th:nth-child(2){width:14%}
+#banka-tms-task-view-modal .banka-tms-detail-activity-table th:nth-child(3){width:14%}
+#banka-tms-task-view-modal .banka-tms-detail-activity-table th:nth-child(4){width:20%}
+#banka-tms-task-view-modal .banka-tms-detail-activity-table th:nth-child(5){width:15%}
+#banka-tms-task-view-modal .banka-tms-detail-activity-table th:nth-child(6){width:21%}
+#banka-tms-task-view-modal .banka-tms-detail-activity-table td:nth-child(4){white-space:pre-wrap}
+#banka-tms-task-view-modal .banka-tms-activity-attachments{margin:0}
+@media(max-width:520px){#banka-tms-task-view-modal>.banka-tms-task-detail-card{top:8px!important;width:calc(100vw - 16px)!important;max-height:calc(100dvh - 16px)!important}#banka-tms-task-view-modal .banka-tms-detail-scroll{padding:10px}#banka-tms-task-view-modal .banka-tms-detail-summary-table th,#banka-tms-task-view-modal .banka-tms-detail-summary-table td{padding:6px 5px;font-size:11px}#banka-tms-task-view-modal #banka-tms-detail-attachments{grid-template-columns:minmax(0,1fr)}}

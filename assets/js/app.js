@@ -102,7 +102,7 @@ jQuery(function($){
       }catch(e){if(e.name!=='AbortError')message.textContent='Sharing is unavailable. Use Download to save and share the photo.';}
     });
   }
-  function openModal(selector){ $(selector).fadeIn(120, function(){ if(this.id==='banka-tms-task-modal'){const form=this.querySelector('#banka-tms-task-form');if(form)form.scrollTop=0;resizeTaskTitle();}else if(this.id==='banka-tms-task-update-modal'){const form=this.querySelector('#banka-tms-quick-update-form');if(form)form.scrollTop=0;} }); $('body').addClass('banka-tms-modal-open'); }
+  function openModal(selector){ $(selector).fadeIn(120, function(){ if(this.id==='banka-tms-task-modal'){const form=this.querySelector('#banka-tms-task-form');if(form)form.scrollTop=0;resizeTaskTitle();}else if(this.id==='banka-tms-task-update-modal'){const form=this.querySelector('#banka-tms-quick-update-form');if(form)form.scrollTop=0;}else if(this.id==='banka-tms-task-view-modal'){const body=this.querySelector('.banka-tms-detail-scroll');if(body)body.scrollTop=0;} }); $('body').addClass('banka-tms-modal-open'); }
   function closeModals(){ $('.banka-tms-modal').fadeOut(120); $('body').removeClass('banka-tms-modal-open'); }
 
   function setSidebarVisibility(collapsed, persist){
@@ -419,11 +419,14 @@ jQuery(function($){
     const $activity=$('#banka-tms-detail-activity').html('<div class="banka-tms-detail-loading">Loading activity...</div>');
     $.post(bankaTmsApp.ajaxUrl,{action:'banka_tms_app_get_task_activity',nonce:bankaTmsApp.nonce,task_id:$row.data('id')}).done(function(res){
       if(!res||!res.success||!res.data||!Array.isArray(res.data.logs)||!res.data.logs.length){$activity.html('<div class="banka-tms-detail-empty">No activity found.</div>');return;}
-      const html=res.data.logs.map(function(log){
-        return '<div class="banka-tms-activity-item"><span class="banka-tms-activity-avatar">♙</span><div class="banka-tms-activity-body"><div><strong>'+escapeHtml(log.user||'User')+'</strong> updated status to <b>'+escapeHtml(log.action||'')+'</b></div><div class="banka-tms-activity-remark">'+escapeHtml(log.remarks||'')+'</div>'+(log.next_action_date?'<div class="banka-tms-activity-next-date"><strong>Next Action Date:</strong> '+escapeHtml(log.next_action_date)+'</div>':'')+'<small>'+escapeHtml(log.date||'')+'</small></div></div>';
-      }).join('');
-      $activity.html(html);
-      $activity.find('.banka-tms-activity-item').each(function(index){const files=res.data.logs[index].attachments;if(!Array.isArray(files)||!files.length)return;const $files=$('<div>',{class:'banka-tms-activity-attachments'});files.forEach(file=>{const photo=String(file.mime).startsWith('image/'),preview=new URL(file.url,window.location.href);preview.searchParams.set('preview','1');$files.append(attachmentRow(file.filename,photo,preview.href,file.url));});$(this).find('.banka-tms-activity-body').append($files);});
+      const $table=$('<table>',{class:'banka-tms-detail-activity-table','aria-label':'Task activity history'});$table.append('<thead><tr><th>Date &amp; Time</th><th>User</th><th>Status</th><th>Remarks</th><th>Next Action Date</th><th>Attachments</th></tr></thead>');const $body=$('<tbody>').appendTo($table);
+      res.data.logs.forEach(log=>{
+        const $tr=$('<tr>').appendTo($body);
+        [log.date,log.user,log.action,log.remarks,log.next_action_date].forEach(value=>$('<td>').text(value||'').appendTo($tr));
+        const $cell=$('<td>').appendTo($tr);
+        if(Array.isArray(log.attachments)&&log.attachments.length){const $files=$('<div>',{class:'banka-tms-activity-attachments'}).appendTo($cell);log.attachments.forEach(file=>{const photo=String(file.mime).startsWith('image/'),preview=new URL(file.url,window.location.href);preview.searchParams.set('preview','1');$files.append(attachmentRow(file.filename,photo,preview.href,file.url));});}
+      });
+      $activity.empty().append($table);
     }).fail(function(xhr){let m='Unable to load activity.'; if(xhr&&xhr.responseJSON&&xhr.responseJSON.data&&xhr.responseJSON.data.message)m=xhr.responseJSON.data.message; $activity.html('<div class="banka-tms-detail-empty">'+escapeHtml(m)+'</div>');});
   }
 
