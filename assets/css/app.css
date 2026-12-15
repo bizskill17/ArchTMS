@@ -3719,3 +3719,15 @@ button.banka-tms-request-busy::after,a.banka-tms-request-busy::after{content:'';
 #banka-tms-task-view-modal .banka-tms-detail-pdf-link{display:inline-block;color:#315efb!important;text-decoration:underline!important;padding:3px 2px;white-space:nowrap}
 
 .banka-tms-billing-table{width:100%;min-width:850px}.banka-tms-billing-table tbody td{background:#e8f5e9}.banka-tms-billing-table th,.banka-tms-billing-table td{padding:9px!important;vertical-align:middle}.banka-tms-billing-page #banka-tms-billing-form input{width:100%;box-sizing:border-box;min-height:40px;border:1px solid #d0d5dd;padding:8px}.banka-tms-billing-page #banka-tms-billing-modal .banka-tms-modal-card{max-width:460px}
+
+/* 3.1.6: place view names beside the sidebar toggle in the common header. */
+.banka-tms-header-menu-controls{flex:1 1 auto;min-width:0;gap:12px!important}
+.banka-tms-header-view-name{font-size:21px;font-weight:800;color:#3654ea;line-height:1.2;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.banka-tms-app-organization-logo{flex-shrink:0}
+@media screen{
+.banka-tms-content h1:is(.banka-tms-list-title,.banka-tms-page-title,.banka-tms-page-title-left){position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap!important;border:0!important}
+.banka-tms-content .banka-tms-list-header{justify-content:flex-end!important;min-height:0!important}
+.banka-tms-content .banka-tms-list-header:not(:has(.banka-tms-list-actions)){display:none!important}
+.banka-tms-content .banka-tms-list-header .banka-tms-list-subtitle{display:none!important}
+}
+@media(max-width:760px){.banka-tms-header-view-name{font-size:16px}.banka-tms-header-menu-controls{gap:8px!important}}

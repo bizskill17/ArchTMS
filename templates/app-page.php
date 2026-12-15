@@ -622,12 +622,20 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
     </aside>
 
     <main class="banka-tms-content">
+        <?php
+        $header_view_names = array('tms-dashboard'=>'Dashboard','tms-users'=>'Users','tms-categories'=>'Categories','tms-task-master'=>'Task Master','tms-designations'=>'Designations','tms-project-types'=>'Project Types','tms-project-categories'=>'Project Categories','tms-sites'=>'Projects','tms-action-log'=>'Action Log','tms-notification-log'=>'Notification Log','tms-settings'=>'Admin Settings','tms-vendors'=>'Vendors');
+        $header_view_name = $header_view_names[$page_slug] ?? get_the_title();
+        if ($page_slug === 'tms-tasks') {
+            $header_view_name = array('pending'=>'Pending Tasks','completed'=>'Completed Tasks','pending-billing'=>'Pending Billing')[$status_query] ?? 'All Tasks';
+        }
+        ?>
         <header class="banka-tms-app-header">
             <div class="banka-tms-header-menu-controls">
                 <button class="banka-tms-sidebar-visibility-toggle" type="button" aria-label="Hide left menu" title="Hide Menu">
                     <span class="banka-tms-sidebar-toggle-icon" aria-hidden="true">‹</span>
                 </button>
                 <button class="banka-tms-menu-toggle" type="button" aria-label="Open menu"><span></span><span></span><span></span></button>
+                <div class="banka-tms-header-view-name" aria-hidden="true"><?php echo esc_html($header_view_name); ?></div>
             </div>
             <div class="banka-tms-client-logo banka-tms-app-organization-logo">
                 <?php if ($app_organization_logo !== '') : ?>
