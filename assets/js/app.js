@@ -49,6 +49,36 @@ jQuery(function($){
     }
     $emptyRow.toggle(visible === 0);
   });
+  // Full-screen attachment viewer; all attachment URLs remain permission checked.
+  if ($('#banka-tms-task-data-table').length) {
+    const viewer=document.createElement('dialog');
+    viewer.id='banka-tms-photo-viewer';
+    viewer.setAttribute('aria-label','Photo preview');
+    viewer.innerHTML='<div class="banka-tms-photo-toolbar"><span class="banka-tms-photo-filename"></span><div class="banka-tms-photo-tools"><a class="banka-tms-photo-download" title="Download" aria-label="Download"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span>Download</span></a><button type="button" class="banka-tms-photo-share" title="Share" aria-label="Share"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10 6-3M9 14l6 3"/></svg><span>Share</span></button><button type="button" class="banka-tms-photo-close" title="Close" aria-label="Close">×</button></div></div><div class="banka-tms-photo-stage"><img alt=""><div class="banka-tms-photo-error" role="status"></div></div><div class="banka-tms-photo-message" role="status" aria-live="polite"></div>';
+    document.body.appendChild(viewer);
+    const image=viewer.querySelector('.banka-tms-photo-stage img'),name=viewer.querySelector('.banka-tms-photo-filename'),download=viewer.querySelector('.banka-tms-photo-download'),share=viewer.querySelector('.banka-tms-photo-share'),message=viewer.querySelector('.banka-tms-photo-message'),error=viewer.querySelector('.banka-tms-photo-error');
+    let active=null,shareFile=null,request=null,previousFocus=null,hadModalClass=false;
+    function closePhoto(){if(viewer.open)viewer.close();}
+    viewer.querySelector('.banka-tms-photo-close').addEventListener('click',closePhoto);
+    viewer.addEventListener('close',function(){if(request)request.abort();request=null;active=null;shareFile=null;image.removeAttribute('src');if(!hadModalClass)document.body.classList.remove('banka-tms-modal-open');if(previousFocus&&previousFocus.isConnected)previousFocus.focus();});
+    image.addEventListener('error',function(){if(active)error.textContent='Unable to load this photo.';});
+    $(document).on('click','.banka-tms-photo-preview',function(e){
+      e.preventDefault();e.stopPropagation();if(viewer.open)return;
+      previousFocus=this;active={url:this.dataset.preview,download:this.dataset.download,filename:this.dataset.filename,mime:this.dataset.mime};shareFile=null;message.textContent='';error.textContent='';
+      name.textContent=active.filename;image.alt=active.filename;image.src=active.url;download.href=active.download;download.download=active.filename;
+      hadModalClass=document.body.classList.contains('banka-tms-modal-open');document.body.classList.add('banka-tms-modal-open');viewer.showModal();viewer.querySelector('.banka-tms-photo-close').focus();
+      if(navigator.share&&typeof File==='function'&&navigator.canShare){const current=active;request=new AbortController();fetch(current.url,{credentials:'same-origin',signal:request.signal}).then(r=>{if(!r.ok||!(r.headers.get('Content-Type')||'').startsWith('image/'))throw Error('Unavailable');return r.blob();}).then(blob=>{if(active===current)shareFile=new File([blob],current.filename,{type:current.mime});}).catch(()=>{});}
+    });
+    share.addEventListener('click',async function(){
+      if(!active)return;const item=active;message.textContent='';
+      try{
+        if(shareFile&&navigator.share&&navigator.canShare&&navigator.canShare({files:[shareFile]})){await navigator.share({files:[shareFile],title:item.filename});return;}
+        if(navigator.share){await navigator.share({title:item.filename,url:item.url});return;}
+        if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(item.url);message.textContent='Photo link copied. Recipients must have task access.';return;}
+        window.prompt('Copy photo link (requires task access):',item.url);
+      }catch(e){if(e.name!=='AbortError')message.textContent='Sharing is unavailable. Use Download to save and share the photo.';}
+    });
+  }
   function openModal(selector){ $(selector).fadeIn(120, function(){ if(this.id==='banka-tms-task-modal'){const form=this.querySelector('#banka-tms-task-form');if(form)form.scrollTop=0;resizeTaskTitle();} }); $('body').addClass('banka-tms-modal-open'); }
   function closeModals(){ $('.banka-tms-modal').fadeOut(120); $('body').removeClass('banka-tms-modal-open'); }
 
@@ -720,7 +750,8 @@ jQuery(function($){
         const row = [];
         $(this).find('th,td').each(function(index){
           if (index === 0 || index === $(this).siblings().length) return;
-          row.push('"' + ($(this).text().trim().replace(/"/g, '""')) + '"');
+          const value=$(this).hasClass('banka-tms-photo-col')&&this.tagName==='TD'?$(this).find('.banka-tms-photo-preview').map(function(){return this.dataset.filename;}).get().join(', '):$(this).text().trim();
+          row.push('"' + value.replace(/"/g, '""') + '"');
         });
         if (row.length) csv.push(row.join(','));
       });

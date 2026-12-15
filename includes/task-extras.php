@@ -14,6 +14,21 @@ function banka_tms_task_extra_values($old=null) {
     if(!in_array($billable,array('0','1'),true))wp_send_json_error(array('message'=>'Invalid Billable value.'),422);
     return array('due_time'=>$time===''?null:$time.':00','billable'=>(int)$billable);
 }
+function banka_tms_task_attachment_map($ids) {
+    global $wpdb; $table=banka_tms_task_attachment_table();$map=array();
+    $ids=array_values(array_unique(array_filter(array_map('absint',$ids))));
+    foreach(array_chunk($ids,300) as $chunk){
+        $placeholders=implode(',',array_fill(0,count($chunk),'%d'));
+        $rows=$wpdb->get_results($wpdb->prepare("SELECT id,task_id,filename,mime FROM {$table} WHERE task_id IN ({$placeholders}) ORDER BY id",$chunk),ARRAY_A);
+        foreach((array)$rows as $row)$map[(int)$row['task_id']][]=$row;
+    }
+    return $map;
+}
+function banka_tms_task_attachment_url($id,$preview=false) {
+    $args=array('action'=>'banka_tms_task_attachment_download','attachment_id'=>(int)$id);
+    if($preview)$args['preview']='1';
+    return add_query_arg($args,admin_url('admin-ajax.php'));
+}
 function banka_tms_task_attachment_meta($id) {
     global $wpdb; $t=banka_tms_task_attachment_table();
     return $wpdb->get_results($wpdb->prepare("SELECT id,filename,mime,bytes FROM {$t} WHERE task_id=%d ORDER BY id",$id),ARRAY_A);
@@ -65,6 +80,9 @@ function banka_tms_task_attachment_download() {
     if(!$row||!banka_tms_task_attachment_access((int)$row->task_id))wp_die('Access denied.','',array('response'=>403));
     $data=base64_decode((string)$wpdb->get_var($wpdb->prepare("SELECT contents FROM {$t} WHERE id=%d",$id)),true);
     if($data===false||strlen($data)!==(int)$row->bytes)wp_die('File unavailable.','',array('response'=>500));
-    nocache_headers();header('X-Content-Type-Options: nosniff');header('Content-Type: '.$row->mime);header('Content-Disposition: attachment; filename="'.sanitize_file_name($row->filename).'"');header('Content-Length: '.strlen($data));echo $data;exit;
+    $allowed=array('application/pdf','image/jpeg','image/png','image/webp','image/gif');
+    if(!in_array($row->mime,$allowed,true))wp_die('Unsupported file type.','',array('response'=>415));
+    $inline=isset($_GET['preview'])&&$_GET['preview']==='1';
+    nocache_headers();header('Cache-Control: private, no-store, max-age=0');header('X-Content-Type-Options: nosniff');header('Content-Type: '.$row->mime);header('Content-Disposition: '.($inline?'inline':'attachment').'; filename="'.sanitize_file_name($row->filename).'"');header('Content-Length: '.strlen($data));echo $data;exit;
 }
 foreach(array('banka_tms_task_attachment_list','banka_tms_task_attachment_download') as $fn){add_action('wp_ajax_'.$fn,$fn);add_action('wp_ajax_nopriv_'.$fn,$fn);}

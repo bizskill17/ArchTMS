@@ -1019,6 +1019,7 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
             }
             $task_rows_sql .= " ORDER BY id DESC";
             $task_rows = $wpdb->get_results($task_rows_sql);
+            $task_attachment_map = banka_tms_task_attachment_map(array_map(function($row){return (int)$row->id;},(array)$task_rows));
             $last_update_map = array();
             $action_log_table = $wpdb->prefix . 'banka_tms_action_logs';
             $action_log_exists = $wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $action_log_table));
@@ -1166,6 +1167,8 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                                     <th>Next Action Date</th>
                                     <th>Priority</th>
                                     <th>DueDate</th>
+                                    <th class="banka-tms-pdf-col">PDF</th>
+                                    <th class="banka-tms-photo-col">Photo</th>
                                     <th>Actions</th>
                                 </tr>
                             </thead>
@@ -1204,6 +1207,9 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                                         <td class="banka-tms-next-action-date"><?php echo esc_html($next_action_date !== '' ? wp_date('d/m/Y', strtotime($next_action_date), banka_tms_ist_timezone()) : ''); ?></td>
                                         <td><?php echo esc_html($priority_name); ?></td>
                                         <td><?php echo esc_html($due_date !== '' ? wp_date('d/m/Y', strtotime($due_date), banka_tms_ist_timezone()) : ''); ?></td>
+                                        <?php $task_attachments=$task_attachment_map[(int)$task->id]??array(); ?>
+                                        <td class="banka-tms-pdf-col"><div class="banka-tms-pdf-links"><?php foreach($task_attachments as $attachment): if($attachment['mime']!=='application/pdf')continue; ?><a href="<?php echo esc_url(banka_tms_task_attachment_url($attachment['id'],true)); ?>" target="_blank" rel="noopener noreferrer" title="<?php echo esc_attr($attachment['filename']); ?>"><?php echo esc_html($attachment['filename']); ?></a><?php endforeach; ?></div></td>
+                                        <td class="banka-tms-photo-col"><div class="banka-tms-photo-thumbs"><?php foreach($task_attachments as $attachment): if(!in_array($attachment['mime'],array('image/jpeg','image/png','image/webp','image/gif'),true))continue; $preview=banka_tms_task_attachment_url($attachment['id'],true); ?><button type="button" class="banka-tms-photo-preview" title="<?php echo esc_attr($attachment['filename']); ?>" aria-label="<?php echo esc_attr('View '.$attachment['filename']); ?>" data-preview="<?php echo esc_url($preview); ?>" data-download="<?php echo esc_url(banka_tms_task_attachment_url($attachment['id'])); ?>" data-filename="<?php echo esc_attr($attachment['filename']); ?>" data-mime="<?php echo esc_attr($attachment['mime']); ?>"><img loading="lazy" decoding="async" width="44" height="44" src="<?php echo esc_url($preview); ?>" alt="<?php echo esc_attr($attachment['filename']); ?>"></button><?php endforeach; ?></div></td>
                                         <td>
                                             <div class="banka-tms-action-buttons">
                                                 <button type="button" class="banka-tms-table-btn banka-tms-quick-update-task">Update</button>
@@ -1213,9 +1219,9 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                                         </td>
                                     </tr>
                                 <?php $sno++; endforeach; else : ?>
-                                    <tr class="banka-tms-initial-empty-row"><td colspan="15" class="banka-tms-empty">No tasks found.</td></tr>
+                                    <tr class="banka-tms-initial-empty-row"><td colspan="17" class="banka-tms-empty">No tasks found.</td></tr>
                                 <?php endif; ?>
-                                <tr class="banka-tms-filter-empty-row" style="display:none"><td colspan="15" class="banka-tms-empty">No tasks match the filters.</td></tr>
+                                <tr class="banka-tms-filter-empty-row" style="display:none"><td colspan="17" class="banka-tms-empty">No tasks match the filters.</td></tr>
                             </tbody>
                         </table>
                     </div>
