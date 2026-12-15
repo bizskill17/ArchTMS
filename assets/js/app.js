@@ -1435,13 +1435,53 @@ jQuery(function($){
 
 
   function escapeHtml(value){ return $('<div>').text(value == null ? '' : String(value)).html(); }
+
+  const projectFieldKeys=["project_code","project_name","client_name","category","project_type","address","telegram_group_id","architect_1","architect_2","asst_architect","structural_inhouse","structural_consultant","mep_consultant","landscape_consultant","views_3d","working","permission_drawing","site_engineer","status_1","status_2","status_3"];
+  const projectFieldConfig=JSON.parse(document.body.getAttribute('data-project-field-config')||'{}');
+  function configureProjectTable(){
+    const $table=$('#banka-tms-project-table');
+    if(!$table.length||!Object.keys(projectFieldConfig).length)return;
+    $table.find('thead tr,tbody tr[data-project-id]').each(function(){
+      const $row=$(this),$cells=$row.children('th,td');
+      if($cells.length!==projectFieldKeys.length+2)return;
+      if(!$row.data('project-configured')){
+        projectFieldKeys.forEach((key,i)=>$cells.eq(i+1).attr('data-project-field',key));
+        $row.data('project-configured',true);
+      }
+      const $last=$row.children().last();
+      Object.keys(projectFieldConfig).forEach(key=>{
+        const f=projectFieldConfig[key],$cell=$row.children('[data-project-field="'+key+'"]');
+        if($cell.is('th'))$cell.text(f.label);
+        $cell.toggleClass('banka-tms-config-hidden',!f.table).insertBefore($last);
+      });
+    });
+    $table.find('.banka-tms-project-no-result-row td').attr('colspan',2+Object.values(projectFieldConfig).filter(f=>f.table).length);
+  }
+  function configureProjectForm(){
+    const $form=$('#banka-tms-project-form'),$scroll=$form.find('.banka-tms-project-form-scroll');
+    if(!$scroll.length||!Object.keys(projectFieldConfig).length)return;
+    const idFor=key=>'project-'+({project_name:'name',project_type:'type'}[key]||key.replace(/_/g,'-'));
+    $scroll.find('.banka-tms-project-section-title').hide();
+    const $end=$scroll.find('#banka-tms-project-status');
+    Object.keys(projectFieldConfig).forEach(key=>{
+      if(key==='project_code')return;
+      const f=projectFieldConfig[key],$input=$form.find('#'+idFor(key));
+      if(!$input.length)return;
+      const $label=$input.closest('label');
+      $label.toggleClass('banka-tms-config-hidden',!f.form).insertBefore($end);
+      $input.prop('required',!!(f.form&&f.required));
+      if($input.is('select'))$input.find('option').first().text('Select '+f.label+(f.required?' *':''));
+      else $input.attr('placeholder',f.label+(f.required?' *':''));
+    });
+    $scroll.find('.banka-tms-project-status-grid').hide();
+  }
   function refreshProjectSerials(){ $('#banka-tms-project-table tbody tr').not('.banka-tms-project-no-result-row').each(function(index){ $(this).children('td').eq(0).text(index + 1); }); }
   function updateProjectDropdownOptions(){
     if (!$('#banka-tms-project-table').length) return;
     const names = [];
     $('#banka-tms-project-table tbody tr').not('.banka-tms-project-no-result-row').each(function(){
-      const name = $(this).attr('data-project-name') || $(this).children('td').eq(2).text().trim();
-      const address = $(this).attr('data-address') || $(this).children('td').eq(6).text().trim();
+      const name = $(this).attr('data-project-name') || '';
+      const address = $(this).attr('data-address') || '';
       names.push(address ? (name + ' (' + address + ')') : name);
     });
     if ($('#task-project').length) {
@@ -1626,7 +1666,7 @@ jQuery(function($){
       $.post(bankaTmsApp.ajaxUrl, { action:'banka_tms_app_delete_project', nonce:bankaTmsApp.nonce, project_id:$tr.attr('data-project-id') }).done(function(res){
         if (res && res.success) {
           $tr.remove();
-          refreshProjectSerials(); refreshProjectFilters(); applyProjectFilters(); updateProjectDropdownOptions();
+          configureProjectTable(); refreshProjectSerials(); refreshProjectFilters(); applyProjectFilters(); updateProjectDropdownOptions();
           showProjectMessage((res.data && res.data.message) || 'Project deleted successfully', false);
         } else {
           showProjectMessage((res.data && res.data.message) || 'Unable to delete project', true);
@@ -1641,7 +1681,7 @@ jQuery(function($){
     $('#banka-tms-project-form').on('submit', function(e){
       e.preventDefault();
       const projectAddress = $.trim($('#project-address').val());
-      if (!projectAddress) {
+      if ($('#project-address').prop('required') && !projectAddress) {
         $('#banka-tms-project-status').text('Address is required');
         $('#project-address').trigger('focus');
         return;
@@ -1686,7 +1726,7 @@ jQuery(function($){
           } else {
             $('.banka-tms-project-no-result-row').before(projectRowMarkup(project, $('#banka-tms-project-table tbody tr').not('.banka-tms-project-no-result-row').length + 1, detailsIcon, editIcon, deleteIcon));
           }
-          refreshProjectSerials(); refreshProjectFilters(); applyProjectFilters(); updateProjectDropdownOptions();
+          configureProjectTable(); refreshProjectSerials(); refreshProjectFilters(); applyProjectFilters(); updateProjectDropdownOptions();
           const $projectModal=$('#banka-tms-project-modal').first();
           const openedFromTask=!!($projectModal.data('opened-from-task') || $projectModal.attr('data-opened-from-task')==='1');
           if(openedFromTask){
@@ -1718,9 +1758,9 @@ jQuery(function($){
       });
     });
     $('#banka-tms-project-excel').on('click', function(){
-      let csv = 'S.No.,Project ID,Project Name,Client Name,Category,Project Type,Address\n';
-      $('#banka-tms-project-table tbody tr').not('.banka-tms-project-no-result-row').each(function(){
-        const cells = $(this).children('td').slice(0, 7).map(function(){ return '"' + ($(this).text().trim().replace(/"/g, '""')) + '"'; }).get();
+      let csv = '';
+      $('#banka-tms-project-table thead tr, #banka-tms-project-table tbody tr[data-project-id]').each(function(){
+        const cells = $(this).children('th,td').slice(0,-1).not('.banka-tms-config-hidden').map(function(){ return '"' + ($(this).text().trim().replace(/"/g, '""')) + '"'; }).get();
         csv += cells.join(',') + '\n';
       });
       const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
@@ -1836,6 +1876,7 @@ jQuery(function($){
     $('#project-category').html(catOptions.join('')).val(currentCategory);
     $('#project-type,#project-category').prop('required',true);
   }
+  configureProjectForm(); configureProjectTable();
 
   function applyActionLogFilters(){
     const q = ($('#banka-tms-action-log-search').val() || '').toLowerCase().trim();

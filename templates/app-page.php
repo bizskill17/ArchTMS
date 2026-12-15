@@ -325,6 +325,8 @@ if ($page_slug === 'tms-settings' && $_SERVER['REQUEST_METHOD'] === 'POST' && is
     }
 
     update_option('banka_tms_setting_show_project_field', isset($_POST['show_project_field']) && $_POST['show_project_field'] === '1' ? '1' : '0');
+    if(isset($_POST['project_config_reset'])) delete_option('banka_tms_project_field_config');
+    elseif(isset($_POST['project_fields'])&&is_array($_POST['project_fields'])) banka_tms_save_project_field_config(wp_unslash($_POST['project_fields']));
     update_option('banka_tms_setting_project_prefix', $project_prefix);
     update_option('banka_tms_setting_organization_logo', $organization_logo);
     update_option('banka_tms_setting_mas_username', $mas_username);
@@ -537,7 +539,7 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <?php wp_head(); ?>
 </head>
-<body <?php body_class('banka-tms-app-body' . (get_option('banka_tms_setting_show_project_field', '1') === '1' ? '' : ' banka-tms-hide-task-project')); ?>>
+<body <?php body_class('banka-tms-app-body' . (get_option('banka_tms_setting_show_project_field', '1') === '1' ? '' : ' banka-tms-hide-task-project')); ?> data-project-field-config="<?php echo esc_attr(wp_json_encode(banka_tms_project_field_config())); ?>">
 <div class="banka-tms-shell">
     <aside class="banka-tms-sidebar" id="banka-tms-sidebar">
         <div class="banka-tms-brand">
@@ -2281,6 +2283,19 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                         <label class="banka-tms-show-project-setting"><input type="checkbox" name="show_project_field" value="1" <?php checked(get_option('banka_tms_setting_show_project_field', '1'), '1'); ?> /> <span>Show Project Field</span></label>
                     </div>
 
+                    <div class="banka-tms-settings-card">
+                        <div class="banka-tms-settings-card-header"><h2>Project Field Configuration</h2></div>
+                        <div class="banka-tms-table-wrap"><table class="banka-tms-table banka-tms-project-config-table"><thead><tr><th>Field Name</th><th>Form</th><th>Table</th><th>Required</th><th>Order</th></tr></thead><tbody>
+                        <?php foreach(banka_tms_project_field_config() as $key=>$f): $locked=in_array($key,array('project_name','category'),true); ?>
+                        <tr><td><input type="text" name="project_fields[<?php echo esc_attr($key); ?>][label]" value="<?php echo esc_attr($f['label']); ?>" required /></td>
+                        <?php foreach(array('form','table','required') as $flag): $disabled=($key==='project_code'&&$flag!=='table')||($locked&&$flag!=='table')||($key==='project_name'&&$flag==='table'); ?>
+                        <td><input type="checkbox" name="project_fields[<?php echo esc_attr($key); ?>][<?php echo esc_attr($flag); ?>]" value="1" <?php checked($f[$flag]); disabled($disabled); ?> /></td>
+                        <?php endforeach; ?>
+                        <td><input type="number" min="1" max="21" name="project_fields[<?php echo esc_attr($key); ?>][order]" value="<?php echo esc_attr($f['order']); ?>" required /></td></tr>
+                        <?php endforeach; ?>
+                        </tbody></table></div>
+                        <label class="banka-tms-show-project-setting"><input type="checkbox" name="project_config_reset" value="1" /> Reset to default on save</label>
+                    </div>
                     <div class="banka-tms-settings-card">
                         <div class="banka-tms-settings-card-header">
                             <h2>WhatsApp Messaging (MAS)</h2>

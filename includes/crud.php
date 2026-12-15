@@ -1106,6 +1106,63 @@ function banka_tms_app_delete_task_master() {
 }
 
 
+
+function banka_tms_project_field_defaults() {
+    $labels = array(
+        'project_code' => 'Project ID',
+        'project_name' => 'Project Name',
+        'client_name' => 'Client Name',
+        'category' => 'Category',
+        'project_type' => 'Project Type',
+        'address' => 'Address',
+        'telegram_group_id' => 'Telegram Group ID',
+        'architect_1' => 'Architect / Interiors 1',
+        'architect_2' => 'Architect / Interiors 2',
+        'asst_architect' => 'Assistant Architect / Interiors',
+        'structural_inhouse' => 'In-house Structural',
+        'structural_consultant' => 'Structural Consultant',
+        'mep_consultant' => 'MEP Consultant',
+        'landscape_consultant' => 'Landscape Consultant',
+        'views_3d' => '3D Views',
+        'working' => 'Working Drawing',
+        'permission_drawing' => 'Permission Drawing',
+        'site_engineer' => 'Site Engineer',
+        'status_1' => 'Project Status 1',
+        'status_2' => 'Project Status 2',
+        'status_3' => 'Project Status 3',
+    );
+    $result=array(); $order=0;
+    foreach($labels as $key=>$label) $result[$key]=array('label'=>$label,'form'=>$key!=='project_code','table'=>true,'required'=>in_array($key,array('project_name','category','address','project_type'),true),'order'=>++$order);
+    return $result;
+}
+function banka_tms_project_field_config() {
+    $defaults=banka_tms_project_field_defaults(); $saved=get_option('banka_tms_project_field_config',array());
+    foreach($defaults as $key=>&$f) {
+        if(isset($saved[$key])&&is_array($saved[$key])) $f=array_merge($f,array_intersect_key($saved[$key],$f));
+        if(in_array($key,array('project_name','category'),true)){ $f['form']=true; $f['required']=true; }
+        if($key==='project_name') $f['table']=true;
+        if($key==='project_code'){ $f['form']=false; $f['required']=false; }
+        if(!$f['form']) $f['required']=false;
+    }
+    unset($f); uasort($defaults,function($a,$b){return (int)$a['order']<=>(int)$b['order'];}); return $defaults;
+}
+function banka_tms_save_project_field_config($raw) {
+    $result=banka_tms_project_field_defaults();
+    foreach($result as $key=>&$f){
+        $item=isset($raw[$key])&&is_array($raw[$key])?$raw[$key]:array();
+        $label=sanitize_text_field($item['label']??''); if($label!=='')$f['label']=$label;
+        foreach(array('form','table','required') as $flag)$f[$flag]=!empty($item[$flag]);
+        $f['order']=max(1,min(21,absint($item['order']??$f['order'])));
+    }
+    unset($f); update_option('banka_tms_project_field_config',$result);
+}
+function banka_tms_project_config_prepare_request($existing=null){
+    foreach(banka_tms_project_field_config() as $key=>$f){
+        if($key==='project_code')continue;
+        if(!$f['form']) $_POST[$key]=$existing?wp_slash((string)($existing->$key??'')):'';
+        if($f['form']&&$f['required']&&trim((string)wp_unslash($_POST[$key]??''))==='')wp_send_json_error(array('message'=>$f['label'].' is required'),422);
+    }
+}
 function banka_tms_app_next_project_code($category) {
     global $wpdb;
     $table = $wpdb->prefix . 'banka_tms_projects';
@@ -1163,6 +1220,7 @@ function banka_tms_app_save_project() {
     if (is_wp_error($schema_ready)) {
         wp_send_json_error(array('message' => $schema_ready->get_error_message()), 500);
     }
+    banka_tms_project_config_prepare_request();
     $project_code = sanitize_text_field(wp_unslash($_POST['project_code'] ?? ''));
     $project_name = sanitize_text_field(wp_unslash($_POST['project_name'] ?? ''));
     $client_name = sanitize_text_field(wp_unslash($_POST['client_name'] ?? ''));
@@ -1171,12 +1229,6 @@ function banka_tms_app_save_project() {
     $address = sanitize_textarea_field(wp_unslash($_POST['address'] ?? ''));
     if ($project_name === '') {
         wp_send_json_error(array('message' => 'Project Name is required'));
-    }
-    if ($address === '') {
-        wp_send_json_error(array('message' => 'Address is required'));
-    }
-    if ($project_type === '') {
-        wp_send_json_error(array('message' => 'Project Type is required'));
     }
     if (!in_array(strtolower($category), array('architect', 'interior'), true)) {
         wp_send_json_error(array('message' => 'Category must be Architect or Interior'));
@@ -1271,6 +1323,9 @@ function banka_tms_app_update_project() {
         wp_send_json_error(array('message' => $schema_ready->get_error_message()), 500);
     }
     $id = absint($_POST['project_id'] ?? 0);
+    $existing_project=$wpdb->get_row($wpdb->prepare("SELECT * FROM {$table} WHERE id=%d LIMIT 1",$id));
+    if(!$existing_project)wp_send_json_error(array('message'=>'Project not found'),404);
+    banka_tms_project_config_prepare_request($existing_project);
     $project_code = sanitize_text_field(wp_unslash($_POST['project_code'] ?? ''));
     $project_name = sanitize_text_field(wp_unslash($_POST['project_name'] ?? ''));
     $client_name = sanitize_text_field(wp_unslash($_POST['client_name'] ?? ''));
@@ -1279,9 +1334,6 @@ function banka_tms_app_update_project() {
     $address = sanitize_textarea_field(wp_unslash($_POST['address'] ?? ''));
     if (!$id || $project_name === '') {
         wp_send_json_error(array('message' => 'Project Name is required'));
-    }
-    if ($address === '') {
-        wp_send_json_error(array('message' => 'Address is required'));
     }
     if ($project_code === '') {
         $project_code = banka_tms_app_next_project_code($category);

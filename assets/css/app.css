@@ -3669,3 +3669,10 @@ body.banka-tms-app-body,
 .banka-tms-app-body.banka-tms-hide-task-project .banka-tms-project-visibility {display:none!important;}
 .banka-tms-show-project-setting {display:flex;align-items:center;gap:8px;margin-top:16px;font-size:14px;font-weight:500;cursor:pointer;}
 .banka-tms-show-project-setting input[type=checkbox] {width:16px!important;height:16px!important;min-height:0!important;margin:0;accent-color:#315efb;}
+
+/* Project field configuration */
+.banka-tms-config-hidden{display:none!important}
+.banka-tms-project-config-table input[type=text]{width:100%;min-width:180px;box-sizing:border-box}
+.banka-tms-project-config-table input[type=number]{width:65px;min-width:0}
+.banka-tms-project-config-table input[type=checkbox]{width:16px!important;height:16px!important;min-height:0!important;accent-color:#315efb}
+.banka-tms-project-config-table td:not(:first-child){text-align:center}
