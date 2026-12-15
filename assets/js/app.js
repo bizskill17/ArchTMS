@@ -226,7 +226,7 @@ jQuery(function($){
     $(document).on('click','.banka-tms-photo-preview',function(e){
       e.preventDefault();e.stopPropagation();if(viewer.open)return;
       previousFocus=this;
-      const group=this.closest('.banka-tms-photo-thumbs');
+      const group=this.closest('.banka-tms-photo-thumbs,#banka-tms-detail-attachments,.banka-tms-activity-attachments');
       const buttons=group?Array.from(group.querySelectorAll('.banka-tms-photo-preview')):[this];
       gallery=buttons.map(button=>({url:button.dataset.preview,download:button.dataset.download,filename:button.dataset.filename,mime:button.dataset.mime}));
       const start=Math.max(0,buttons.indexOf(this));
@@ -460,6 +460,13 @@ jQuery(function($){
     else{$('<span>',{class:'banka-tms-attachment-name',title:filename}).text(filename).appendTo($row);}
     return $row;
   }
+  function detailAttachment(file,preview){
+    const photo=String(file.mime).startsWith('image/');
+    if(!photo)return $('<a>',{class:'banka-tms-detail-pdf-link',href:preview,target:'_blank',rel:'noopener noreferrer',title:file.filename,'aria-label':'Open '+file.filename}).text('Link');
+    const $button=$('<button>',{type:'button',class:'banka-tms-photo-preview',title:file.filename,'aria-label':'View '+file.filename,'data-preview':preview,'data-download':file.url,'data-filename':file.filename,'data-mime':file.mime});
+    $('<img>',{src:preview,alt:file.filename,loading:'lazy',width:44,height:44}).appendTo($button);
+    return $button;
+  }
   function refreshTaskUploadNames(mode='edit'){
     if(mode!=='update')mode='edit';
     const prefix=mode==='update'?'quick-update-':'task-',listPrefix=mode==='update'?'#banka-tms-update-new-':'#banka-tms-new-',status=mode==='update'?'#banka-tms-quick-update-status':'#banka-tms-task-status';
@@ -492,7 +499,7 @@ jQuery(function($){
       if(!res.data.length){if(!editable)$target.text('No attachments.');return;}
       res.data.forEach(function(file){
         const photo=String(file.mime).startsWith('image/'),preview=new URL(file.url,window.location.href);preview.searchParams.set('preview','1');
-        const $item=attachmentRow(file.filename,photo,preview.href,file.url);
+        const $item=editable?attachmentRow(file.filename,photo,preview.href,file.url):detailAttachment(file,preview.href);
         if(editable){
           const $flag=$('<input>',{type:'checkbox',class:'banka-tms-remove-attachment',value:file.id,hidden:true});
           const $remove=$('<button>',{type:'button',class:'banka-tms-attachment-remove',title:'Remove '+file.filename,'aria-label':'Remove '+file.filename,'aria-pressed':'false'}).html(taskAttachmentX);
@@ -565,7 +572,7 @@ jQuery(function($){
         const $tr=$('<tr>').appendTo($body);
         [log.date,log.user,log.action,log.remarks,log.next_action_date].forEach(value=>$('<td>').text(value||'').appendTo($tr));
         const $cell=$('<td>').appendTo($tr);
-        if(Array.isArray(log.attachments)&&log.attachments.length){const $files=$('<div>',{class:'banka-tms-activity-attachments'}).appendTo($cell);log.attachments.forEach(file=>{const photo=String(file.mime).startsWith('image/'),preview=new URL(file.url,window.location.href);preview.searchParams.set('preview','1');$files.append(attachmentRow(file.filename,photo,preview.href,file.url));});}
+        if(Array.isArray(log.attachments)&&log.attachments.length){const $files=$('<div>',{class:'banka-tms-activity-attachments'}).appendTo($cell);log.attachments.forEach(file=>{const photo=String(file.mime).startsWith('image/'),preview=new URL(file.url,window.location.href);preview.searchParams.set('preview','1');$files.append(detailAttachment(file,preview.href));});}
       });
       $activity.empty().append($table);
     }).fail(function(xhr){let m='Unable to load activity.'; if(xhr&&xhr.responseJSON&&xhr.responseJSON.data&&xhr.responseJSON.data.message)m=xhr.responseJSON.data.message; $activity.html('<div class="banka-tms-detail-empty">'+escapeHtml(m)+'</div>');});

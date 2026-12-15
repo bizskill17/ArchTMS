@@ -3711,3 +3711,9 @@ button.banka-tms-request-busy::after,a.banka-tms-request-busy::after{content:'';
 
 /* 3.1.2: grab cursor on actual scrollable wrappers. */
 @media(hover:hover) and (pointer:fine){.banka-tms-can-drag :is(td,th){cursor:grab!important}.banka-tms-can-drag :is(a,button,input,select,textarea,label){cursor:pointer!important}.banka-tms-table-dragging,.banka-tms-table-dragging *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}}
+
+/* 3.1.3: compact read-only attachments in task details and activity. */
+#banka-tms-task-view-modal #banka-tms-detail-attachments,#banka-tms-task-view-modal .banka-tms-activity-attachments{display:flex!important;flex-wrap:wrap;align-items:center;gap:6px 10px;min-width:0;margin:0}
+#banka-tms-task-view-modal .banka-tms-photo-preview{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 46px;width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important;padding:0!important;border:1px solid #d3dce8;border-radius:4px;background:#fff;overflow:hidden;cursor:zoom-in}
+#banka-tms-task-view-modal .banka-tms-photo-preview img{display:block;width:44px;height:44px;object-fit:cover}
+#banka-tms-task-view-modal .banka-tms-detail-pdf-link{display:inline-block;color:#315efb!important;text-decoration:underline!important;padding:3px 2px;white-space:nowrap}
