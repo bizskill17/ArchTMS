@@ -147,6 +147,7 @@ jQuery(function($){
   $(document).on('input keyup change search', '.banka-tms-search-box input[type="text"], input[id*="search"]', function(){
     const $input = $(this);
     const inputId = $input.attr('id') || '';
+    if(inputId==='banka-tms-user-search')return; // User pagination handles the full filtered list.
 
     // The task page has combined filters, so keep its dedicated filtering logic.
     if (inputId === 'banka-tms-task-search') {
@@ -1222,16 +1223,7 @@ jQuery(function($){
       });
     });
 
-    $('#banka-tms-user-search').on('input', function(){
-      const q = ($(this).val() || '').toLowerCase().trim();
-      let visible = 0;
-      $('#banka-tms-user-data-table tbody tr').not('.banka-tms-user-no-result-row').each(function(){
-        const show = !q || $(this).text().toLowerCase().indexOf(q) !== -1;
-        $(this).toggle(show);
-        if (show) visible++;
-      });
-      $('.banka-tms-user-no-result-row').toggle(visible === 0);
-    });
+    // Search and paging are handled together by the user pagination controller.
   }
 
   function escapeUserHtml(value) {
@@ -3132,4 +3124,28 @@ jQuery(function($){
  $('#banka-tms-expand-settings').on('click',function(){$form.find('details').prop('open',true);});
  $('#banka-tms-collapse-settings').on('click',function(){$form.find('details').prop('open',false);});
  if($form.length)$form[0].addEventListener('invalid',function(e){const section=e.target.closest('details');if(section)section.open=true;},true);
+});
+
+jQuery(function($){
+ const $table=$('#banka-tms-user-data-table'),$nav=$('#banka-tms-user-pagination'),$body=$table.find('tbody');
+ if(!$table.length||!$nav.length||!$body.length)return;
+ const pageSize=20;let page=1;
+ function render(){
+   const query=String($('#banka-tms-user-search').val()||'').trim().toLowerCase();
+   const $rows=$body.children('tr[data-user-id]');
+   const $matches=$rows.filter(function(){return !query||$(this).text().replace(/\s+/g,' ').toLowerCase().includes(query);});
+   const total=$matches.length,pages=Math.max(1,Math.ceil(total/pageSize));page=Math.min(Math.max(page,1),pages);
+   const start=(page-1)*pageSize,end=Math.min(start+pageSize,total);
+   $rows.hide();$matches.slice(start,end).show();
+   $body.children('.banka-tms-user-no-result-row').toggle(total===0);
+   $nav.prop('hidden',false);
+   $('#banka-tms-user-page-summary').text(total?'Showing '+(start+1)+'–'+end+' of '+total+' users':'Showing 0 users');
+   const $buttons=$('#banka-tms-user-page-buttons').empty();
+   function button(label,target,disabled,current){const $b=$('<button>',{type:'button',text:label,'data-page':target,disabled:disabled});if(current)$b.attr('aria-current','page').addClass('is-active');$buttons.append($b);}
+   if(pages>1){button('Previous',page-1,page===1,false);for(let i=1;i<=pages;i++)button(String(i),i,false,i===page);button('Next',page+1,page===pages,false);}
+ }
+ $('#banka-tms-user-search').on('input keyup change search',function(){page=1;render();});
+ $nav.on('click','button[data-page]',function(){page=Number(this.dataset.page);render();$table.closest('.banka-tms-card')[0]?.scrollIntoView({block:'start',behavior:'smooth'});});
+ new MutationObserver(render).observe($body[0],{childList:true});
+ render();
 });

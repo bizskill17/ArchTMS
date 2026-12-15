@@ -1675,6 +1675,7 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                             </tbody>
                         </table>
                     </div>
+                    <nav id="banka-tms-user-pagination" class="banka-tms-user-pagination" aria-label="Users pagination" hidden><span id="banka-tms-user-page-summary" aria-live="polite"></span><div id="banka-tms-user-page-buttons"></div></nav>
                 </div>
             </section>
 
