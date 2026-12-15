@@ -15,6 +15,13 @@ function aet_webhook($request){
  return rest_ensure_response(['email_id'=>$id,'accepted'=>true]);}
  catch(Throwable $e){return new WP_Error('invalid_email',$e->getMessage(),['status'=>400]);}
 }
+function aet_is_otp($subject,$body=''){
+ $subject=wp_strip_all_tags((string)$subject);
+ $body=substr(wp_strip_all_tags((string)$body),0,12000);
+ $phrase='\b(?:OTP|one[\s-]*time[\s-]*(?:password|passcode|code|pin)|verification[\s-]*(?:code|passcode)|(?:login|sign[\s-]*in|security|authentication)[\s-]*(?:code|passcode))\b';
+ if(preg_match('/'.$phrase.'/i',$subject)&& (preg_match('/\b\d{4,8}\b/',$subject.' '.$body)||preg_match('/\b(?:your|use|enter|valid|expires|verification code|one.time password)\b/i',$subject.' '.$body)))return true;
+ return (bool)preg_match('/'.$phrase.'\s*(?:is|:|=|-)?\s*\d{4,8}\b/i',$body);
+}
 function aet_ingest($account,$data){
  global $wpdb;$a=aet_row('accounts',$account);if($account!==(int)aet_mailbox()['account_id']||!$a||!$a->active)throw new RuntimeException('Configured active mailbox required.');
  $mid=trim((string)($data['message_id']??''));$sender=sanitize_email($data['from']??'');if(!$mid||strlen($mid)>500||!is_email($sender))throw new RuntimeException('Message ID and sender required.');
@@ -22,6 +29,11 @@ function aet_ingest($account,$data){
  $old=$wpdb->get_var($wpdb->prepare("SELECT id FROM $table WHERE message_key=%s",$key));if($old)return (int)$old;
  $cfg=aet_cfg();$state='Queued';$matches=function($list)use($sender){foreach(preg_split('/[\s,;]+/',strtolower($list),-1,PREG_SPLIT_NO_EMPTY) as $v)if($v===strtolower($sender)||($v[0]==='@'&&substr(strtolower($sender),-strlen($v))===$v))return true;return false;};
  if($matches($cfg['blocked'])||($cfg['allowed']!==''&&!$matches($cfg['allowed'])))$state='Ignored';
+ if(aet_is_otp($data['subject']??'',$data['body']??'')){
+  $state='OTP Ignored';
+  $data['subject']='OTP / verification email';
+  $data['body']='';$data['attachments']=[];
+ }
  $files=[];foreach((array)($data['attachments']??[]) as $f){if(count($files)>=5)throw new RuntimeException('Maximum 5 attachments.');$name=sanitize_file_name($f['filename']??'');$bytes=base64_decode((string)($f['base64']??''),true);if(!$name||$bytes===false||strlen($bytes)<1||strlen($bytes)>5*1024*1024)throw new RuntimeException('Invalid attachment size.');$ext=strtolower(pathinfo($name,PATHINFO_EXTENSION));$mime='';if($ext==='pdf'&&substr($bytes,0,5)==='%PDF-')$mime='application/pdf';else{$image=@getimagesizefromstring($bytes);$allowed=['jpg'=>'image/jpeg','jpeg'=>'image/jpeg','png'=>'image/png','gif'=>'image/gif','webp'=>'image/webp'];if(isset($allowed[$ext])&&($image['mime']??'')===$allowed[$ext])$mime=$allowed[$ext];}if(!$mime)throw new RuntimeException('Unsupported attachment type.');$files[]=['filename'=>$name,'mime'=>$mime,'bytes'=>strlen($bytes),'contents'=>base64_encode($bytes)];}
  $received=aet_now();if(!empty($data['received_at'])){try{$received=(new DateTimeImmutable($data['received_at']))->setTimezone(new DateTimeZone('Asia/Kolkata'))->format('Y-m-d H:i:s');}catch(Throwable $e){}}
  aet_storage_upgrade();

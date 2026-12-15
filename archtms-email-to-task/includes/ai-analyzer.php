@@ -2,6 +2,10 @@
 if(!defined('ABSPATH'))exit;
 function aet_analyze($id){
  global $wpdb;$table=aet_table('emails');$email=aet_row('emails',$id);if(!$email||!in_array($email->state,['Queued','Failed'],true))throw new RuntimeException('Only queued or failed emails can be analyzed.');
+ if(aet_is_otp($email->subject,$email->body)){
+  if($wpdb->query($wpdb->prepare("UPDATE $table SET state='OTP Ignored',error_text='' WHERE id=%d AND state IN ('Queued','Failed')",$id))===1)aet_log($id,'OTP ignored','Verification email excluded from AI processing.');
+  return;
+ }
  if($wpdb->query($wpdb->prepare("UPDATE $table SET state='Processing',error_text='' WHERE id=%d AND state IN ('Queued','Failed')",$id))!==1)throw new RuntimeException('Email already processing.');
  try{
  $key=aet_key();if(!$key)throw new RuntimeException('Configure the OpenAI API key first.');

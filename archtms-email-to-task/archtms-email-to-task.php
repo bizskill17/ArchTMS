@@ -2,13 +2,13 @@
 /**
  * Plugin Name: ArchTMS – Email to Task
  * Description: Independent email ingestion, AI task review and creation add-on for ArchTMS.
- * Version: 1.0.5
+ * Version: 1.0.6
  * Update URI: https://github.com/bizskill17/ArchTMS/tree/email-to-task/archtms-email-to-task
  * Requires PHP: 7.4
  * Author: BizSkill
  */
 if (!defined('ABSPATH')) exit;
-define('AET_VERSION','1.0.5');
+define('AET_VERSION','1.0.6');
 define('AET_PLUGIN_FILE',__FILE__);
 define('AET_DIR',plugin_dir_path(__FILE__));
 foreach(['database','email-fetcher','mailbox','ai-analyzer','task-generator','scheduler','screen','updater'] as $file) require AET_DIR.'includes/'.$file.'.php';
@@ -36,6 +36,7 @@ add_action('template_redirect',function(){
  if(!aet_admin())wp_die('Access denied.','',['response'=>403]);
  nocache_headers();if(!defined('DONOTCACHEPAGE'))define('DONOTCACHEPAGE',true);
  $view=sanitize_key($_GET['aet']);if(!isset(aet_menu()[$view]))wp_die('Unknown view.');
+ if($view==='inbox'&&isset($_GET['attachment_id']))aet_attachment_download(absint($_GET['attachment_id']));
  $error='';if($_SERVER['REQUEST_METHOD']==='POST'){try{aet_csrf();aet_handle_post();wp_safe_redirect(aet_url($view,['saved'=>1]),303);exit;}catch(Throwable $e){$error=$e->getMessage();}}
  aet_screen($view,$error);exit;
 },-90);
