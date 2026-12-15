@@ -4,18 +4,19 @@ add_action('rest_api_init',function(){register_rest_route('archtms-email-to-task
 function aet_webhook_auth($request){
  if(!aet_ready())return new WP_Error('unavailable','ArchTMS unavailable',['status'=>503]);
  $id=absint($request->get_header('x-aet-account'));$token=(string)$request->get_header('x-aet-token');$account=aet_row('accounts',$id);
- if(!$account||!$account->active||strlen($token)<32||!hash_equals($account->secret_hash,hash('sha256',$token)))return new WP_Error('forbidden','Invalid account credentials',['status'=>403]);
+ if($id!==(int)aet_mailbox()['account_id']||aet_mailbox()['provider']!=='webhook'||!$account||!$account->active||strlen($token)<32||!hash_equals($account->secret_hash,hash('sha256',$token)))return new WP_Error('forbidden','Invalid account credentials',['status'=>403]);
  return true;
 }
 function aet_webhook($request){
  try{if(strlen($request->get_body())>37000000)throw new RuntimeException('Payload too large.');
  $data=$request->get_json_params();if(!is_array($data))throw new RuntimeException('Invalid JSON.');
+ if(strcasecmp((string)($data['mailbox']??''),aet_mailbox()['email'])!==0)throw new RuntimeException('Payload mailbox does not match configured email.');
  $id=aet_ingest(absint($request->get_header('x-aet-account')),$data);
  return rest_ensure_response(['email_id'=>$id,'accepted'=>true]);}
  catch(Throwable $e){return new WP_Error('invalid_email',$e->getMessage(),['status'=>400]);}
 }
 function aet_ingest($account,$data){
- global $wpdb;$a=aet_row('accounts',$account);if(!$a||!$a->active)throw new RuntimeException('Active account required.');
+ global $wpdb;$a=aet_row('accounts',$account);if($account!==(int)aet_mailbox()['account_id']||!$a||!$a->active)throw new RuntimeException('Configured active mailbox required.');
  $mid=trim((string)($data['message_id']??''));$sender=sanitize_email($data['from']??'');if(!$mid||strlen($mid)>500||!is_email($sender))throw new RuntimeException('Message ID and sender required.');
  $key=hash('sha256',$account.'|'.$mid);$table=aet_table('emails');
  $old=$wpdb->get_var($wpdb->prepare("SELECT id FROM $table WHERE message_key=%s",$key));if($old)return (int)$old;

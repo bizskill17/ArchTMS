@@ -2,14 +2,14 @@
 /**
  * Plugin Name: ArchTMS – Email to Task
  * Description: Independent email ingestion, AI task review and creation add-on for ArchTMS.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Requires PHP: 7.4
  * Author: BizSkill
  */
 if (!defined('ABSPATH')) exit;
-define('AET_VERSION','1.0.0');
+define('AET_VERSION','1.0.1');
 define('AET_DIR',plugin_dir_path(__FILE__));
-foreach(['database','email-fetcher','ai-analyzer','task-generator','scheduler','screen'] as $file) require AET_DIR.'includes/'.$file.'.php';
+foreach(['database','email-fetcher','mailbox','ai-analyzer','task-generator','scheduler','screen'] as $file) require AET_DIR.'includes/'.$file.'.php';
 function aet_ready(){return defined('BANKA_TMS_APP_VERSION') && version_compare(BANKA_TMS_APP_VERSION,'3.1.18','>=') && function_exists('banka_tms_app_current_user') && function_exists('banka_tms_task_write_attachments');}
 function aet_admin(){return aet_ready() && banka_tms_app_is_logged_in() && banka_tms_app_is_admin_user();}
 function aet_now(){return (new DateTimeImmutable('now',new DateTimeZone('Asia/Kolkata')))->format('Y-m-d H:i:s');}
