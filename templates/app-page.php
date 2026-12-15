@@ -1822,7 +1822,6 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                         <h1 class="banka-tms-list-title">Projects</h1>
                     </div>
                     <div class="banka-tms-list-actions">
-                        <?php banka_tms_bulk_import_buttons('projects'); ?>
                         <button type="button" class="banka-tms-mini-btn" id="banka-tms-project-pdf"><?php echo banka_tms_icon('file', 'banka-tms-mini-icon'); ?><span>PDF</span></button>
                         <button type="button" class="banka-tms-mini-btn" id="banka-tms-project-excel"><?php echo banka_tms_icon('file', 'banka-tms-mini-icon'); ?><span>Excel</span></button>
                         <button type="button" class="banka-tms-mini-btn banka-tms-primary" id="banka-tms-open-project-modal"><?php echo banka_tms_icon('plus', 'banka-tms-mini-icon'); ?><span>Add Project</span></button>
