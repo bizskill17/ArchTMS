@@ -190,7 +190,7 @@ function banka_tms_mas_event_files($task_id,$activity_id=0) {
 }
 function banka_tms_mas_pdf_lines($files) {
     $links=array();
-    foreach($files as $file) if($file->mime==='application/pdf') $links[]='Link '.(count($links)+1).': '.banka_tms_task_attachment_url($file->id,true);
+    foreach($files as $file) if($file->mime==='application/pdf') $links[]=banka_tms_task_pdf_short_url($file->id);
     return $links ? "\n*PDF:*\n".implode("\n",$links) : '';
 }
 function banka_tms_mas_send_photo($address,$file,$group=false) {

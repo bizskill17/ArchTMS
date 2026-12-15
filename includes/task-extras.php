@@ -124,3 +124,30 @@ function banka_tms_update_billing(){
     if($updated!==1)wp_send_json_error(array('message'=>'Task is no longer pending billing or the update failed. Refresh and retry.'),409);
     wp_send_json_success(array('message'=>'Billing updated.'));
 }
+
+/**
+ * Short PDF links for external task notifications. No public file sharing:
+ * use the same session and task authorization as the existing download route.
+ */
+function banka_tms_task_pdf_short_url($id) {
+    return home_url('/p/'.absint($id));
+}
+add_action('parse_request','banka_tms_handle_short_pdf',0);
+function banka_tms_handle_short_pdf($wp) {
+    $request=trim((string)($wp->request??''),'/');
+    if(!preg_match('~^p/([1-9][0-9]{0,18})$~D',$request,$matches))return;
+    global $wpdb;
+    $id=absint($matches[1]);
+    nocache_headers();
+    header('Cache-Control: private, no-store, max-age=0');
+    header('X-Robots-Tag: noindex, nofollow, noarchive');
+    $table=banka_tms_task_attachment_table();
+    $row=$wpdb->get_row($wpdb->prepare("SELECT task_id,mime FROM {$table} WHERE id=%d",$id));
+    if(!$row||$row->mime!=='application/pdf'||!banka_tms_task_attachment_access((int)$row->task_id)){
+        wp_die('Access denied. Please sign in to ArchTMS with an authorized account.','',array('response'=>403));
+    }
+    $_GET['attachment_id']=$id;
+    $_GET['preview']='1';
+    banka_tms_task_attachment_download();
+    exit;
+}
