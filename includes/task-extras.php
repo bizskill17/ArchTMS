@@ -2,7 +2,7 @@
 if (!defined('ABSPATH')) exit;
 
 function banka_tms_task_extra_columns() {
-    return array('due_time'=>'TIME NULL','billable'=>'TINYINT(1) NOT NULL DEFAULT 0');
+    return array('due_time'=>'TIME NULL','billable'=>'TINYINT(1) NOT NULL DEFAULT 0','billing_status'=>"VARCHAR(30) NOT NULL DEFAULT ''",'billing_invoice_no'=>"VARCHAR(100) NOT NULL DEFAULT ''",'billing_updated_by'=>'BIGINT UNSIGNED NULL','billing_updated_at'=>'DATETIME NULL');
 }
 function banka_tms_task_attachment_table() {
     global $wpdb; return $wpdb->prefix.'banka_tms_task_attachments';
@@ -104,3 +104,23 @@ function banka_tms_task_attachment_download() {
     nocache_headers();header('Cache-Control: private, no-store, max-age=0');header('X-Content-Type-Options: nosniff');header('Content-Type: '.$row->mime);header('Content-Disposition: '.($inline?'inline':'attachment').'; filename="'.sanitize_file_name($row->filename).'"');header('Content-Length: '.strlen($data));echo $data;exit;
 }
 foreach(array('banka_tms_task_attachment_list','banka_tms_task_attachment_download') as $fn){add_action('wp_ajax_'.$fn,$fn);add_action('wp_ajax_nopriv_'.$fn,$fn);}
+
+add_action('wp_ajax_banka_tms_update_billing','banka_tms_update_billing');
+add_action('wp_ajax_nopriv_banka_tms_update_billing','banka_tms_update_billing');
+function banka_tms_update_billing(){
+    if(!banka_tms_app_is_logged_in())wp_send_json_error(array('message'=>'Please sign in again.'),401);
+    banka_tms_app_check_ajax_nonce();
+    global $wpdb;
+    $id=absint($_POST['task_id']??0);
+    $status=sanitize_text_field(wp_unslash($_POST['billing_status']??''));
+    $invoice=sanitize_text_field(wp_unslash($_POST['invoice_no']??''));
+    if(!in_array($status,array('Billed','Not Billed'),true))wp_send_json_error(array('message'=>'Select a billing status.'),422);
+    if($status==='Billed'&&$invoice==='')wp_send_json_error(array('message'=>'Enter invoice number.'),422);
+    if(strlen($invoice)>100)wp_send_json_error(array('message'=>'Invoice number is too long.'),422);
+    $table=$wpdb->prefix.'banka_tms_tasks';
+    $task=$wpdb->get_row($wpdb->prepare("SELECT * FROM {$table} WHERE id=%d",$id));
+    if(!$task||!banka_tms_app_user_can_access_task($task,banka_tms_app_current_user()))wp_send_json_error(array('message'=>'Access denied.'),403);
+    $updated=$wpdb->query($wpdb->prepare("UPDATE {$table} SET billing_status=%s,billing_invoice_no=%s,billing_updated_by=%d,billing_updated_at=%s WHERE id=%d AND status='Completed' AND billable=1 AND TRIM(COALESCE(billing_status,''))=''", $status,$invoice,banka_tms_app_current_user_id(),banka_tms_ist_mysql(),$id));
+    if($updated!==1)wp_send_json_error(array('message'=>'Task is no longer pending billing or the update failed. Refresh and retry.'),409);
+    wp_send_json_success(array('message'=>'Billing updated.'));
+}

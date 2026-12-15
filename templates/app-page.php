@@ -556,6 +556,7 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
             <a class="banka-tms-nav-item<?php echo ($page_slug === 'tms-tasks' && $status_query === '') ? ' active' : ''; ?>" href="<?php echo esc_url(home_url('/tms-tasks/')); ?>"><?php echo banka_tms_icon('tasks', 'banka-tms-nav-icon'); ?><span>All Tasks</span></a>
             <a class="banka-tms-nav-item<?php echo ($page_slug === 'tms-tasks' && $status_query === 'pending') ? ' active' : ''; ?>" href="<?php echo esc_url(home_url('/tms-tasks/?status=pending')); ?>"><?php echo banka_tms_icon('pending', 'banka-tms-nav-icon'); ?><span>Pending Tasks</span></a>
             <a class="banka-tms-nav-item<?php echo ($page_slug === 'tms-tasks' && $status_query === 'completed') ? ' active' : ''; ?>" href="<?php echo esc_url(home_url('/tms-tasks/?status=completed')); ?>"><?php echo banka_tms_icon('completed', 'banka-tms-nav-icon'); ?><span>Completed Tasks</span></a>
+            <a class="banka-tms-nav-item<?php echo ($page_slug === 'tms-tasks' && $status_query === 'pending-billing') ? ' active' : ''; ?>" href="<?php echo esc_url(home_url('/tms-tasks/?status=pending-billing')); ?>"><?php echo banka_tms_icon('pending', 'banka-tms-nav-icon'); ?><span>Pending Billing</span></a>
             <?php if ($is_admin_user) : ?>
                 <?php banka_tms_nav_item('tms-users', 'Users', 'users', $page_slug); ?>
                 <?php banka_tms_nav_item('tms-designations', 'Designations', 'designations', $page_slug); ?>
@@ -1031,6 +1032,42 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
             </div>
 
 
+        <?php elseif ($page_slug === 'tms-tasks' && $status_query === 'pending-billing') : ?>
+            <?php
+            $billing_sql = "SELECT * FROM {$task_table} WHERE status='Completed' AND billable=1 AND TRIM(COALESCE(billing_status,''))=''";
+            if (!$is_admin_user) {
+                $billing_uid = (int)banka_tms_app_current_user_id();
+                $billing_sql .= $wpdb->prepare(" AND (assignee_id=%d OR owner_id=%d)",$billing_uid,$billing_uid);
+            }
+            $billing_rows=$wpdb->get_results($billing_sql." ORDER BY id DESC");
+            ?>
+            <section class="banka-tms-task-page banka-tms-billing-page">
+                <div class="banka-tms-list-header"><h1 class="banka-tms-list-title">Pending Billing</h1></div>
+                <div class="banka-tms-card banka-tms-task-list-card">
+                    <div class="banka-tms-task-search-row"><div class="banka-tms-search-box"><input type="text" id="banka-tms-billing-search" placeholder="Search pending billing..." /></div></div>
+                    <div class="banka-tms-table-wrap banka-tms-advanced-table-wrap">
+                    <table class="banka-tms-table banka-tms-billing-table" id="banka-tms-billing-table">
+                        <thead><tr><th>S.No.</th><th>Task</th><th class="banka-tms-project-visibility">Project</th><th>Assignee</th><th>Status</th><th>Billable</th><th>Billing Status</th><th>Inv No.</th><th>Update By</th><th>Actions</th></tr></thead>
+                        <tbody>
+                        <?php foreach ((array)$billing_rows as $i=>$task): $assignee=$task->assignee_id?banka_tms_app_get_user((int)$task->assignee_id):false; $billing_user=!empty($task->billing_updated_by)?banka_tms_app_get_user((int)$task->billing_updated_by):false; ?>
+                        <tr data-billing-task="<?php echo esc_attr($task->id); ?>">
+                            <td><?php echo esc_html($i+1); ?></td><td><?php echo esc_html($task->title); ?></td><td class="banka-tms-project-visibility"><?php echo esc_html(banka_tms_project_display_label($task->project_name??'')); ?></td><td><?php echo esc_html($assignee->display_name??''); ?></td><td>Completed</td><td>Yes</td><td><?php echo esc_html($task->billing_status??''); ?></td><td><?php echo esc_html($task->billing_invoice_no??''); ?></td><td><?php echo esc_html($billing_user->display_name??''); ?></td><td><button type="button" class="banka-tms-mini-btn banka-tms-primary banka-tms-billing-update">Update</button></td>
+                        </tr>
+                        <?php endforeach; ?>
+                        <tr class="banka-tms-no-result-row" <?php if($billing_rows)echo 'style="display:none"'; ?>><td colspan="10">No pending billing tasks.</td></tr>
+                        </tbody>
+                    </table></div>
+                </div>
+                <div class="banka-tms-modal" id="banka-tms-billing-modal" style="display:none"><div class="banka-tms-modal-backdrop" data-billing-close></div><div class="banka-tms-modal-card"><button type="button" class="banka-tms-modal-close" data-billing-close>×</button><h2 class="banka-tms-modal-title">Update Billing</h2>
+                    <form id="banka-tms-billing-form" class="banka-tms-quick-update-form">
+                        <input type="hidden" id="banka-billing-task-id" />
+                        <label>Billing Status<select id="banka-billing-status" required><option value="">Select status</option><option value="Billed">Billed</option><option value="Not Billed">Not Billed</option></select></label>
+                        <label>Inv No.<input type="text" id="banka-billing-invoice" maxlength="100" /></label>
+                        <label>Update By<input type="text" readonly value="<?php echo esc_attr($current_user->display_name??$current_user->name??'Current user'); ?>" /></label>
+                        <div id="banka-billing-message" role="status"></div><div class="banka-tms-modal-actions"><button type="button" class="banka-tms-secondary-btn" data-billing-close>Cancel</button><button type="submit" class="banka-tms-primary-btn">Save</button></div>
+                    </form>
+                </div></div>
+            </section>
         <?php elseif ($page_slug === 'tms-tasks') : ?>
             <?php
             if (function_exists('banka_tms_ensure_action_log_table')) {

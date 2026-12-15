@@ -3717,3 +3717,5 @@ button.banka-tms-request-busy::after,a.banka-tms-request-busy::after{content:'';
 #banka-tms-task-view-modal .banka-tms-photo-preview{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 46px;width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important;padding:0!important;border:1px solid #d3dce8;border-radius:4px;background:#fff;overflow:hidden;cursor:zoom-in}
 #banka-tms-task-view-modal .banka-tms-photo-preview img{display:block;width:44px;height:44px;object-fit:cover}
 #banka-tms-task-view-modal .banka-tms-detail-pdf-link{display:inline-block;color:#315efb!important;text-decoration:underline!important;padding:3px 2px;white-space:nowrap}
+
+.banka-tms-billing-table{width:100%;min-width:850px}.banka-tms-billing-table tbody td{background:#e8f5e9}.banka-tms-billing-table th,.banka-tms-billing-table td{padding:9px!important;vertical-align:middle}.banka-tms-billing-page #banka-tms-billing-form input{width:100%;box-sizing:border-box;min-height:40px;border:1px solid #d0d5dd;padding:8px}.banka-tms-billing-page #banka-tms-billing-modal .banka-tms-modal-card{max-width:460px}

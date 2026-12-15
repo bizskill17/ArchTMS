@@ -1,7 +1,7 @@
 /* 3.1.2: independent mouse panning, not dependent on app initialization. */
 (function(){
   'use strict';
-  var tables='#banka-tms-task-data-table,#banka-tms-project-table,#banka-tms-action-log-table';
+  var tables='#banka-tms-task-data-table,#banka-tms-project-table,#banka-tms-action-log-table,#banka-tms-billing-table';
   var controls='a,button,input,select,textarea,label,[contenteditable],[data-no-drag]';
   var drag=null, suppress=false;
   function wrapperFor(table){
@@ -3072,3 +3072,25 @@ jQuery(function($){
     $('[data-meta-template-panel]').removeClass('is-active'); $('[data-meta-template-panel="'+key+'"]').addClass('is-active');
   });
 })(jQuery);
+
+jQuery(function($){
+    const $modal=$('#banka-tms-billing-modal'),$form=$('#banka-tms-billing-form');
+    if(!$form.length)return;
+    $(document).on('click','.banka-tms-billing-update',function(){
+        $('#banka-billing-task-id').val($(this).closest('tr').attr('data-billing-task'));
+        $('#banka-billing-status,#banka-billing-invoice').val('');
+        $('#banka-billing-message').text('');
+        $modal.show();$('#banka-billing-status').trigger('focus');
+    });
+    $modal.on('click','[data-billing-close]',function(){if(!$form.data('saving'))$modal.hide();});
+    $('#banka-billing-status').on('change',function(){$('#banka-billing-invoice').prop('required',this.value==='Billed');});
+    $form.on('submit',function(event){
+        event.preventDefault();if($form.data('saving'))return;
+        const $button=$form.find('button[type=submit]'),$message=$('#banka-billing-message');
+        $form.data('saving',true);$button.prop('disabled',true);$message.text('Saving...');
+        $.post(bankaTmsApp.ajaxUrl,{action:'banka_tms_update_billing',nonce:bankaTmsApp.nonce,task_id:$('#banka-billing-task-id').val(),billing_status:$('#banka-billing-status').val(),invoice_no:$('#banka-billing-invoice').val()}).done(function(res){
+            if(res&&res.success){window.location.reload();return;}
+            $message.text(res?.data?.message||'Unable to update billing.');
+        }).fail(function(xhr){$message.text(xhr.responseJSON?.data?.message||'Unable to update billing.');}).always(function(){$form.data('saving',false);$button.prop('disabled',false);});
+    });
+});
