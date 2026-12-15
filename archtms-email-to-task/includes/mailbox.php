@@ -95,7 +95,7 @@ function aet_mailbox_screen(){
  <label>From Date (IST)<input type="date" name="mailbox_from_date" value="<?php echo esc_attr($m['from_date']?:aet_mailbox_today());?>" max="<?php echo esc_attr(aet_mailbox_today());?>" required></label>
  <?php aet_input('Fetch Interval (Minutes)','mailbox_interval',$m['interval'],'number');?>
  <label>Auto Fetch Active<input type="checkbox" name="mailbox_auto" value="1" <?php checked($m['auto']);?>></label></div>
- <p>Only one mailbox is active. Direct IMAP fetches read and unread inbox emails received on or after the saved From Date at midnight IST. Save the selected date before fetching. Previously imported emails are retained and skipped. Gmail requires an app password and permitted IMAP access; Outlook may require OAuth, in which case use an external forwarding agent.</p>
+ <p><a href="https://support.google.com/accounts/answer/185833" target="_blank" rel="noopener noreferrer">How to create a Google App Password</a> &nbsp; | &nbsp; <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener noreferrer">Create App Password</a><br><strong>App Name:</strong> ArchTMS Email to Task</p>
  <button>Save Email Settings</button></form>
  <p><strong>Connection Status:</strong> <?php echo esc_html($status['message']??'Not tested');?> <?php echo esc_html($status['at']??'');?> IST</p>
  <?php if($m['account_id']&&$m['provider']!=='webhook'){aet_button('mailbox_test',0,'Test Connection');aet_button('mailbox_fetch',0,'Fetch Now');}
