@@ -1,7 +1,7 @@
 <?php if(!defined('ABSPATH'))exit;
 $navitems=[['tms-dashboard/','Dashboard','▦'],['tms-tasks/','All Tasks','☑'],['tms-tasks/?status=pending','Pending Tasks','◷'],['tms-tasks/?status=completed','Completed Tasks','✓']];
 if($admin)$navitems=array_merge($navitems,[['tms-users/','Users','♙'],['tms-designations/','Designations','▣'],['tms-categories/','Categories','◇']]);
-$navitems=array_merge($navitems,[['tms-task-master/','Task Master','☑'],['tms-project-types/','Project Types','⌂']]);
+$navitems=array_merge($navitems,[['tms-project-types/','Project Types','⌂']]);
 if($admin)$navitems[]=['tms-sites/','Projects','⌂'];
 $navitems[]=['tms-action-log/','Action Log','▤'];
 if($admin)$navitems=array_merge($navitems,[['tms-settings/','Admin Settings','⚙'],['tms-notification-log/','Notification Log','▤']]);
