@@ -251,8 +251,8 @@ jQuery(function($){
           </label>
           <label class="banka-tms-field-group banka-tms-task-field"><span>Time</span><input type="time" id="task-due-time" /></label>
 <div class="banka-tms-field-group banka-tms-task-field banka-tms-billable-row"><span>Billable</span><span class="banka-tms-billable-options"><label><input type="radio" name="task-billable" value="1"><span>Yes</span></label><label><input type="radio" name="task-billable" value="0" checked><span>No</span></label></span></div></div>
-<div class="banka-tms-field-group banka-tms-task-field banka-tms-upload-field"><span>PDF</span><label class="banka-tms-upload-tile" for="task-pdfs" title="Add PDF"><input type="file" id="task-pdfs" aria-label="Add PDF" multiple accept=".pdf,application/pdf"><svg width="29" height="29" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H5v20h14V7zM14 2v6h5M8 12h7M8 16h5"/><circle cx="19" cy="19" r="4" fill="#fff"/><path d="M19 17v4m-2-2h4"/></svg><span class="banka-tms-upload-names" aria-live="polite"></span></label></div>
-<div class="banka-tms-field-group banka-tms-task-field banka-tms-upload-field"><span>Photo</span><label class="banka-tms-upload-tile" for="task-photos" title="Add Photo"><input type="file" id="task-photos" aria-label="Add Photo" multiple accept="image/jpeg,image/png,image/webp,image/gif"><svg width="29" height="29" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="18" height="17" rx="2"/><circle cx="7" cy="8" r="1.5"/><path d="m2 17 6-6 5 5 3-3 4 4"/><circle cx="19" cy="19" r="4" fill="#fff"/><path d="M19 17v4m-2-2h4"/></svg><span class="banka-tms-upload-names" aria-live="polite"></span></label></div>
+<div class="banka-tms-field-group banka-tms-task-field banka-tms-upload-field"><span>PDF</span><label class="banka-tms-upload-tile" for="task-pdfs" title="Add PDF"><input type="file" id="task-pdfs" aria-label="Add PDF" multiple accept=".pdf,application/pdf"><svg width="29" height="29" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H5v20h14V7zM14 2v6h5M8 12h7M8 16h5"/><circle cx="19" cy="19" r="4" fill="#fff"/><path d="M19 17v4m-2-2h4"/></svg></label><div class="banka-tms-attachment-stack" id="banka-tms-existing-pdf"></div><div class="banka-tms-attachment-stack" id="banka-tms-new-pdf"></div></div>
+<div class="banka-tms-field-group banka-tms-task-field banka-tms-upload-field"><span>Photo</span><label class="banka-tms-upload-tile" for="task-photos" title="Add Photo"><input type="file" id="task-photos" aria-label="Add Photo" multiple accept="image/jpeg,image/png,image/webp,image/gif"><svg width="29" height="29" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="18" height="17" rx="2"/><circle cx="7" cy="8" r="1.5"/><path d="m2 17 6-6 5 5 3-3 4 4"/><circle cx="19" cy="19" r="4" fill="#fff"/><path d="M19 17v4m-2-2h4"/></svg></label><div class="banka-tms-attachment-stack" id="banka-tms-existing-photo"></div><div class="banka-tms-attachment-stack" id="banka-tms-new-photo"></div></div>
 <div class="banka-tms-field-full banka-tms-task-attachments"><div id="banka-tms-existing-attachments"></div></div>
 <label class="banka-tms-field-group banka-tms-field-half banka-tms-task-field banka-tms-task-status-display is-hidden" id="banka-tms-task-status-field">
             <span>Status</span>
@@ -287,21 +287,57 @@ jQuery(function($){
   $(document).on('input','#banka-tms-task-modal #task-title',resizeTaskTitle);
   $(window).on('resize',resizeTaskTitle);
 
+  const taskAttachmentObjectUrls=[];
+  const taskAttachmentX='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
+  const taskAttachmentUndo='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6"/></svg>';
+  const taskAttachmentPdf='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H5v20h14V7zM14 2v6h5M8 12h7M8 16h5"/></svg>';
+  function attachmentRow(filename,photo,preview,download){
+    const $row=$('<div>',{class:'banka-tms-compact-attachment'});
+    if(photo&&preview){
+      const $thumb=$('<a>',{class:'banka-tms-attachment-thumb',href:preview,target:'_blank',rel:'noopener noreferrer',title:'Preview '+filename});
+      $('<img>',{src:preview,alt:filename,loading:'lazy'}).appendTo($thumb);$row.append($thumb);
+    }else{$('<span>',{class:'banka-tms-attachment-file-icon','aria-hidden':'true'}).html(taskAttachmentPdf).appendTo($row);}
+    if(download||preview){$('<a>',{class:'banka-tms-attachment-name',href:preview||download,target:'_blank',rel:'noopener noreferrer',title:filename}).text(filename).appendTo($row);}
+    else{$('<span>',{class:'banka-tms-attachment-name',title:filename}).text(filename).appendTo($row);}
+    return $row;
+  }
   function refreshTaskUploadNames(){
-    $('#task-pdfs,#task-photos').each(function(){const names=Array.from(this.files||[]).map(f=>f.name);$(this).closest('.banka-tms-upload-tile').find('.banka-tms-upload-names').text(names.join(', '));});
+    taskAttachmentObjectUrls.splice(0).forEach(url=>URL.revokeObjectURL(url));
+    [['task-pdfs','pdf'],['task-photos','photo']].forEach(([id,kind])=>{
+      const input=document.getElementById(id),$list=$('#banka-tms-new-'+kind).empty();if(!input)return;
+      Array.from(input.files||[]).forEach((file,index)=>{
+        const url=URL.createObjectURL(file);taskAttachmentObjectUrls.push(url);
+        const $row=attachmentRow(file.name,kind==='photo',url,url).addClass('banka-tms-attachment-new');
+        const $remove=$('<button>',{type:'button',class:'banka-tms-attachment-remove',title:'Remove '+file.name,'aria-label':'Remove '+file.name}).html(taskAttachmentX);
+        $remove.on('click',function(){try{const transfer=new DataTransfer();Array.from(input.files).forEach((f,i)=>{if(i!==index)transfer.items.add(f);});input.files=transfer.files;refreshTaskUploadNames();}catch(e){$('#banka-tms-task-status').text('Unable to remove individual selection. Choose the files again.');}});
+        $row.append($remove).appendTo($list);
+      });
+    });
   }
   $(document).on('change','#task-pdfs,#task-photos',refreshTaskUploadNames);
 
-  function loadTaskAttachments(id, target, editable){
-    const $target=$(target).empty().data('task',String(id));
+  function loadTaskAttachments(id,target,editable){
+    const $target=$(target).empty().data('task',String(id)).data('loading',!!id);
+    if(editable)$('#banka-tms-existing-pdf,#banka-tms-existing-photo').empty();
     if(!id)return;
     $target.text('Loading attachments...');
+    function failed(){if($target.data('task')!==String(id))return;$target.data('loading',false).data('failed',true).empty().text('Unable to load attachments. ');if(editable)$('<button>',{type:'button',class:'banka-tms-attachment-retry'}).text('Retry').on('click',()=>loadTaskAttachments(id,target,editable)).appendTo($target);}
+    $target.data('failed',false);
     $.post(bankaTmsApp.ajaxUrl,{action:'banka_tms_task_attachment_list',nonce:bankaTmsApp.nonce,task_id:id}).done(function(res){
-      if($target.data('task')!==String(id))return;$target.empty();
-      if(!res.success){$target.text('Unable to load attachments.');return;}
-      if(!res.data.length){$target.text('No attachments.');return;}
-      res.data.forEach(function(file){const $item=$('<div>').addClass('banka-tms-attachment-item');$('<a>').attr({href:file.url,target:'_blank',rel:'noopener'}).text(file.filename).appendTo($item);if(editable){const $label=$('<label>').text(' Remove');$('<input>',{type:'checkbox',class:'banka-tms-remove-attachment',value:file.id}).prependTo($label);$item.append($label);}$target.append($item);});
-    }).fail(function(){if($target.data('task')===String(id))$target.text('Unable to load attachments.');});
+      if($target.data('task')!==String(id))return;$target.empty().data('loading',false);
+      if(!res.success||!Array.isArray(res.data)){failed();return;}
+      if(!res.data.length){if(!editable)$target.text('No attachments.');return;}
+      res.data.forEach(function(file){
+        const photo=String(file.mime).startsWith('image/'),preview=new URL(file.url,window.location.href);preview.searchParams.set('preview','1');
+        const $item=attachmentRow(file.filename,photo,preview.href,file.url);
+        if(editable){
+          const $flag=$('<input>',{type:'checkbox',class:'banka-tms-remove-attachment',value:file.id,hidden:true});
+          const $remove=$('<button>',{type:'button',class:'banka-tms-attachment-remove',title:'Remove '+file.filename,'aria-label':'Remove '+file.filename,'aria-pressed':'false'}).html(taskAttachmentX);
+          $remove.on('click',function(){const removed=!$flag.prop('checked');$flag.prop('checked',removed);$item.toggleClass('is-removed',removed);const label=(removed?'Undo removal of ':'Remove ')+file.filename;$remove.attr({'aria-pressed':String(removed),title:label,'aria-label':label}).html(removed?taskAttachmentUndo:taskAttachmentX);});
+          $item.append($flag,$remove).appendTo(photo?'#banka-tms-existing-photo':'#banka-tms-existing-pdf');
+        }else{$item.appendTo($target);}
+      });
+    }).fail(failed);
   }
   function resetTaskForm(){
     $('#task-id').val('0');
@@ -313,7 +349,7 @@ jQuery(function($){
     $('#task-category').val('');
     $('#task-project').val('');
     $('#task-due-date').val('');
-    $('#task-due-time,#task-pdfs,#task-photos').val('');refreshTaskUploadNames();$('input[name="task-billable"][value="0"]').prop('checked',true);$('#banka-tms-existing-attachments').empty().data('task','');
+    $('#task-due-time,#task-pdfs,#task-photos').val('');refreshTaskUploadNames();$('input[name="task-billable"][value="0"]').prop('checked',true);$('#banka-tms-existing-attachments').empty().data('task','').data('loading',false).data('failed',false);$('#banka-tms-existing-pdf,#banka-tms-existing-photo').empty();
     $('#task-owner-id').val($('#task-owner-id option:first').val());
     $('#task-status-display').val('');
     $('#banka-tms-task-status-field').addClass('is-hidden');
@@ -815,7 +851,7 @@ jQuery(function($){
         priority: $('#task-priority').val(),
         due_date: $('#task-due-date').val(),
         project: $('#task-project').val(),due_time:$('#task-due-time').val(),billable:$('input[name="task-billable"]:checked').val()||'0'
-      };const formData=new FormData();Object.keys(payload).forEach(k=>formData.append(k,payload[k]??''));let count=0;for(const [id,key] of [['task-pdfs','task_pdfs[]'],['task-photos','task_photos[]']]){const input=document.getElementById(id);for(const file of (input?input.files:[])){count++;if(file.size>5*1024*1024){statusBox.text('Each attachment must be 5 MB or smaller.');return;}formData.append(key,file);}}const $remove=$('.banka-tms-remove-attachment');if(count+$remove.not(':checked').length>5){statusBox.text('Maximum 5 PDF/photo attachments per task.');return;}$remove.filter(':checked').each(function(){formData.append('remove_attachments[]',this.value);});const $submit=$('#banka-tms-task-submit-btn').prop('disabled',true);
+      };const formData=new FormData();Object.keys(payload).forEach(k=>formData.append(k,payload[k]??''));let count=0;for(const [id,key] of [['task-pdfs','task_pdfs[]'],['task-photos','task_photos[]']]){const input=document.getElementById(id);for(const file of (input?input.files:[])){count++;if(file.size>5*1024*1024){statusBox.text('Each attachment must be 5 MB or smaller.');return;}formData.append(key,file);}}const $attachmentState=$('#banka-tms-existing-attachments');if(String(taskId)!=='0'&&($attachmentState.data('loading')||$attachmentState.data('failed'))){statusBox.text('Please load existing attachments before saving.');return;}const $remove=$('#banka-tms-task-form .banka-tms-remove-attachment');if(count+$remove.not(':checked').length>5){statusBox.text('Maximum 5 PDF/photo attachments per task.');return;}$remove.filter(':checked').each(function(){formData.append('remove_attachments[]',this.value);});const $submit=$('#banka-tms-task-submit-btn').prop('disabled',true);
       $.ajax({url:bankaTmsApp.ajaxUrl,method:'POST',data:formData,processData:false,contentType:false}).always(function(){$submit.prop('disabled',false);}).done(function(res){
         if (res.success) {
           statusBox.text('Task saved successfully.');
