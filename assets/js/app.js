@@ -750,7 +750,7 @@ jQuery(function($){
         const row = [];
         $(this).find('th,td').each(function(index){
           if (index === 0 || index === $(this).siblings().length) return;
-          const value=$(this).hasClass('banka-tms-photo-col')&&this.tagName==='TD'?$(this).find('.banka-tms-photo-preview').map(function(){return this.dataset.filename;}).get().join(', '):$(this).text().trim();
+          const value=this.tagName==='TD'&&$(this).hasClass('banka-tms-pdf-col')?$(this).find('a').map(function(){return this.title;}).get().join(', '):$(this).hasClass('banka-tms-photo-col')&&this.tagName==='TD'?$(this).find('.banka-tms-photo-preview').map(function(){return this.dataset.filename;}).get().join(', '):$(this).text().trim();
           row.push('"' + value.replace(/"/g, '""') + '"');
         });
         if (row.length) csv.push(row.join(','));

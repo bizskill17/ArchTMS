@@ -3488,8 +3488,8 @@ body.banka-tms-app-body,
 @media(max-width:340px){#banka-tms-task-modal #banka-tms-task-form .banka-tms-task-schedule-row{grid-template-columns:1fr}}
 
 /* 3.0.81: task attachment columns and full-screen photo viewer */
-#banka-tms-task-data-table .banka-tms-pdf-col{min-width:120px;max-width:220px}
-#banka-tms-task-data-table .banka-tms-photo-col{min-width:65px;max-width:180px}
+#banka-tms-task-data-table .banka-tms-pdf-col{width:62px!important;min-width:62px!important;max-width:62px!important;box-sizing:border-box}
+#banka-tms-task-data-table .banka-tms-photo-col{width:96px!important;min-width:96px!important;max-width:96px!important;box-sizing:border-box}
 #banka-tms-task-data-table .banka-tms-pdf-links{display:flex;flex-direction:column;gap:4px;min-width:0}
 #banka-tms-task-data-table .banka-tms-pdf-links a{color:#315efb;text-decoration:underline;overflow-wrap:anywhere;white-space:normal;font-size:12px}
 #banka-tms-task-data-table .banka-tms-photo-thumbs{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
@@ -3511,3 +3511,13 @@ body.banka-tms-app-body,
 #banka-tms-photo-viewer .banka-tms-photo-message:not(:empty){padding:10px 16px;background:#1f2937;text-align:center;font-size:13px}
 @media(max-width:760px){#banka-tms-task-data-table tbody tr[data-id] td.banka-tms-pdf-col,#banka-tms-task-data-table tbody tr[data-id] td.banka-tms-photo-col{display:block!important;position:static!important;grid-column:1/-1!important;grid-row:auto!important;order:7!important;width:100%!important;max-width:none!important;min-width:0!important;box-shadow:none!important}#banka-tms-task-data-table tbody tr[data-id] td.banka-tms-pdf-col:has(a)::before{content:'PDF: ';font-weight:700;display:block;margin-bottom:3px}#banka-tms-task-data-table tbody tr[data-id] td.banka-tms-photo-col:has(button)::before{content:'Photo: ';font-weight:700;display:block;margin-bottom:3px}#banka-tms-task-data-table tbody tr[data-id] td.banka-tms-pdf-col:not(:has(a)),#banka-tms-task-data-table tbody tr[data-id] td.banka-tms-photo-col:not(:has(button)){display:none!important}}
 @media(max-width:500px){#banka-tms-photo-viewer .banka-tms-photo-toolbar{padding:10px;gap:8px}#banka-tms-photo-viewer .banka-tms-photo-tools{gap:5px}#banka-tms-photo-viewer .banka-tms-photo-tools span{display:none}#banka-tms-photo-viewer .banka-tms-photo-tools button,#banka-tms-photo-viewer .banka-tms-photo-tools a{padding:8px 10px}#banka-tms-photo-viewer .banka-tms-photo-stage{padding:5px}}
+
+/* 3.0.82: compact attachment cells; filenames retained in accessible link labels and CSV */
+#banka-tms-task-data-table th.banka-tms-pdf-col,#banka-tms-task-data-table th.banka-tms-photo-col{text-align:center!important}
+#banka-tms-task-data-table td.banka-tms-pdf-col,#banka-tms-task-data-table td.banka-tms-photo-col{padding:6px!important;vertical-align:middle!important}
+#banka-tms-task-data-table .banka-tms-pdf-links{align-items:center;gap:3px}
+#banka-tms-task-data-table .banka-tms-photo-thumbs{justify-content:center;gap:3px}
+#banka-tms-task-data-table .banka-tms-photo-preview{width:38px!important;min-width:38px!important;height:38px!important;min-height:38px!important}
+#banka-tms-task-data-table .banka-tms-photo-preview img{width:36px;height:36px}
+@media(min-width:761px){#banka-tms-task-data-table th.banka-tms-pdf-col,#banka-tms-task-data-table td.banka-tms-pdf-col{width:62px!important;min-width:62px!important;max-width:62px!important}#banka-tms-task-data-table th.banka-tms-photo-col,#banka-tms-task-data-table td.banka-tms-photo-col{width:96px!important;min-width:96px!important;max-width:96px!important}}
+@media(max-width:760px){#banka-tms-task-data-table tbody tr[data-id] td.banka-tms-pdf-col,#banka-tms-task-data-table tbody tr[data-id] td.banka-tms-photo-col{width:100%!important;min-width:0!important;max-width:none!important;padding:0!important}#banka-tms-task-data-table .banka-tms-pdf-links{align-items:flex-start}#banka-tms-task-data-table .banka-tms-photo-thumbs{justify-content:flex-start}}
