@@ -409,7 +409,7 @@ jQuery(function($){
           <div class="banka-tms-field-full banka-tms-task-schedule-row"><label class="banka-tms-field-group banka-tms-task-field banka-tms-task-due-date-field">
             <span>Due Date <em>*</em></span>
             <span class="banka-tms-date-input-wrap">
-              <input type="date" id="task-due-date" />
+              <input type="date" id="task-due-date" required />
               <button type="button" class="banka-tms-calendar-trigger" aria-label="Open calendar" title="Open calendar">📅</button>
             </span>
           </label>
@@ -509,6 +509,22 @@ jQuery(function($){
       });
     }).fail(failed);
   }
+  function taskTomorrowIST(){
+    const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+    const get=key=>Number(parts.find(p=>p.type===key).value);
+    return new Date(Date.UTC(get('year'),get('month')-1,get('day')+1)).toISOString().slice(0,10);
+  }
+  function configureTaskDueDate(existing){
+    const $date=$('#task-due-date');
+    $date.data('original-due-date',existing||'').attr('min',taskTomorrowIST()).prop('required',true);
+    // Keep an existing overdue deadline unchanged when editing unrelated task details.
+    if(existing&&existing<taskTomorrowIST())$date.removeAttr('min');
+    if($date.length)$date[0].setCustomValidity('');
+  }
+  $(document).on('input change','#task-due-date',function(){
+    const existing=$(this).data('original-due-date')||'';
+    this.setCustomValidity(this.value&&this.value<taskTomorrowIST()&&this.value!==existing?'Due Date must be later than today. Please select a future date.':'');
+  });
   function resetTaskForm(){
     $('#task-id').val('0');
     $('#task-title').val('');
@@ -518,7 +534,7 @@ jQuery(function($){
     $('#task-priority').val('Medium');
     $('#task-category').val('');
     $('#task-project').val('');
-    $('#task-due-date').val('');
+    $('#task-due-date').val('');configureTaskDueDate('');
     $('#task-due-time,#task-pdfs,#task-photos').val('');refreshTaskUploadNames();$('input[name="task-billable"][value="0"]').prop('checked',true);$('#banka-tms-existing-attachments').empty().data('task','').data('loading',false).data('failed',false);$('#banka-tms-existing-pdf,#banka-tms-existing-photo').empty();
     $('#task-owner-id').val($('#task-owner-id option:first').val());
     $('#banka-tms-task-status').text('');
@@ -535,7 +551,8 @@ jQuery(function($){
     $('#task-priority').val(($row.data('priority') || 'Medium').toString()).trigger('change');
     $('#task-category').val(($row.data('category') || '').toString()).trigger('change');
     $('#task-project').val(($row.data('project') || '').toString()).trigger('change');
-    $('#task-due-date').val(($row.data('duedate') || '').toString());
+    const originalDueDate=($row.attr('data-due-date')||'').toString();
+    $('#task-due-date').val(originalDueDate);configureTaskDueDate(originalDueDate);
     $('#task-due-time').val($row.attr('data-due-time')||'');$('#task-pdfs,#task-photos').val('');refreshTaskUploadNames();$('input[name="task-billable"][value="'+($row.attr('data-billable')==='1'?'1':'0')+'"]').prop('checked',true);loadTaskAttachments($row.data('id'),'#banka-tms-existing-attachments',true);
     const ownerId = ($row.data('ownerid') || '').toString();
     if (ownerId) $('#task-owner-id').val(ownerId).trigger('change');
@@ -1006,6 +1023,8 @@ jQuery(function($){
       e.preventDefault();
       const statusBox = $('#banka-tms-task-status');
       const taskId = $('#task-id').val();
+      const due=$('#task-due-date').val(),originalDue=$('#task-due-date').data('original-due-date')||'';
+      if(!due||(due<taskTomorrowIST()&&(!taskId||taskId==='0'||due!==originalDue))){statusBox.text('Due Date must be later than today. Please select a future date.');return;}
       statusBox.text('Saving...');
       const action = taskId && taskId !== '0' ? 'banka_tms_app_update_task' : 'banka_tms_app_save_task';
       const payload = {

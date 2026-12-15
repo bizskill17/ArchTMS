@@ -694,6 +694,7 @@ function banka_tms_app_update_task() {
     $wpdb->query('START TRANSACTION');
     $locked=$wpdb->get_row($wpdb->prepare("SELECT * FROM {$task_table} WHERE id=%d FOR UPDATE",$id));
     if(!$locked||!banka_tms_app_user_can_access_task($locked,banka_tms_app_current_user())){$wpdb->query('ROLLBACK');wp_send_json_error(array('message'=>'Access denied.'),403);}
+    if($due_date===''||($due_date<=banka_tms_ist_date('Y-m-d')&&$due_date!==(string)$locked->due_date)){$wpdb->query('ROLLBACK');wp_send_json_error(array('message'=>'Due Date must be later than today. Please select a future date.'),422);}
     $attachments=banka_tms_task_prepare_attachments($id);
     $updated = $wpdb->update(
         $task_table,

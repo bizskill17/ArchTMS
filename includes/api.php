@@ -89,6 +89,7 @@ function banka_tms_app_save_task() {
         wp_send_json_error(array('message' => 'Please enter a valid Due Date.'), 422);
     }
     $due_date=sprintf('%04d-%02d-%02d',$year,$month,$day);
+    if($due_date<=banka_tms_ist_date('Y-m-d'))wp_send_json_error(array('message'=>'Due Date must be later than today. Please select a future date.'),422);
 
     $allowed_statuses=array('Not Yet Started','In Progress','Completed');
     if (!in_array($status,$allowed_statuses,true)) { $status='Not Yet Started'; }

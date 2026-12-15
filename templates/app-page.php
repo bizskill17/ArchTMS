@@ -825,7 +825,7 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                         <div class="banka-tms-field-full banka-tms-task-schedule-row"><label class="banka-tms-field-group banka-tms-task-field banka-tms-task-due-date-field">
                             <span>Due Date <em>*</em></span>
                             <span class="banka-tms-date-input-wrap">
-                                <input type="date" id="task-due-date" placeholder="dd-mm-yyyy" />
+                                <input type="date" id="task-due-date" placeholder="dd-mm-yyyy" min="<?php echo esc_attr(banka_tms_ist_now()->modify('+1 day')->format('Y-m-d')); ?>" required />
                                 <button type="button" class="banka-tms-calendar-trigger" aria-label="Open calendar" title="Open calendar">📅</button>
                             </span>
                         </label>
@@ -1379,7 +1379,7 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                         <div class="banka-tms-field-full banka-tms-task-schedule-row"><label class="banka-tms-field-group banka-tms-task-field banka-tms-task-due-date-field">
                             <span>Due Date <em>*</em></span>
                             <span class="banka-tms-date-input-wrap">
-                                <input type="date" id="task-due-date" placeholder="dd-mm-yyyy" />
+                                <input type="date" id="task-due-date" placeholder="dd-mm-yyyy" min="<?php echo esc_attr(banka_tms_ist_now()->modify('+1 day')->format('Y-m-d')); ?>" required />
                                 <button type="button" class="banka-tms-calendar-trigger" aria-label="Open calendar" title="Open calendar">📅</button>
                             </span>
                         </label>
