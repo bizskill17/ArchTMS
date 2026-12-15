@@ -3676,3 +3676,6 @@ body.banka-tms-app-body,
 .banka-tms-project-config-table input[type=number]{width:65px;min-width:0}
 .banka-tms-project-config-table input[type=checkbox]{width:16px!important;height:16px!important;min-height:0!important;accent-color:#315efb}
 .banka-tms-project-config-table td:not(:first-child){text-align:center}
+
+/* 3.0.97: enforce hidden Project Master cells even against theme table rules. */
+#banka-tms-project-table thead tr th.banka-tms-config-hidden,#banka-tms-project-table tbody tr td.banka-tms-config-hidden,#banka-tms-project-form .banka-tms-project-form-field.banka-tms-config-hidden{display:none!important;}

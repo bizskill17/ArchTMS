@@ -1445,7 +1445,7 @@ jQuery(function($){
       const $row=$(this),$cells=$row.children('th,td');
       if($cells.length!==projectFieldKeys.length+2)return;
       if(!$row.data('project-configured')){
-        projectFieldKeys.forEach((key,i)=>$cells.eq(i+1).attr('data-project-field',key));
+        if(!$row.children('[data-project-field]').length) projectFieldKeys.forEach((key,i)=>$cells.eq(i+1).attr('data-project-field',key));
         $row.data('project-configured',true);
       }
       const $last=$row.children().last();

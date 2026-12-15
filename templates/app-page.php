@@ -1851,27 +1851,27 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                             <thead>
                                 <tr>
                                     <th>S.No.</th>
-                                    <th>Project ID</th>
-                                    <th>Project Name</th>
-                                    <th>Client Name</th>
-                                    <th>Category</th>
-                                    <th>Project Type</th>
-                                    <th>Address</th>
-                                    <th>Telegram Group ID</th>
-                                    <th>Architect / Interiors 1</th>
-                                    <th>Architect / Interiors 2</th>
-                                    <th>Assistant Architect / Interiors</th>
-                                    <th>In-house Structural</th>
-                                    <th>Structural Consultant</th>
-                                    <th>MEP Consultant</th>
-                                    <th>Landscape Consultant</th>
-                                    <th>3D Views</th>
-                                    <th>Working Drawing</th>
-                                    <th>Permission Drawing</th>
-                                    <th>Site Engineer</th>
-                                    <th>Project Status 1</th>
-                                    <th>Project Status 2</th>
-                                    <th>Project Status 3</th>
+                                    <th data-project-field="project_code" <?php if (!banka_tms_project_field_config()['project_code']['table']) echo 'style="display:none!important" class="banka-tms-config-hidden"'; ?>><?php echo esc_html(banka_tms_project_field_config()['project_code']['label']); ?></th>
+                                    <th data-project-field="project_name" <?php if (!banka_tms_project_field_config()['project_name']['table']) echo 'style="display:none!important" class="banka-tms-config-hidden"'; ?>><?php echo esc_html(banka_tms_project_field_config()['project_name']['label']); ?></th>
+                                    <th data-project-field="client_name" <?php if (!banka_tms_project_field_config()['client_name']['table']) echo 'style="display:none!important" class="banka-tms-config-hidden"'; ?>><?php echo esc_html(banka_tms_project_field_config()['client_name']['label']); ?></th>
+                                    <th data-project-field="category" <?php if (!banka_tms_project_field_config()['category']['table']) echo 'style="display:none!important" class="banka-tms-config-hidden"'; ?>><?php echo esc_html(banka_tms_project_field_config()['category']['label']); ?></th>
+                                    <th data-project-field="project_type" <?php if (!banka_tms_project_field_config()['project_type']['table']) echo 'style="display:none!important" class="banka-tms-config-hidden"'; ?>><?php echo esc_html(banka_tms_project_field_config()['project_type']['label']); ?></th>
+                                    <th data-project-field="address" <?php if (!banka_tms_project_field_config()['address']['table']) echo 'style="display:none!important" class="banka-tms-config-hidden"'; ?>><?php echo esc_html(banka_tms_project_field_config()['address']['label']); ?></th>
+                                    <th data-project-field="telegram_group_id" <?php if (!banka_tms_project_field_config()['telegram_group_id']['table']) echo 'style="display:none!important" class="banka-tms-config-hidden"'; ?>><?php echo esc_html(banka_tms_project_field_config()['telegram_group_id']['label']); ?></th>
+                                    <th data-project-field="architect_1" <?php if (!banka_tms_project_field_config()['architect_1']['table']) echo 'style="display:none!important" class="banka-tms-config-hidden"'; ?>><?php echo esc_html(banka_tms_project_field_config()['architect_1']['label']); ?></th>
+                                    <th data-project-field="architect_2" <?php if (!banka_tms_project_field_config()['architect_2']['table']) echo 'style="display:none!important" class="banka-tms-config-hidden"'; ?>><?php echo esc_html(banka_tms_project_field_config()['architect_2']['label']); ?></th>
+                                    <th data-project-field="asst_architect" <?php if (!banka_tms_project_field_config()['asst_architect']['table']) echo 'style="display:none!important" class="banka-tms-config-hidden"'; ?>><?php echo esc_html(banka_tms_project_field_config()['asst_architect']['label']); ?></th>
+                                    <th data-project-field="structural_inhouse" <?php if (!banka_tms_project_field_config()['structural_inhouse']['table']) echo 'style="display:none!important" class="banka-tms-config-hidden"'; ?>><?php echo esc_html(banka_tms_project_field_config()['structural_inhouse']['label']); ?></th>
+                                    <th data-project-field="structural_consultant" <?php if (!banka_tms_project_field_config()['structural_consultant']['table']) echo 'style="display:none!important" class="banka-tms-config-hidden"'; ?>><?php echo esc_html(banka_tms_project_field_config()['structural_consultant']['label']); ?></th>
+                                    <th data-project-field="mep_consultant" <?php if (!banka_tms_project_field_config()['mep_consultant']['table']) echo 'style="display:none!important" class="banka-tms-config-hidden"'; ?>><?php echo esc_html(banka_tms_project_field_config()['mep_consultant']['label']); ?></th>
+                                    <th data-project-field="landscape_consultant" <?php if (!banka_tms_project_field_config()['landscape_consultant']['table']) echo 'style="display:none!important" class="banka-tms-config-hidden"'; ?>><?php echo esc_html(banka_tms_project_field_config()['landscape_consultant']['label']); ?></th>
+                                    <th data-project-field="views_3d" <?php if (!banka_tms_project_field_config()['views_3d']['table']) echo 'style="display:none!important" class="banka-tms-config-hidden"'; ?>><?php echo esc_html(banka_tms_project_field_config()['views_3d']['label']); ?></th>
+                                    <th data-project-field="working" <?php if (!banka_tms_project_field_config()['working']['table']) echo 'style="display:none!important" class="banka-tms-config-hidden"'; ?>><?php echo esc_html(banka_tms_project_field_config()['working']['label']); ?></th>
+                                    <th data-project-field="permission_drawing" <?php if (!banka_tms_project_field_config()['permission_drawing']['table']) echo 'style="display:none!important" class="banka-tms-config-hidden"'; ?>><?php echo esc_html(banka_tms_project_field_config()['permission_drawing']['label']); ?></th>
+                                    <th data-project-field="site_engineer" <?php if (!banka_tms_project_field_config()['site_engineer']['table']) echo 'style="display:none!important" class="banka-tms-config-hidden"'; ?>><?php echo esc_html(banka_tms_project_field_config()['site_engineer']['label']); ?></th>
+                                    <th data-project-field="status_1" <?php if (!banka_tms_project_field_config()['status_1']['table']) echo 'style="display:none!important" class="banka-tms-config-hidden"'; ?>><?php echo esc_html(banka_tms_project_field_config()['status_1']['label']); ?></th>
+                                    <th data-project-field="status_2" <?php if (!banka_tms_project_field_config()['status_2']['table']) echo 'style="display:none!important" class="banka-tms-config-hidden"'; ?>><?php echo esc_html(banka_tms_project_field_config()['status_2']['label']); ?></th>
+                                    <th data-project-field="status_3" <?php if (!banka_tms_project_field_config()['status_3']['table']) echo 'style="display:none!important" class="banka-tms-config-hidden"'; ?>><?php echo esc_html(banka_tms_project_field_config()['status_3']['label']); ?></th>
                                     <th>Actions</th>
                                 </tr>
                             </thead>
@@ -1916,27 +1916,27 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                                     data-status-2="<?php echo esc_attr($row_meta['status_2'] ?? ''); ?>"
                                     data-status-3="<?php echo esc_attr($row_meta['status_3'] ?? ''); ?>">
                                     <td><?php echo esc_html($project_index); ?></td>
-                                    <td><?php echo esc_html($project_row->project_code); ?></td>
-                                    <td><?php echo esc_html($project_row->project_name); ?></td>
-                                    <td><?php echo esc_html($project_row->client_name); ?></td>
-                                    <td><?php echo esc_html($project_row->category); ?></td>
-                                    <td><?php echo esc_html($project_row->project_type); ?></td>
-                                    <td><?php echo esc_html($project_row->address); ?></td>
-                                    <td><?php echo esc_html($row_meta['telegram_group_id'] ?? ''); ?></td>
-                                    <td><?php echo esc_html($row_meta['architect_1'] ?? ''); ?></td>
-                                    <td><?php echo esc_html($row_meta['architect_2'] ?? ''); ?></td>
-                                    <td><?php echo esc_html($row_meta['asst_architect'] ?? ''); ?></td>
-                                    <td><?php echo esc_html($row_meta['structural_inhouse'] ?? ''); ?></td>
-                                    <td><?php echo esc_html($row_meta['structural_consultant'] ?? ''); ?></td>
-                                    <td><?php echo esc_html($row_meta['mep_consultant'] ?? ''); ?></td>
-                                    <td><?php echo esc_html($row_meta['landscape_consultant'] ?? ''); ?></td>
-                                    <td><?php echo esc_html($row_meta['views_3d'] ?? ''); ?></td>
-                                    <td><?php echo esc_html($row_meta['working'] ?? ''); ?></td>
-                                    <td><?php echo esc_html($row_meta['permission_drawing'] ?? ''); ?></td>
-                                    <td><?php echo esc_html($row_meta['site_engineer'] ?? ''); ?></td>
-                                    <td><?php echo esc_html($row_meta['status_1'] ?? ''); ?></td>
-                                    <td><?php echo esc_html($row_meta['status_2'] ?? ''); ?></td>
-                                    <td><?php echo esc_html($row_meta['status_3'] ?? ''); ?></td>
+                                    <td data-project-field="project_code" <?php if (!banka_tms_project_field_config()['project_code']['table']) echo 'style="display:none!important" class="banka-tms-config-hidden"'; ?>><?php echo esc_html($project_row->project_code); ?></td>
+                                    <td data-project-field="project_name" <?php if (!banka_tms_project_field_config()['project_name']['table']) echo 'style="display:none!important" class="banka-tms-config-hidden"'; ?>><?php echo esc_html($project_row->project_name); ?></td>
+                                    <td data-project-field="client_name" <?php if (!banka_tms_project_field_config()['client_name']['table']) echo 'style="display:none!important" class="banka-tms-config-hidden"'; ?>><?php echo esc_html($project_row->client_name); ?></td>
+                                    <td data-project-field="category" <?php if (!banka_tms_project_field_config()['category']['table']) echo 'style="display:none!important" class="banka-tms-config-hidden"'; ?>><?php echo esc_html($project_row->category); ?></td>
+                                    <td data-project-field="project_type" <?php if (!banka_tms_project_field_config()['project_type']['table']) echo 'style="display:none!important" class="banka-tms-config-hidden"'; ?>><?php echo esc_html($project_row->project_type); ?></td>
+                                    <td data-project-field="address" <?php if (!banka_tms_project_field_config()['address']['table']) echo 'style="display:none!important" class="banka-tms-config-hidden"'; ?>><?php echo esc_html($project_row->address); ?></td>
+                                    <td data-project-field="telegram_group_id" <?php if (!banka_tms_project_field_config()['telegram_group_id']['table']) echo 'style="display:none!important" class="banka-tms-config-hidden"'; ?>><?php echo esc_html($row_meta['telegram_group_id'] ?? ''); ?></td>
+                                    <td data-project-field="architect_1" <?php if (!banka_tms_project_field_config()['architect_1']['table']) echo 'style="display:none!important" class="banka-tms-config-hidden"'; ?>><?php echo esc_html($row_meta['architect_1'] ?? ''); ?></td>
+                                    <td data-project-field="architect_2" <?php if (!banka_tms_project_field_config()['architect_2']['table']) echo 'style="display:none!important" class="banka-tms-config-hidden"'; ?>><?php echo esc_html($row_meta['architect_2'] ?? ''); ?></td>
+                                    <td data-project-field="asst_architect" <?php if (!banka_tms_project_field_config()['asst_architect']['table']) echo 'style="display:none!important" class="banka-tms-config-hidden"'; ?>><?php echo esc_html($row_meta['asst_architect'] ?? ''); ?></td>
+                                    <td data-project-field="structural_inhouse" <?php if (!banka_tms_project_field_config()['structural_inhouse']['table']) echo 'style="display:none!important" class="banka-tms-config-hidden"'; ?>><?php echo esc_html($row_meta['structural_inhouse'] ?? ''); ?></td>
+                                    <td data-project-field="structural_consultant" <?php if (!banka_tms_project_field_config()['structural_consultant']['table']) echo 'style="display:none!important" class="banka-tms-config-hidden"'; ?>><?php echo esc_html($row_meta['structural_consultant'] ?? ''); ?></td>
+                                    <td data-project-field="mep_consultant" <?php if (!banka_tms_project_field_config()['mep_consultant']['table']) echo 'style="display:none!important" class="banka-tms-config-hidden"'; ?>><?php echo esc_html($row_meta['mep_consultant'] ?? ''); ?></td>
+                                    <td data-project-field="landscape_consultant" <?php if (!banka_tms_project_field_config()['landscape_consultant']['table']) echo 'style="display:none!important" class="banka-tms-config-hidden"'; ?>><?php echo esc_html($row_meta['landscape_consultant'] ?? ''); ?></td>
+                                    <td data-project-field="views_3d" <?php if (!banka_tms_project_field_config()['views_3d']['table']) echo 'style="display:none!important" class="banka-tms-config-hidden"'; ?>><?php echo esc_html($row_meta['views_3d'] ?? ''); ?></td>
+                                    <td data-project-field="working" <?php if (!banka_tms_project_field_config()['working']['table']) echo 'style="display:none!important" class="banka-tms-config-hidden"'; ?>><?php echo esc_html($row_meta['working'] ?? ''); ?></td>
+                                    <td data-project-field="permission_drawing" <?php if (!banka_tms_project_field_config()['permission_drawing']['table']) echo 'style="display:none!important" class="banka-tms-config-hidden"'; ?>><?php echo esc_html($row_meta['permission_drawing'] ?? ''); ?></td>
+                                    <td data-project-field="site_engineer" <?php if (!banka_tms_project_field_config()['site_engineer']['table']) echo 'style="display:none!important" class="banka-tms-config-hidden"'; ?>><?php echo esc_html($row_meta['site_engineer'] ?? ''); ?></td>
+                                    <td data-project-field="status_1" <?php if (!banka_tms_project_field_config()['status_1']['table']) echo 'style="display:none!important" class="banka-tms-config-hidden"'; ?>><?php echo esc_html($row_meta['status_1'] ?? ''); ?></td>
+                                    <td data-project-field="status_2" <?php if (!banka_tms_project_field_config()['status_2']['table']) echo 'style="display:none!important" class="banka-tms-config-hidden"'; ?>><?php echo esc_html($row_meta['status_2'] ?? ''); ?></td>
+                                    <td data-project-field="status_3" <?php if (!banka_tms_project_field_config()['status_3']['table']) echo 'style="display:none!important" class="banka-tms-config-hidden"'; ?>><?php echo esc_html($row_meta['status_3'] ?? ''); ?></td>
                                     <td>
                                         <div class="banka-tms-action-buttons banka-tms-project-action-buttons">
                                             <button type="button" class="banka-tms-icon-btn banka-tms-project-details" title="Details"><?php echo banka_tms_icon('info', 'banka-tms-user-table-icon'); ?></button>
@@ -1946,7 +1946,7 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                                     </td>
                                 </tr>
                                 <?php $project_index++; endforeach; ?>
-                                <tr class="banka-tms-project-no-result-row" style="display:none"><td colspan="23" class="banka-tms-empty">No projects match the search.</td></tr>
+                                <tr class="banka-tms-project-no-result-row" style="display:none"><td colspan="<?php echo 2 + count(array_filter(banka_tms_project_field_config(), function($f){return $f['table'];})); ?>" class="banka-tms-empty">No projects match the search.</td></tr>
                             </tbody>
                         </table>
                     </div>
