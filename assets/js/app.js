@@ -49,7 +49,7 @@ jQuery(function($){
     }
     $emptyRow.toggle(visible === 0);
   });
-  function openModal(selector){ $(selector).fadeIn(120); $('body').addClass('banka-tms-modal-open'); }
+  function openModal(selector){ $(selector).fadeIn(120, function(){ if(this.id==='banka-tms-task-modal'){const form=this.querySelector('#banka-tms-task-form');if(form)form.scrollTop=0;} }); $('body').addClass('banka-tms-modal-open'); }
   function closeModals(){ $('.banka-tms-modal').fadeOut(120); $('body').removeClass('banka-tms-modal-open'); }
 
   function setSidebarVisibility(collapsed, persist){
@@ -235,11 +235,11 @@ jQuery(function($){
           </label>
 
           <div id="banka-tms-task-status" class="banka-tms-status banka-tms-field-full"></div>
-          <div class="banka-tms-modal-actions banka-tms-field-full">
+          </form>
+<div class="banka-tms-modal-actions banka-tms-task-fixed-footer">
             <button type="button" class="banka-tms-secondary-btn" data-close-modal>Cancel</button>
-            <button type="submit" class="banka-tms-primary-btn" id="banka-tms-task-submit-btn">Create Task</button>
+            <button type="submit" class="banka-tms-primary-btn" id="banka-tms-task-submit-btn" form="banka-tms-task-form">Create Task</button>
           </div>
-        </form>
       </div>`;
 
     $modal.html(modalHtml);

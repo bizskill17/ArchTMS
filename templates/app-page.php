@@ -831,8 +831,8 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                         </label>
 
                         <div id="banka-tms-task-status" class="banka-tms-status banka-tms-field-full"></div>
-                        <div class="banka-tms-modal-actions banka-tms-field-full"><button type="button" class="banka-tms-secondary-btn" data-close-modal>Cancel</button><button type="submit" class="banka-tms-primary-btn" id="banka-tms-task-submit-btn">Create Task</button></div>
-                    </form>
+                        </form>
+<div class="banka-tms-modal-actions banka-tms-task-fixed-footer"><button type="button" class="banka-tms-secondary-btn" data-close-modal>Cancel</button><button type="submit" class="banka-tms-primary-btn" id="banka-tms-task-submit-btn" form="banka-tms-task-form">Create Task</button></div>
                 </div>
             </div>
 
@@ -1311,8 +1311,8 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                         </label>
 
                         <div id="banka-tms-task-status" class="banka-tms-status banka-tms-field-full"></div>
-                        <div class="banka-tms-modal-actions banka-tms-field-full"><button type="button" class="banka-tms-secondary-btn" data-close-modal>Cancel</button><button type="submit" class="banka-tms-primary-btn" id="banka-tms-task-submit-btn">Create Task</button></div>
-                    </form>
+                        </form>
+<div class="banka-tms-modal-actions banka-tms-task-fixed-footer"><button type="button" class="banka-tms-secondary-btn" data-close-modal>Cancel</button><button type="submit" class="banka-tms-primary-btn" id="banka-tms-task-submit-btn" form="banka-tms-task-form">Create Task</button></div>
                 </div>
             </div>
 
