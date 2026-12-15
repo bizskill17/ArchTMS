@@ -334,6 +334,12 @@ if ($page_slug === 'tms-settings' && $_SERVER['REQUEST_METHOD'] === 'POST' && is
     update_option('banka_tms_setting_whatsapp_group_id', $whatsapp_group_id);
     update_option('banka_tms_setting_whatsapp_enabled', $whatsapp_enabled);
     update_option('banka_tms_setting_whatsapp_group_enabled', $whatsapp_group_enabled);
+    foreach(array('pending'=>'10:00','daily'=>'20:00') as $report=>$default){
+        $time=sanitize_text_field(wp_unslash($_POST['wa_group_'.$report.'_time']??$default));
+        if(!preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/D',$time))$time=$default;
+        update_option('banka_tms_setting_wa_group_'.$report.'_time',$time);
+        update_option('banka_tms_setting_wa_group_'.$report.'_enabled',!empty($_POST['wa_group_'.$report.'_enabled'])?'1':'0');
+    }
     update_option('banka_tms_setting_meta_whatsapp_enabled', $meta_whatsapp_enabled);
     update_option('banka_tms_setting_meta_phone_number_id', $meta_phone_number_id);
     update_option('banka_tms_setting_meta_business_account_id', $meta_business_account_id);
@@ -2415,11 +2421,10 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                     <?php wp_nonce_field('banka_tms_settings_form', 'banka_tms_settings_nonce'); ?>
                     <input type="hidden" name="banka_tms_settings_action" value="save" />
 
-                    <div class="banka-tms-settings-card">
-                        <div class="banka-tms-settings-card-header">
+                    <details class="banka-tms-settings-card banka-tms-settings-accordion" open><summary class="banka-tms-settings-card-header">
                             <span class="banka-tms-settings-card-icon"><?php echo banka_tms_icon('settings'); ?></span>
-                            <h2>Organization</h2>
-                        </div>
+                            <span class="banka-tms-settings-section-title">Organization</span>
+                        <span class="banka-tms-settings-chevron" aria-hidden="true">⌄</span></summary><div class="banka-tms-settings-section-content">
                         <div class="banka-tms-settings-grid banka-tms-settings-grid-org">
                             <label class="banka-tms-settings-field banka-tms-settings-field-name">
                                 <span>Prefix</span>
@@ -2442,10 +2447,10 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                             </div>
                         </div>
                         <label class="banka-tms-show-project-setting"><input type="checkbox" name="show_project_field" value="1" <?php checked(get_option('banka_tms_setting_show_project_field', '1'), '1'); ?> /> <span>Show Project Field</span></label>
-                    </div>
+                    </div></details>
 
-                    <div class="banka-tms-settings-card">
-                        <div class="banka-tms-settings-card-header"><h2>Project Field Configuration</h2></div>
+
+                    <details class="banka-tms-settings-card banka-tms-settings-accordion"><summary class="banka-tms-settings-card-header"><span class="banka-tms-settings-section-title">Project Field Configuration</span><span class="banka-tms-settings-chevron" aria-hidden="true">⌄</span></summary><div class="banka-tms-settings-section-content">
                         <div class="banka-tms-table-wrap"><table class="banka-tms-table banka-tms-project-config-table"><thead><tr><th>Field Name</th><th>Form</th><th>Table</th><th>Required</th><th>Order</th></tr></thead><tbody>
                         <?php foreach(banka_tms_project_field_config() as $key=>$f): $locked=in_array($key,array('project_name','category'),true); ?>
                         <tr><td><input type="text" name="project_fields[<?php echo esc_attr($key); ?>][label]" value="<?php echo esc_attr($f['label']); ?>" required /></td>
@@ -2456,24 +2461,30 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                         <?php endforeach; ?>
                         </tbody></table></div>
                         <label class="banka-tms-show-project-setting"><input type="checkbox" name="project_config_reset" value="1" /> Reset to default on save</label>
-                    </div>
-                    <div class="banka-tms-settings-card">
-                        <div class="banka-tms-settings-card-header">
-                            <h2>WhatsApp Messaging (MAS)</h2>
-                        </div>
+                    </div></details>
+
+                    <details class="banka-tms-settings-card banka-tms-settings-accordion"><summary class="banka-tms-settings-card-header">
+                            <span class="banka-tms-settings-section-title">WhatsApp Messaging (MAS)</span>
+                        <span class="banka-tms-settings-chevron" aria-hidden="true">⌄</span></summary><div class="banka-tms-settings-section-content">
                         <div class="banka-tms-settings-stack">
                             <label class="banka-tms-settings-toggle-row"><span>WhatsApp Messaging Active</span><span class="banka-tms-switch"><input type="checkbox" name="whatsapp_enabled" value="1" <?php checked($whatsapp_enabled, '1'); ?> /><i></i></span></label>
                             <label class="banka-tms-settings-field"><span>MAS Username</span><input type="text" name="mas_username" value="<?php echo esc_attr($mas_username); ?>" placeholder="Enter MAS Username" /></label>
                             <label class="banka-tms-settings-field"><span>MAS Password</span><input type="password" name="mas_password" value="<?php echo esc_attr($mas_password); ?>" placeholder="Enter MAS Password" /></label>
                             <label class="banka-tms-settings-field"><span>WhatsApp Group ID</span><input type="text" name="whatsapp_group_id" value="<?php echo esc_attr($whatsapp_group_id); ?>" placeholder="Enter Group ID" /></label>
                             <label class="banka-tms-settings-toggle-row"><span>Use WhatsApp Group for Pending Reminder & Daily Activity Report</span><span class="banka-tms-switch"><input type="checkbox" name="whatsapp_group_enabled" value="1" <?php checked($whatsapp_group_enabled, '1'); ?> /><i></i></span></label>
+                            <div class="banka-tms-group-schedule"><h3>WhatsApp Group Report Schedule</h3><p>All times in Indian Standard Time (IST, UTC+05:30).</p>
+                            <table class="banka-tms-table banka-tms-group-schedule-table"><thead><tr><th>Report</th><th>Time (IST)</th><th>Active</th></tr></thead><tbody>
+                            <?php foreach(array('pending'=>array('Pending Tasks Reminder',$pending_tasks_reminder_time,$pending_reminder_enabled),'daily'=>array('Daily Activity Report',$daily_activity_report_time,$daily_activity_report_enabled)) as $key=>$report): ?>
+                            <tr><td><?php echo esc_html($report[0]); ?></td><td><input type="time" name="wa_group_<?php echo esc_attr($key); ?>_time" value="<?php echo esc_attr(get_option('banka_tms_setting_wa_group_'.$key.'_time',$report[1])); ?>" required /></td><td><input type="checkbox" name="wa_group_<?php echo esc_attr($key); ?>_enabled" value="1" <?php checked(get_option('banka_tms_setting_wa_group_'.$key.'_enabled',$report[2]),'1'); ?> /></td></tr>
+                            <?php endforeach; ?>
+                            </tbody></table></div>
                         </div>
-                    </div>
+                    </div></details>
 
-                    <div class="banka-tms-settings-card">
-                        <div class="banka-tms-settings-card-header">
-                            <h2>WhatsApp Messaging (Meta)</h2>
-                        </div>
+
+                    <details class="banka-tms-settings-card banka-tms-settings-accordion"><summary class="banka-tms-settings-card-header">
+                            <span class="banka-tms-settings-section-title">WhatsApp Messaging (Meta)</span>
+                        <span class="banka-tms-settings-chevron" aria-hidden="true">⌄</span></summary><div class="banka-tms-settings-section-content">
                         <div class="banka-tms-settings-stack">
                             <label class="banka-tms-settings-toggle-row"><span>Meta WhatsApp Messaging Active</span><span class="banka-tms-switch"><input type="checkbox" name="meta_whatsapp_enabled" value="1" <?php checked($meta_whatsapp_enabled, '1'); ?> /><i></i></span></label>
                             <label class="banka-tms-settings-field"><span>Phone Number ID</span><input type="text" name="meta_phone_number_id" value="<?php echo esc_attr($meta_phone_number_id); ?>" placeholder="Meta Phone Number ID" /></label>
@@ -2495,13 +2506,13 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                             </div>
                             <button type="button" class="banka-tms-template-help-btn banka-tms-secondary-btn">Template Setup & Process</button>
                         </div>
-                    </div>
+                    </div></details>
 
-                    <div class="banka-tms-settings-card">
-                        <div class="banka-tms-settings-card-header">
+
+                    <details class="banka-tms-settings-card banka-tms-settings-accordion"><summary class="banka-tms-settings-card-header">
                             <span class="banka-tms-settings-card-icon"><?php echo banka_tms_icon('pending'); ?></span>
-                            <h2>Telegram Notifications</h2>
-                        </div>
+                            <span class="banka-tms-settings-section-title">Telegram Notifications</span>
+                        <span class="banka-tms-settings-chevron" aria-hidden="true">⌄</span></summary><div class="banka-tms-settings-section-content">
                         <div class="banka-tms-settings-stack">
                             <label class="banka-tms-settings-toggle-row"><span>Telegram Notifications Active</span><span class="banka-tms-switch"><input type="checkbox" name="telegram_enabled" value="1" <?php checked($telegram_enabled, '1'); ?> /><i></i></span></label>
                             <label class="banka-tms-settings-field"><span>Bot Token</span><input type="password" name="telegram_bot_token" value="<?php echo esc_attr($telegram_bot_token); ?>" placeholder="Enter Bot Token" /></label>
@@ -2514,20 +2525,21 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                                 </span>
                             </label>
                         </div>
-                    </div>
+                    </div></details>
 
-                    <div class="banka-tms-settings-card">
-                        <div class="banka-tms-settings-card-header">
+
+                    <details class="banka-tms-settings-card banka-tms-settings-accordion"><summary class="banka-tms-settings-card-header">
                             <span class="banka-tms-settings-card-icon"><?php echo banka_tms_icon('pending'); ?></span>
-                            <h2>Report Triggers</h2>
-                        </div>
+                            <span class="banka-tms-settings-section-title">Report Triggers</span>
+                        <span class="banka-tms-settings-chevron" aria-hidden="true">⌄</span></summary><div class="banka-tms-settings-section-content">
                         <div class="banka-tms-settings-grid banca-tms-settings-grid-two">
                             <div class="banka-tms-settings-field banka-tms-reminder-test-field"><span>Pending Tasks Reminder Time</span><div class="banka-tms-setting-time-toggle"><input type="time" name="pending_tasks_reminder_time" value="<?php echo esc_attr($pending_tasks_reminder_time); ?>" /><label class="banka-tms-switch" title="Pending Task Reminder Active"><input type="checkbox" name="pending_reminder_enabled" value="1" <?php checked($pending_reminder_enabled, '1'); ?> /><i></i></label></div><button type="submit" name="banka_tms_test_pending_reminder" value="1" class="banka-tms-test-reminder-btn">Test Pending Reminder</button></div>
                             <div class="banka-tms-settings-field banka-tms-reminder-test-field"><span>Daily Activity Report Time</span><div class="banka-tms-setting-time-toggle"><input type="time" name="daily_activity_report_time" value="<?php echo esc_attr($daily_activity_report_time); ?>" /><label class="banka-tms-switch" title="Daily Activity Report Active"><input type="checkbox" name="daily_activity_report_enabled" value="1" <?php checked($daily_activity_report_enabled, '1'); ?> /><i></i></label></div><button type="submit" name="banka_tms_test_daily_activity" value="1" class="banka-tms-test-reminder-btn">Test Activity Report</button></div>
                         </div>
-                    </div>
+                    </div></details>
 
-                    <button type="submit" class="banka-tms-settings-save-fab" aria-label="Save settings"><?php echo banka_tms_icon('settings'); ?></button>
+
+                    <div class="banka-tms-settings-footer"><button type="button" class="banka-tms-secondary-btn" id="banka-tms-expand-settings">Expand All</button><button type="button" class="banka-tms-secondary-btn" id="banka-tms-collapse-settings">Collapse All</button><button type="submit" class="banka-tms-primary-btn">Save Settings</button></div>
                 </form>
             </section>
         <?php elseif ($page_slug === 'tms-vendors') : ?>

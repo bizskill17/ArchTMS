@@ -3126,3 +3126,10 @@ jQuery(function($){
         .always(function(){$btn.prop('disabled',false).removeAttr('aria-busy');});
     });
 });
+
+jQuery(function($){
+ const $form=$('.banka-tms-settings-form');
+ $('#banka-tms-expand-settings').on('click',function(){$form.find('details').prop('open',true);});
+ $('#banka-tms-collapse-settings').on('click',function(){$form.find('details').prop('open',false);});
+ if($form.length)$form[0].addEventListener('invalid',function(e){const section=e.target.closest('details');if(section)section.open=true;},true);
+});

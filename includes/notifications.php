@@ -75,6 +75,7 @@ function banka_tms_log_and_send($channel, $event_type, $task_id, $recipient_name
         'status'=>'Pending', 'created_at'=>banka_tms_ist_mysql(),
     ));
     $log_id = (int) $wpdb->insert_id;
+    if(!$log_id)return array('success'=>false,'error'=>'Notification already claimed or log insert failed');
     $result = call_user_func($sender, $recipient_address, $message);
     $ok = !empty($result['success']);
     $wpdb->update($table, array(
@@ -360,7 +361,7 @@ add_action('banka_tms_pending_reminder_cron', 'banka_tms_process_pending_reminde
 add_action('banka_tms_pending_reminder_cron', 'banka_tms_process_daily_activity_report');
 
 
-function banka_tms_send_pending_reminders_now($test_mode = false) {
+function banka_tms_send_pending_reminders_now($test_mode = false,$individual=true,$group_delivery=true) {
     global $wpdb;
     $tasks = $wpdb->get_results("SELECT * FROM {$wpdb->prefix}banka_tms_tasks WHERE status <> 'Completed' AND assignee_id IS NOT NULL ORDER BY assignee_id, project_name, due_date, id");
     $by_assignee = array();
@@ -396,13 +397,15 @@ function banka_tms_send_pending_reminders_now($test_mode = false) {
         }
         $summary['recipients']++;
         $did_attempt = false;
-        if (banka_tms_notification_enabled('whatsapp_enabled')) {
+        if ($individual && banka_tms_notification_enabled('whatsapp_enabled')) {
             $did_attempt = true;
             $result = banka_tms_log_and_send('WhatsApp', $test_mode ? 'Pending Reminder Test' : 'Pending Reminder', 0, $assignee->display_name, $assignee->mobile ?? '', $mas_message, $seed_base . '-' . $assignee_id . '-wa', 'banka_tms_send_mas_direct');
             if (!empty($result['success'])) { $summary['sent']++; } else { $summary['failed']++; }
 
-            // Pending reminders also go to the configured WhatsApp group.
-            if (banka_tms_notification_enabled('whatsapp_group_enabled')) {
+        }
+        if ($group_delivery && banka_tms_notification_enabled('whatsapp_enabled') && banka_tms_notification_enabled('whatsapp_group_enabled') && banka_tms_notification_enabled('wa_group_pending_enabled',get_option('banka_tms_setting_pending_reminder_enabled','0'))) {
+            $did_attempt=true;
+            {
                 $group = trim((string)get_option('banka_tms_setting_whatsapp_group_id', ''));
                 if ($group !== '') {
                     $group_result = banka_tms_log_and_send(
@@ -419,7 +422,7 @@ function banka_tms_send_pending_reminders_now($test_mode = false) {
                 }
             }
         }
-        if (banka_tms_notification_enabled('telegram_enabled')) {
+        if ($individual && banka_tms_notification_enabled('telegram_enabled')) {
             $did_attempt = true;
             $chat = get_option('banka_tms_setting_telegram_reporting_group_chat_id', '');
             $result = banka_tms_log_and_send('Telegram', $test_mode ? 'Pending Reminder Test' : 'Pending Reminder', 0, 'Telegram Reporting Group', $chat, $message, $seed_base . '-' . $assignee_id . '-tg', 'banka_tms_send_telegram');
@@ -437,7 +440,7 @@ function banka_tms_send_pending_reminders_now($test_mode = false) {
  * Only tasks whose latest non-created action log is today in IST are included.
  * Tasks whose current status is Pending / Not Yet Started are excluded.
  */
-function banka_tms_send_daily_activity_report_now($test_mode = false) {
+function banka_tms_send_daily_activity_report_now($test_mode = false,$individual=true,$group_delivery=true) {
     global $wpdb;
 
     if (function_exists('banka_tms_ensure_action_log_table')) {
@@ -528,7 +531,7 @@ function banka_tms_send_daily_activity_report_now($test_mode = false) {
     $summary = array('sent'=>0, 'failed'=>0, 'rows'=>$row_count, 'groups'=>0, 'message'=>$message);
     $seed = $test_mode ? ('test-' . banka_tms_ist_date('YmdHis')) : $today;
 
-    if (banka_tms_notification_enabled('whatsapp_enabled') && banka_tms_notification_enabled('whatsapp_group_enabled')) {
+    if ($group_delivery && banka_tms_notification_enabled('whatsapp_enabled') && banka_tms_notification_enabled('whatsapp_group_enabled') && banka_tms_notification_enabled('wa_group_daily_enabled',get_option('banka_tms_setting_daily_activity_report_enabled','0'))) {
         $group_id = trim((string)get_option('banka_tms_setting_whatsapp_group_id', ''));
         if ($group_id !== '') {
             $summary['groups']++;
@@ -546,7 +549,7 @@ function banka_tms_send_daily_activity_report_now($test_mode = false) {
         }
     }
 
-    if (banka_tms_notification_enabled('telegram_enabled') && banka_tms_notification_enabled('telegram_daily_activity_enabled', '1')) {
+    if ($individual && banka_tms_notification_enabled('telegram_enabled') && banka_tms_notification_enabled('telegram_daily_activity_enabled', '1')) {
         $chat_id = trim((string)get_option('banka_tms_setting_telegram_reporting_group_chat_id', ''));
         if ($chat_id !== '') {
             $summary['groups']++;
@@ -567,32 +570,20 @@ function banka_tms_send_daily_activity_report_now($test_mode = false) {
     return $summary;
 }
 
-function banka_tms_process_daily_activity_report() {
-    if (!banka_tms_notification_enabled('daily_activity_report_enabled')) { return; }
-    $configured = get_option('banka_tms_setting_daily_activity_report_time', '20:00');
-    $now = banka_tms_ist_now();
-    $target = DateTimeImmutable::createFromFormat(
-        '!Y-m-d H:i',
-        $now->format('Y-m-d') . ' ' . $configured,
-        banka_tms_ist_timezone()
-    );
-    if (!$target || $now < $target) { return; }
-    banka_tms_send_daily_activity_report_now(false);
+function banka_tms_report_time_due($time) {
+    return preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/D',(string)$time) && banka_tms_ist_date('H:i') >= $time;
 }
-
+function banka_tms_process_daily_activity_report() {
+    $time=get_option('banka_tms_setting_daily_activity_report_time','20:00');
+    $individual=banka_tms_notification_enabled('daily_activity_report_enabled') && banka_tms_report_time_due($time);
+    $group=banka_tms_notification_enabled('whatsapp_enabled') && banka_tms_notification_enabled('whatsapp_group_enabled') && banka_tms_notification_enabled('wa_group_daily_enabled',get_option('banka_tms_setting_daily_activity_report_enabled','0')) && banka_tms_report_time_due(get_option('banka_tms_setting_wa_group_daily_time',$time));
+    if($individual||$group)banka_tms_send_daily_activity_report_now(false,$individual,$group);
+}
 function banka_tms_process_pending_reminders() {
-    if (!banka_tms_notification_enabled('pending_reminder_enabled')) { return; }
-    $configured = get_option('banka_tms_setting_pending_tasks_reminder_time', '10:00');
-    $now = banka_tms_ist_now();
-    $target = DateTimeImmutable::createFromFormat(
-        '!Y-m-d H:i',
-        $now->format('Y-m-d') . ' ' . $configured,
-        banka_tms_ist_timezone()
-    );
-    // Send on the first scheduler check at or after the configured IST time.
-    // Duplicate protection in the notification log prevents repeat delivery.
-    if (!$target || $now < $target) { return; }
-    banka_tms_send_pending_reminders_now(false);
+    $time=get_option('banka_tms_setting_pending_tasks_reminder_time','10:00');
+    $individual=banka_tms_notification_enabled('pending_reminder_enabled') && banka_tms_report_time_due($time);
+    $group=banka_tms_notification_enabled('whatsapp_enabled') && banka_tms_notification_enabled('whatsapp_group_enabled') && banka_tms_notification_enabled('wa_group_pending_enabled',get_option('banka_tms_setting_pending_reminder_enabled','0')) && banka_tms_report_time_due(get_option('banka_tms_setting_wa_group_pending_time',$time));
+    if($individual||$group)banka_tms_send_pending_reminders_now(false,$individual,$group);
 }
 
 /**
