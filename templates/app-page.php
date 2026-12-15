@@ -562,7 +562,7 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                 <?php banka_tms_nav_item('tms-categories', 'Categories', 'categories', $page_slug); ?>
             <?php endif; ?>
             
-            <?php banka_tms_nav_item('tms-project-types', 'Project Types', 'sites', $page_slug); ?>
+            <?php if (banka_tms_project_field_config()['project_type']['form']) { banka_tms_nav_item('tms-project-types', 'Project Types', 'sites', $page_slug); } ?>
             <?php if ($is_admin_user) : ?><?php banka_tms_nav_item('tms-sites', 'Projects', 'sites', $page_slug); ?><?php endif; ?>
             <?php banka_tms_nav_item('tms-action-log', 'Action Log', 'log', $page_slug); ?>
             <?php if ($is_admin_user) : ?>
@@ -1832,12 +1832,14 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                     <div id="banka-tms-project-page-message" class="banka-tms-user-page-message"></div>
                     <div class="banka-tms-project-toolbar">
                         <div class="banka-tms-search-box banka-tms-project-search-box"><?php echo banka_tms_icon('search', 'banka-tms-filter-icon'); ?><input type="text" id="banka-tms-project-search" placeholder="Search projects..." /></div>
-                        <select id="banka-tms-project-type-filter" class="banka-tms-toolbar-select">
+                        <?php if (banka_tms_project_field_config()['project_type']['form']) : ?>
+<select id="banka-tms-project-type-filter" class="banka-tms-toolbar-select">
                             <option value="">Project Type</option>
                             <?php foreach ($project_types as $project_type) : ?>
                                 <option value="<?php echo esc_attr($project_type); ?>"><?php echo esc_html($project_type); ?></option>
                             <?php endforeach; ?>
                         </select>
+                        <?php endif; ?>
                         <select id="banka-tms-project-category-filter" class="banka-tms-toolbar-select">
                             <option value="">Project Category</option>
                             <?php foreach ($project_category_options as $project_category) : ?>

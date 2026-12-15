@@ -3679,3 +3679,12 @@ body.banka-tms-app-body,
 
 /* 3.0.97: enforce hidden Project Master cells even against theme table rules. */
 #banka-tms-project-table thead tr th.banka-tms-config-hidden,#banka-tms-project-table tbody tr td.banka-tms-config-hidden,#banka-tms-project-form .banka-tms-project-form-field.banka-tms-config-hidden{display:none!important;}
+
+/* 3.0.98: size Project Master columns by stable field keys, not hidden column positions. */
+#banka-tms-project-table {width:100%!important;min-width:0!important;max-width:none!important;table-layout:auto!important;}
+#banka-tms-project-table thead th,#banka-tms-project-table tbody td {width:auto!important;min-width:0!important;max-width:none!important;}
+#banka-tms-project-table thead th:first-child,#banka-tms-project-table tbody td:first-child {width:48px!important;min-width:48px!important;white-space:nowrap!important;}
+#banka-tms-project-table thead th:last-child,#banka-tms-project-table tbody tr[data-project-id] td:last-child {width:118px!important;min-width:118px!important;white-space:nowrap!important;}
+#banka-tms-project-table th[data-project-field],#banka-tms-project-table td[data-project-field] {min-width:100px!important;}
+#banka-tms-project-table th[data-project-field="project_name"],#banka-tms-project-table td[data-project-field="project_name"],#banka-tms-project-table th[data-project-field="client_name"],#banka-tms-project-table td[data-project-field="client_name"],#banka-tms-project-table th[data-project-field="address"],#banka-tms-project-table td[data-project-field="address"] {min-width:150px!important;}
+#banka-tms-project-table th.banka-tms-config-hidden,#banka-tms-project-table td.banka-tms-config-hidden {display:none!important;}
