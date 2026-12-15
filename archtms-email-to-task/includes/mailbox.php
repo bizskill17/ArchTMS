@@ -1,6 +1,11 @@
 <?php
 if(!defined('ABSPATH'))exit;
-function aet_mailbox(){return wp_parse_args(get_option('aet_mailbox',[]),['email'=>'','provider'=>'gmail','host'=>'','interval'=>5,'auto'=>0,'account_id'=>0,'secret'=>'','start'=>0]);}
+function aet_mailbox(){return wp_parse_args(get_option('aet_mailbox',[]),['email'=>'','provider'=>'gmail','host'=>'','interval'=>5,'auto'=>0,'account_id'=>0,'secret'=>'','start'=>0,'from_date'=>'']);}
+function aet_mailbox_today(){return (new DateTimeImmutable('now',new DateTimeZone('Asia/Kolkata')))->format('Y-m-d');}
+function aet_mailbox_date_start($date){
+ if(!is_string($date)||!preg_match('/^\d{4}-\d{2}-\d{2}$/D',$date)||!checkdate((int)substr($date,5,2),(int)substr($date,8,2),(int)substr($date,0,4))||$date>aet_mailbox_today())throw new RuntimeException('Select a valid From Date, not later than today (IST).');
+ return (new DateTimeImmutable($date.' 00:00:00',new DateTimeZone('Asia/Kolkata')))->getTimestamp();
+}
 function aet_mailbox_password($m){$raw=base64_decode((string)$m['secret'],true);if(!$raw||strlen($raw)<29||!function_exists('openssl_decrypt'))return '';return openssl_decrypt(substr($raw,28),'aes-256-gcm',hash('sha256',wp_salt('auth').'aet',true),OPENSSL_RAW_DATA,substr($raw,0,12),substr($raw,12,16))?:'';}
 function aet_mailbox_save(){
  global $wpdb;$old=aet_mailbox();$email=strtolower(sanitize_email(wp_unslash($_POST['mailbox_email']??'')));$provider=sanitize_key($_POST['mailbox_provider']??'gmail');$password=trim((string)wp_unslash($_POST['mailbox_password']??''));
@@ -9,6 +14,10 @@ function aet_mailbox_save(){
  if($provider==='webhook')$host='';
  if($provider!=='webhook'&&!preg_match('/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/D',$host))throw new RuntimeException('Enter a valid IMAP server hostname.');
  $changed=$email!==$old['email']||$provider!==$old['provider']||$host!==$old['host'];
+ $from_date=sanitize_text_field(wp_unslash($_POST['mailbox_from_date']??aet_mailbox_today()));
+ $start=aet_mailbox_date_start($from_date);
+ $date_changed=$start!==(int)$old['start'];
+ if(get_option('aet_mailbox_lock'))throw new RuntimeException('Mailbox fetch is running. Save the settings again after it completes.');
  $secret=$changed?'':$old['secret'];if($password!=='')$secret=aet_encrypt($password);
  if($provider==='webhook'&&$password!==''&&strlen($password)<32)throw new RuntimeException('Webhook token must contain at least 32 random characters.');
  $auto=!empty($_POST['mailbox_auto'])?1:0;if($provider!=='webhook'&&$auto&&!$secret)throw new RuntimeException('Save mailbox credentials before enabling fetching.');
@@ -18,9 +27,9 @@ function aet_mailbox_save(){
  if(!$wpdb->insert($table,['name'=>$email,'provider'=>$provider,'active'=>0,'secret_hash'=>$provider==='webhook'?hash('sha256',$password):'']))throw new RuntimeException('Mailbox save failed.');$id=(int)$wpdb->insert_id;
  }elseif($provider==='webhook'&&$password!==''){if($wpdb->update($table,['secret_hash'=>hash('sha256',$password)],['id'=>$id])===false)throw new RuntimeException('Token update failed.');}
  if($wpdb->query("UPDATE $table SET active=0")===false||$wpdb->update($table,['active'=>1],['id'=>$id])===false)throw new RuntimeException('Unable to activate selected mailbox.');
- update_option('aet_mailbox',['email'=>$email,'provider'=>$provider,'host'=>$host,'interval'=>max(5,min(1440,absint($_POST['mailbox_interval']??5))),'auto'=>$auto,'account_id'=>$id,'secret'=>$secret,'start'=>$changed||!$old['start']?time():$old['start']],false);
+ update_option('aet_mailbox',['email'=>$email,'provider'=>$provider,'host'=>$host,'interval'=>max(5,min(1440,absint($_POST['mailbox_interval']??5))),'auto'=>$auto,'account_id'=>$id,'secret'=>$secret,'start'=>$start,'from_date'=>$from_date],false);
  if($changed||$password!=='')delete_option('aet_mailbox_status');
- if($changed){delete_option('aet_mailbox_last_fetch');delete_option('aet_mailbox_cursor');}
+ if($changed||$date_changed){delete_option('aet_mailbox_last_fetch');delete_option('aet_mailbox_cursor');}
 }
 function aet_mailbox_open($m){
  if(!function_exists('imap_open'))throw new RuntimeException('PHP IMAP extension is not enabled on this server. Enable it in Hostinger or use the secure webhook provider.');
@@ -53,15 +62,18 @@ function aet_mailbox_parts($conn,$uid,$part,$num,&$plain,&$html,&$files){
  if($sub==='html')$html.="\n".html_entity_decode(wp_strip_all_tags($raw),ENT_QUOTES,'UTF-8');else $plain.="\n".$raw;
 }
 function aet_mailbox_fetch(){
- $m=aet_mailbox();if(!add_option('aet_mailbox_lock',time(),'','no'))throw new RuntimeException('Mailbox fetch already running.');
+ if(!add_option('aet_mailbox_lock',time(),'','no'))throw new RuntimeException('Mailbox fetch already running.');
+ $m=aet_mailbox();
  $conn=null;$count=0;try{
  $conn=aet_mailbox_open($m);$status=imap_status($conn,'{'.$m['host'].':993/imap/ssl/validate-cert}INBOX',SA_UIDVALIDITY|SA_UIDNEXT);if(!$status||empty($status->uidvalidity))throw new RuntimeException('Unable to read mailbox state.');
  $cursor=get_option('aet_mailbox_cursor',[]);$validity=(int)$status->uidvalidity;
- if(($cursor['validity']??0)!==$validity)$cursor=['validity'=>$validity,'uid'=>0];
+ if((int)($cursor['validity']??0)!==$validity||(int)($cursor['start']??0)!==(int)$m['start']||(int)($cursor['account_id']??0)!==(int)$m['account_id'])$cursor=['validity'=>$validity,'uid'=>0,'start'=>(int)$m['start'],'account_id'=>(int)$m['account_id']];
  $uids=imap_search($conn,'SINCE "'.gmdate('d-M-Y',(int)$m['start']-86400).'"',SE_UID)?:[];sort($uids,SORT_NUMERIC);
  foreach($uids as $uid){if($uid<=(int)$cursor['uid'])continue;if($count>=20)break;
  $over=imap_fetch_overview($conn,(string)$uid,FT_UID);$o=$over[0]??null;if(!$o)throw new RuntimeException('Could not read message metadata.');
  $received=(int)($o->udate??0);if($received&&$received<(int)$m['start']){$cursor['uid']=$uid;update_option('aet_mailbox_cursor',$cursor,false);continue;}
+ global $wpdb;$message_key=hash('sha256',(int)$m['account_id'].'|imap:'.$validity.':'.$uid);
+ if($wpdb->get_var($wpdb->prepare("SELECT id FROM ".aet_table('emails')." WHERE message_key=%s",$message_key))){$cursor['uid']=$uid;update_option('aet_mailbox_cursor',$cursor,false);continue;}
  $from=imap_rfc822_parse_adrlist($o->from??'','');$sender=isset($from[0]->mailbox,$from[0]->host)?$from[0]->mailbox.'@'.$from[0]->host:'';
  if(!is_email($sender)){aet_log(0,'Mailbox skipped','Invalid sender for UID '.$uid);$cursor['uid']=$uid;update_option('aet_mailbox_cursor',$cursor,false);continue;}
  $structure=imap_fetchstructure($conn,$uid,FT_UID);if(!$structure)throw new RuntimeException('Unable to read message body.');
@@ -78,9 +90,11 @@ function aet_mailbox_screen(){
  <details open><summary>Email Account Configuration</summary><?php aet_form('mailbox_save');?><div class="fields">
  <?php aet_input('Email Address','mailbox_email',$m['email'],'email');?>
  <label>Email Provider<?php aet_select('mailbox_provider',['gmail'=>'Gmail / Google Workspace','outlook'=>'Outlook (IMAP where permitted)','imap'=>'Other IMAP','webhook'=>'Secure Webhook / External Agent'],$m['provider']);?></label>
- <?php aet_input('IMAP hostname (Other IMAP only)','mailbox_host',$m['host']);aet_input('App password / webhook token (blank retains existing)','mailbox_password','','password');aet_input('Fetch Interval (Minutes)','mailbox_interval',$m['interval'],'number');?>
+ <?php aet_input('IMAP hostname (Other IMAP only)','mailbox_host',$m['host']);?><label>App password / webhook token (blank retains existing)<input type="password" name="mailbox_password" value="" autocomplete="new-password"><small><?php echo aet_mailbox_password($m)?'Credential saved':'No credential saved';?></small></label>
+ <label>From Date (IST)<input type="date" name="mailbox_from_date" value="<?php echo esc_attr($m['from_date']?:aet_mailbox_today());?>" max="<?php echo esc_attr(aet_mailbox_today());?>" required></label>
+ <?php aet_input('Fetch Interval (Minutes)','mailbox_interval',$m['interval'],'number');?>
  <label>Auto Fetch Active<input type="checkbox" name="mailbox_auto" value="1" <?php checked($m['auto']);?>></label></div>
- <p>Only one mailbox is active. New emails are fetched read-only from the time the mailbox is first saved. Gmail requires an app password and permitted IMAP access; Outlook may require OAuth, in which case use an external forwarding agent.</p>
+ <p>Only one mailbox is active. Direct IMAP fetches read and unread inbox emails received on or after the saved From Date at midnight IST. Save the selected date before fetching. Previously imported emails are retained and skipped. Gmail requires an app password and permitted IMAP access; Outlook may require OAuth, in which case use an external forwarding agent.</p>
  <button>Save Email Settings</button></form>
  <p><strong>Connection Status:</strong> <?php echo esc_html($status['message']??'Not tested');?> <?php echo esc_html($status['at']??'');?> IST</p>
  <?php if($m['account_id']&&$m['provider']!=='webhook'){aet_button('mailbox_test',0,'Test Connection');aet_button('mailbox_fetch',0,'Fetch Now');}
