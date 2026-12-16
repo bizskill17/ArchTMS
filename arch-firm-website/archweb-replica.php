@@ -133,7 +133,7 @@ function atw_is_firm_login(){
 }
 add_action('login_enqueue_scripts',function(){
  if(!atw_is_firm_login())return;
- wp_enqueue_style('atw-firm-login',ATW_URL.'assets/firm-login.css',[],'3.2.27');
+ wp_enqueue_style('atw-firm-login',ATW_URL.'assets/firm-login.css',[],'3.2.28');
  $branding=atw_archweb_content()['branding']??[];
  $name=$branding['name']??$branding['firmName']??$branding['logoAlt']??'4Line Architects';
  $src='';
