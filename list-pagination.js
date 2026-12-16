@@ -16,8 +16,8 @@
     const indexed=items.map(row=>({row,text:searchable(row)}));
     function render(){
       const query=search.value.trim().toLocaleLowerCase();const filtered=indexed.filter(item=>item.text.includes(query));const count=Number(size.value),pages=Math.max(1,Math.ceil(filtered.length/count));page=Math.min(page,pages);
-      const first=(page-1)*count;const visible=new Set(filtered.slice(first,first+count).map(item=>item.row));
-      rows.forEach(row=>{row.hidden=true});visible.forEach((row,index)=>{row.hidden=false;const serial=row.querySelector('.afms-list-serial');if(serial)serial.textContent=String(first+index+1)});
+      const first=(page-1)*count;const visibleRows=filtered.slice(first,first+count).map(item=>item.row);
+      rows.forEach(row=>{row.hidden=true});visibleRows.forEach((row,index)=>{row.hidden=false;const serial=row.querySelector('.afms-list-serial');if(serial)serial.textContent=String(first+index+1)});
       if(id==='afms-report-list'){
         let group=null,groupHasVisible=false;
         rows.forEach(row=>{if(row.classList.contains('afms-report-group')){if(group)group.hidden=!groupHasVisible;group=row;groupHasVisible=false}else if(!row.hidden){groupHasVisible=true}});
