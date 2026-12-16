@@ -3774,3 +3774,18 @@ button.banka-tms-request-busy::after,a.banka-tms-request-busy::after{content:'';
 @media(max-width:600px){.banka-tms-settings-section-content{padding:8px}.banka-tms-settings-section-content .banka-tms-settings-field,.banka-tms-settings-section-content .banka-tms-settings-toggle-row{grid-template-columns:1fr}.banka-tms-settings-section-content .banka-tms-reminder-test-field>button{grid-column:1}.banka-tms-settings-footer{flex-wrap:wrap;padding:8px}}
 
 .banka-tms-user-pagination[hidden]{display:none!important}.banka-tms-user-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0 0;font-size:13px;flex-wrap:wrap}.banka-tms-user-pagination>div{display:flex;gap:5px;flex-wrap:wrap}.banka-tms-user-pagination button{border:1px solid #d3dbea;border-radius:5px;background:#fff;color:#344054;padding:7px 11px;cursor:pointer}.banka-tms-user-pagination button.is-active{background:#3654ea;color:#fff;border-color:#3654ea}.banka-tms-user-pagination button:disabled{opacity:.45;cursor:default}
+
+/* v3.1.19 – compact text-only dropdown options */
+.banka-tms-search-panel-v319[hidden],.banka-tms-search-panel-v319 [hidden],.banka-tms-searchable-select[hidden],.banka-tms-multi-select[hidden]{display:none!important}
+.banka-tms-search-panel-v319{display:flex;flex-direction:column;overflow:hidden!important;z-index:100010!important;padding:5px!important;max-width:calc(100vw - 16px)}
+.banka-tms-search-panel-v319 .banka-tms-searchable-select-search{flex:0 0 auto;margin:0 0 4px!important;height:34px!important;min-height:34px!important;box-shadow:none!important}
+.banka-tms-search-panel-v319 .banka-tms-searchable-select-options{min-height:0;overflow-y:auto;max-height:none!important}
+.banka-tms-search-panel-v319 .banka-tms-searchable-select-option{padding:7px 9px!important;white-space:normal;overflow-wrap:anywhere;line-height:1.4}
+.banka-tms-search-panel-v319 .banka-tms-searchable-select-option:focus-visible{outline:2px solid #3654ea;outline-offset:-2px}
+.banka-tms-search-panel-v319 .banka-tms-searchable-select-option:disabled{opacity:.45;cursor:not-allowed}
+.banka-tms-select-empty-v319{padding:9px;color:#667085;font-size:12px}
+.banka-tms-select-tools-v319{display:flex;gap:6px;margin:0 0 4px}
+.banka-tms-select-tools-v319 button{flex:1;font:inherit;font-size:12px;border:1px solid #d7dde7;background:#fff;color:#344054;border-radius:4px;padding:5px;cursor:pointer}
+.banka-tms-search-pagination-v319{width:76px;min-width:76px;display:inline-block}
+.banka-tms-search-pagination-v319 .banka-tms-searchable-select-button{min-height:30px!important;padding:4px 7px!important}
+.banka-tms-searchable-select-button:disabled,.banka-tms-multi-select-button:disabled{opacity:.55;cursor:not-allowed}

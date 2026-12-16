@@ -2,7 +2,7 @@
 /*
 Plugin Name: Banka TMS App
 Description: Recreates the Banka TMS workflow as a WordPress plugin with app-style pages and blank-template rendering.
-Version: 3.1.18
+Version: 3.1.19
 Author: Copilot
 */
 
@@ -10,7 +10,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('BANKA_TMS_APP_VERSION', '3.1.18');
+define('BANKA_TMS_APP_VERSION', '3.1.19');
 define('BANKA_TMS_APP_DIR', plugin_dir_path(__FILE__));
 define('BANKA_TMS_APP_URL', plugin_dir_url(__FILE__));
 
@@ -196,6 +196,7 @@ function banka_tms_app_enqueue_assets() {
     $js_file = BANKA_TMS_APP_DIR . 'assets/js/app.js';
     $js_version = BANKA_TMS_APP_VERSION . '.' . (file_exists($js_file) ? filemtime($js_file) : '0');
     wp_enqueue_script('banka-tms-app-script', BANKA_TMS_APP_URL . 'assets/js/app.js', array('jquery'), $js_version, true);
+    wp_enqueue_script('banka-tms-searchable-select', BANKA_TMS_APP_URL . 'assets/js/searchable-select.js', array('jquery', 'banka-tms-app-script'), BANKA_TMS_APP_VERSION, true);
     global $wpdb;
     $category_names = $wpdb->get_col("SELECT name FROM {$wpdb->prefix}banka_tms_categories ORDER BY name ASC");
     $task_master_names = $wpdb->get_col("SELECT name FROM {$wpdb->prefix}banka_tms_task_master ORDER BY name ASC");
