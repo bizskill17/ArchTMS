@@ -102,7 +102,7 @@ function init(){
  for(const link of document.querySelectorAll('a'))if(/^preview site$/i.test(text(link))&&!link.closest('#editor'))link.style.setProperty('display','none','important');
  const save=document.querySelector('#save-button');
  const editor=document.querySelector('#editor');
- if(save&&editor){
+ if(save&&editor&&!save.closest('.atw-bottom-save')){
   const actions=document.createElement('div');actions.className='atw-bottom-save';
   // Move the existing button, preserving its ID, listeners and disabled state.
   if(save.form&& !save.form.contains(editor)){if(!save.form.id)save.form.id='atw-original-save-form';save.setAttribute('form',save.form.id);}
