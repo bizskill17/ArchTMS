@@ -179,8 +179,8 @@ function atw_admin_redesign($html){
  elseif(!empty($branding['logoPath']))$logo=atw_archweb_link($branding['logoPath']);
  $mode=$branding['displayMode']??((!empty($branding['showLogo'])&&$logo)?'both':'name');
  $settings=['logo'=>$logo,'mode'=>$mode,'logout'=>html_entity_decode(wp_logout_url(atw_url('admin')),ENT_QUOTES,'UTF-8'),'name'=>$branding['name']??$branding['firmName']??$branding['logoAlt']??'4Line Architects'];
- $style='<link rel="stylesheet" href="'.esc_url(ATW_URL.'assets/admin-redesign.css?v=3.2.34').'">';
- $script='<script>window.atwAdminDesign='.wp_json_encode($settings,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT).';</script><script defer src="'.esc_url(ATW_URL.'assets/admin-redesign.js?v=3.2.34').'"></script>';
+ $style='<link rel="stylesheet" href="'.esc_url(ATW_URL.'assets/admin-redesign.css?v=3.2.35').'">';
+ $script='<script>window.atwAdminDesign='.wp_json_encode($settings,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT).';</script><script defer src="'.esc_url(ATW_URL.'assets/admin-redesign.js?v=3.2.35').'"></script>';
  return str_replace(['</head>','</body>'],[$style.'</head>',$script.'</body>'],$html);
 }
 
@@ -227,6 +227,16 @@ function atw_archweb_render($name){
   // Replace the label inside the services section even when it contains a decorative span.
   $html=preg_replace_callback('~(<section\b[^>]*\bid=["\x27]services["\x27][^>]*>)(.*?)(</section>)~is',function($m){return $m[1].preg_replace('~\bWhat\s+we\s+do\b~i','Services',$m[2],1).$m[3];},$html);
   $html=preg_replace('~(<(?:p|span|div)\b[^>]*>(?:\s*<span\b[^>]*>\s*</span>)?\s*)What\s+we\s+do(\s*</(?:p|span|div)>)~i','$1Services$2',$html);
+ }
+ // Move the actual save control in server-rendered admin HTML before scripts bind events.
+ if($name==='admin.html'){
+  if(preg_match('~<button\b[^>]*\bid=["\x27]save-button["\x27][^>]*>.*?</button>~is',$html,$save)){
+   // The original editor is an empty render target; keep the save button outside it.
+   if(preg_match('~<([a-z][a-z0-9]*)\b[^>]*\bid=["\x27]editor["\x27][^>]*>\s*</\1>~is',$html)){
+    $html=str_replace($save[0],'',$html);
+    $html=preg_replace_callback('~<([a-z][a-z0-9]*)\b[^>]*\bid=["\x27]editor["\x27][^>]*>\s*</\1>~is',function($m)use($save){return $m[0].'<div class="atw-bottom-save">'.$save[0].'</div>';},$html,1);
+   }
+  }
  }
  if($name==='admin.html')$html=atw_admin_redesign($html);
  if($name!=='admin.html'){$content=atw_archweb_content();$html=atw_archweb_render_branding($html,$content['branding']??[]);}
