@@ -12,7 +12,7 @@
     const empty=document.createElement('p');empty.className='afms-list-empty';empty.textContent='No matching records.';empty.hidden=true;pager.before(empty);
     let page=1;const projectFilter=id==='afms-missing-list'?document.getElementById('afms-missing-project'):null;
     const groupSelect=id==='afms-report-list'?document.getElementById('afms-task-group'):null;
-    const groupStorage='archfms:tasks:group:v1';
+    const groupStorage='archfms:tasks:group:v2';
     if(groupSelect){try{const saved=sessionStorage.getItem(groupStorage);if(saved!==null&&['','due','assignee','project','milestone'].includes(saved))groupSelect.value=saved}catch(e){}}
     function grouping(item,key){
       const row=item.row,cells=row.cells;
