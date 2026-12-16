@@ -123,7 +123,26 @@ function atw_archweb_render_branding($html,$branding){
 }
 
 // Use native WordPress authentication and nonce checks; customize only the firm login flow.
-function atw_firm_login_url(){return add_query_arg('atw_firm_login','1',wp_login_url(atw_url('admin')));}
+function atw_firm_login_url(){return trailingslashit(atw_url('admin')).'login/';}
+// Clean entry URL renders the native login screen; credential POSTs and recovery
+// continue to use the native WordPress endpoint and its security integrations.
+add_action('wp_loaded',function(){
+ $method=$_SERVER['REQUEST_METHOD']??'GET';
+ if(!in_array($method,['GET','HEAD'],true))return;
+ $path=untrailingslashit((string)wp_parse_url($_SERVER['REQUEST_URI']??'',PHP_URL_PATH));
+ $target=untrailingslashit((string)wp_parse_url(atw_firm_login_url(),PHP_URL_PATH));
+ if($path!==$target)return;
+ if(is_user_logged_in()&&current_user_can('manage_options')){nocache_headers();wp_safe_redirect(atw_url('admin'));exit;}
+ $_GET['atw_firm_login']=$_REQUEST['atw_firm_login']='1';
+ $_GET['redirect_to']=$_REQUEST['redirect_to']=atw_url('admin');
+ $_GET['action']=$_REQUEST['action']='login';
+ global $pagenow,$error,$interim_login,$action,$user_login,$redirect_to,$errors,$wp_error;
+ $pagenow='wp-login.php';
+ nocache_headers();
+ require ABSPATH.'wp-login.php';
+ exit;
+},99);
+
 function atw_is_firm_login(){
  if(isset($_REQUEST['atw_firm_login'])&&$_REQUEST['atw_firm_login']==='1')return true;
  $redirect=isset($_REQUEST['redirect_to'])&&is_string($_REQUEST['redirect_to'])?wp_unslash($_REQUEST['redirect_to']):'';
@@ -133,7 +152,7 @@ function atw_is_firm_login(){
 }
 add_action('login_enqueue_scripts',function(){
  if(!atw_is_firm_login())return;
- wp_enqueue_style('atw-firm-login',ATW_URL.'assets/firm-login.css',[],'3.2.28');
+ wp_enqueue_style('atw-firm-login',ATW_URL.'assets/firm-login.css',[],'3.2.29');
  $branding=atw_archweb_content()['branding']??[];
  $name=$branding['name']??$branding['firmName']??$branding['logoAlt']??'4Line Architects';
  $src='';
