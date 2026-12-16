@@ -179,8 +179,9 @@ function atw_admin_redesign($html){
  elseif(!empty($branding['logoPath']))$logo=atw_archweb_link($branding['logoPath']);
  $mode=$branding['displayMode']??((!empty($branding['showLogo'])&&$logo)?'both':'name');
  $settings=['logo'=>$logo,'mode'=>$mode,'logout'=>html_entity_decode(wp_logout_url(atw_url('admin')),ENT_QUOTES,'UTF-8'),'name'=>$branding['name']??$branding['firmName']??$branding['logoAlt']??'4Line Architects'];
- $style='<link rel="stylesheet" href="'.esc_url(ATW_URL.'assets/admin-redesign.css?v=3.2.37').'">';
- $script='<script>window.atwAdminDesign='.wp_json_encode($settings,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT).';</script><script defer src="'.esc_url(ATW_URL.'assets/admin-redesign.js?v=3.2.35').'"></script>';
+ // Gate the first paint until the admin redesign has initialized; fail open if its script cannot load.
+ $style='<style>html.atw-admin-loading body{visibility:hidden!important}</style><script>(function(){var root=document.documentElement;root.classList.add("atw-admin-loading");window.atwRevealAdmin=function(){root.classList.remove("atw-admin-loading");};window.setTimeout(window.atwRevealAdmin,4000);})();</script><link rel="stylesheet" href="'.esc_url(ATW_URL.'assets/admin-redesign.css?v=3.2.38').'">';
+ $script='<script>window.atwAdminDesign='.wp_json_encode($settings,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT).';</script><script defer src="'.esc_url(ATW_URL.'assets/admin-redesign.js?v=3.2.38').'"></script>';
  return str_replace(['</head>','</body>'],[$style.'</head>',$script.'</body>'],$html);
 }
 
