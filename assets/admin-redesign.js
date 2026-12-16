@@ -50,6 +50,26 @@ function init(){
  const workspace=document.querySelector('.workspace')||document.querySelector('.admin-main');
  function simplify(){
   if(!workspace)return;
+  // Presentation only: keep form fields, saved content and operational messages intact.
+  for(const el of workspace.querySelectorAll('#panel-description,#panel-kicker')){
+   el.classList.add('atw-redundant-copy');
+  }
+  const editorRoot=workspace.querySelector('#editor')||document.querySelector('#editor');
+  if(editorRoot){
+   for(const heading of editorRoot.querySelectorAll('h1,h2,h3,h4')){
+    const el=heading.nextElementSibling;
+    if(!el||!el.matches('p,small,.description,.subtitle,.section-description,.card-description')||el.matches('[role],[aria-live],[id],[data-path],.upload-hint,.project-image-status,.error,.notice,.validation,.required,.hint'))continue;
+    if(el.querySelector('input,textarea,select,button,a,label,[role],[aria-live]'))continue;
+    const copy=text(el);
+    if(!copy||/required|must|maximum|minimum|up to|MB\b|KB\b|pixels?|dimensions?|JPG|JPEG|PNG|WebP|MP4|error|invalid|failed|warning|cannot|could not|upload limit|file size|format|permission|access denied|delete|irreversible/i.test(copy))continue;
+    el.classList.add('atw-redundant-copy');
+    heading.classList.add('atw-compact-heading');
+   }
+   for(const el of editorRoot.querySelectorAll('p,small,span')){
+    if(el.children.length||el.closest('label,[role],[aria-live]'))continue;
+    if(/^(the main introduction at the top of the homepage\.?|choose how the brand appears in the header and footer\.?|this choice applies to both the header and footer\.?)$/i.test(text(el)))el.classList.add('atw-redundant-copy');
+   }
+  }
   const current=tabs.find(t=>t.classList.contains('atw-selected'))||tabs[0];
   const title=labels[current.dataset.tab]||text(current);
   const candidates=Array.from(workspace.querySelectorAll('h1,h2')).filter(el=>!el.closest('#editor')&&!el.classList.contains('atw-admin-top-title')&&!/^admin panel$/i.test(text(el)));
