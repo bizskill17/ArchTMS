@@ -1,0 +1,48 @@
+name: Package workspace plugins
+on:
+  push:
+    branches: [email-to-task]
+    paths: ['.github/workflows/package-workspace-plugins.yml']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fa99d75644592c3303048b87918c65f5ede109b8
+          path: core
+      - uses: actions/checkout@v4
+        with:
+          ref: 5b1ff0087416422ba4a152c4c039869c3cab4fc6
+          path: fms
+      - uses: actions/checkout@v4
+        with:
+          ref: ed5a16f0fdca608373f027f2b4858234544b2c5d
+          path: email
+      - name: Stage and validate
+        run: |
+          mkdir -p staging/ArchTMS staging/archtms-fms
+          cp -a core/banka-tms-app.php core/assets core/includes core/templates core/readme.txt core/install-guide.md "core/ArchTMS Logo.png" staging/ArchTMS/
+          rsync -a --exclude=.git/ fms/ staging/archtms-fms/
+          cp -a email/archtms-email-to-task staging/
+          find staging -name '*.php' -print0 | xargs -0 -n1 php -l
+          find staging -name '*.js' -print0 | xargs -0 -n1 node --check
+          cd staging
+          zip -qr ../ArchTMS-3.1.21.zip ArchTMS
+          zip -qr ../archtms-fms-1.0.53.zip archtms-fms
+          zip -qr ../archtms-email-to-task-1.0.8.zip archtms-email-to-task
+          for f in ../*.zip; do unzip -t "$f"; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ArchTMS-3.1.21
+          path: ArchTMS-3.1.21.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: archtms-fms-1.0.53
+          path: archtms-fms-1.0.53.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: archtms-email-to-task-1.0.8
+          path: archtms-email-to-task-1.0.8.zip
