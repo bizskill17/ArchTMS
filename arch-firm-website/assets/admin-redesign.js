@@ -56,6 +56,18 @@ function init(){
   }
   const editorRoot=workspace.querySelector('#editor')||document.querySelector('#editor');
   if(editorRoot){
+   for(const action of editorRoot.querySelectorAll('button,a')){
+    if(action.classList.contains('atw-logo-remove')||!/^remove logo from site$/i.test(text(action)))continue;
+    action.classList.add('atw-logo-remove');
+    const preview=action.closest('.logo-preview');
+    if(preview){
+     const group=action.parentElement;
+     if(group!==preview&&!group.querySelector('img'))group.classList.add('atw-logo-actions');
+    }
+    action.textContent='Remove Logo';
+    action.setAttribute('aria-label','Remove logo from site');
+   }
+
    for(const heading of editorRoot.querySelectorAll('h1,h2,h3,h4')){
     const el=heading.nextElementSibling;
     if(!el||!el.matches('p,small,.description,.subtitle,.section-description,.card-description')||el.matches('[role],[aria-live],[id],[data-path],.upload-hint,.project-image-status,.error,.notice,.validation,.required,.hint'))continue;
