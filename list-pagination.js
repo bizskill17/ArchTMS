@@ -9,16 +9,16 @@
     const size=document.createElement('select');size.setAttribute('aria-label','Rows per page');[10,25,50,100].forEach(n=>{const option=document.createElement('option');option.value=String(n);option.textContent=String(n);size.appendChild(option)});sizeLabel.appendChild(size);bar.append(search);
     const pager=document.createElement('nav');pager.className='afms-list-pagination';pager.setAttribute('aria-label','Table pages');
     const summary=document.createElement('span'),buttons=document.createElement('div');buttons.append(sizeLabel);pager.append(summary,buttons);
-    const container=table.closest('.scroll');if(id==='afms-report-list'){container.insertBefore(bar,table);container.appendChild(pager)}else{const tabs=container.parentNode.querySelector('.tabs');if(tabs){tabs.classList.add('afms-flow-tabs-search');tabs.appendChild(bar)}else container.parentNode.insertBefore(bar,container);container.after(pager)}
+    const container=table.closest('.scroll');if(id==='afms-report-list'||id==='afms-missing-list'){container.insertBefore(bar,table);container.appendChild(pager)}else{const tabs=container.parentNode.querySelector('.tabs');if(tabs){tabs.classList.add('afms-flow-tabs-search');tabs.appendChild(bar)}else container.parentNode.insertBefore(bar,container);container.after(pager)}
     const empty=document.createElement('p');empty.className='afms-list-empty';empty.textContent='No matching records.';empty.hidden=true;pager.before(empty);
     let page=1;
-    function searchable(row){return Array.from(row.cells).slice(0,id==='afms-flow-list'?11:10).map(cell=>{const clone=cell.cloneNode(true);clone.querySelectorAll('dialog,form,button').forEach(n=>n.remove());return clone.textContent}).join(' ').toLocaleLowerCase()}
+    function searchable(row){return Array.from(row.cells).slice(0,id==='afms-flow-list'?9:id==='afms-missing-list'?7:10).map(cell=>{const clone=cell.cloneNode(true);clone.querySelectorAll('dialog,form,button').forEach(n=>n.remove());return clone.textContent}).join(' ').toLocaleLowerCase()}
     const indexed=items.map(row=>({row,text:searchable(row)}));
     function render(){
       const query=search.value.trim().toLocaleLowerCase();const filtered=indexed.filter(item=>item.text.includes(query));const count=Number(size.value),pages=Math.max(1,Math.ceil(filtered.length/count));page=Math.min(page,pages);
       const first=(page-1)*count;const visibleRows=filtered.slice(first,first+count).map(item=>item.row);
       rows.forEach(row=>{row.hidden=true});visibleRows.forEach((row,index)=>{row.hidden=false;const serial=row.querySelector('.afms-list-serial');if(serial)serial.textContent=String(first+index+1)});
-      if(id==='afms-report-list'){
+      if(id==='afms-report-list'||id==='afms-missing-list'){
         let group=null,groupHasVisible=false;
         rows.forEach(row=>{if(row.classList.contains('afms-report-group')){if(group)group.hidden=!groupHasVisible;group=row;groupHasVisible=false}else if(!row.hidden){groupHasVisible=true}});
         if(group)group.hidden=!groupHasVisible;
@@ -32,6 +32,6 @@
     }
     search.addEventListener('input',()=>{page=1;render()});size.addEventListener('change',()=>{page=1;render()});render();
   }
-  function init(){setup('afms-flow-list','Search project flows');setup('afms-report-list','Search project, milestone or task')}
+  function init(){setup('afms-flow-list','Search project flows');setup('afms-report-list','Search project, milestone or task');setup('afms-missing-list','Search missing tasks')}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
