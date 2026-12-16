@@ -6,7 +6,7 @@ function atw_archweb_manifest(){return [
 '4line-logo.png'=>'f0a4267757a257035b7ddb51ab878c0bd7e20cc3','admin.css'=>'a145b27b16449f915a6dbd68df99946e808d1068','admin.html'=>'c572ab35649cb281e41f474434b2d737c56ea828','admin.js'=>'54dffb5e0c97f93bf19d4c338f04bc5f2dad55b8','agbps-auditorium.html'=>'7d714668793496f41c098b20ab2def02a44e028d','anganwadi.svg'=>'4ef1129d31fd10287680146b1209b757fd555fe7','auditorium.svg'=>'45bbe4fc0f2188749622141e6aaf145f4a40750d','avinash-chirania-portrait.webp'=>'a7399300b1d093562a053669b1fc365575b0fc63','bank-interior.svg'=>'910799f7379f9ca297f2dc26d291d71c0078efbd','hero.webp'=>'b936a9c027d44c27afb55c84723986ec544818a1','index.html'=>'8b0cd604749f1a49baa07ab60e412da5f5fdaff9','indian-bank-interior.html'=>'63af072e272fbad5421aae4bb01e57a6c74535ee','model-anganwadi.html'=>'fc599c8780c8c98495924354070af9c757c88d8b','neha-kapoor-portrait.webp'=>'3d56f99db61c80db0c9c11dbafa8c38e7939a88a','rohan-mehta-portrait.webp'=>'3b0f0846189429489219449435b9ae36b7969eaa','site.js'=>'2162a0eb150a0347a8be564814442339fd639885','style.css'=>'1b31848aa2f966dab4711f82ee4ea7ef510453c8','tinsukia-warehouse.html'=>'48949b6eb100dff9b3752a32bb8996756732e514','warehouse.svg'=>'5b2a2291a946f82a43e24ccf78a3d27c3d054ae3'];}
 function atw_archweb_ready(){return get_option('atw_archweb_revision')===ATW_ARCHWEB_REV;}
 function atw_archweb_asset($name){$v=get_option('atw_archweb_asset_'.md5($name),'');return is_string($v)?base64_decode($v,true):false;}
-function atw_archweb_url($name){return add_query_arg(['atw_archweb_file'=>$name,'atw_v'=>in_array($name,['admin.css','admin.js'],true)?'3.2.33':'3.2.31'],home_url('/'));}
+function atw_archweb_url($name){return add_query_arg(['atw_archweb_file'=>$name,'atw_v'=>in_array($name,['admin.css','admin.js'],true)?'3.2.33':'3.2.36'],home_url('/'));}
 function atw_archweb_setup(){
  if(!current_user_can('manage_options')) wp_die('Access denied', '', ['response'=>403]);
  check_admin_referer('atw_archweb_install');
@@ -279,6 +279,12 @@ footer .footer-contact>span,footer .footer-contact>.footer-social{grid-column:1!
 .founder-grid.atw-no-founder-photo{grid-template-columns:minmax(0,1fr)!important}
 .founder-grid.atw-no-founder-photo>*{grid-area:auto!important;grid-column:1!important;grid-row:auto!important;max-width:100%}
 .founder-grid.atw-no-founder-video .founder-continuation{grid-area:auto!important;grid-column:1/-1!important;grid-row:auto!important}
+/* Team: three equal-width profiles per desktop row, responsive on smaller screens. */
+#team .team-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;width:100%!important;max-width:none!important;gap:24px!important}
+#team .team-grid .team-card{min-width:0;width:100%;max-width:none}
+#team .team-grid .team-card img{display:block;width:100%;object-fit:cover}
+@media(max-width:900px){#team .team-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:580px){#team .team-grid{grid-template-columns:minmax(0,1fr)!important}}
 /* 2.6.0: persistent public navigation; keep section targets below the header. */
 html{scroll-padding-top:112px}
 .hero nav,.detail-hero nav{position:fixed;top:0;left:0;right:0;width:100%;z-index:1000;min-height:104px;padding:16px 6%;background:#c8d1c0;color:#263127;border:0;box-shadow:0 2px 14px #0002}
