@@ -123,5 +123,6 @@ function init(){
  }
  if(save)save.addEventListener('click',()=>{setTimeout(refreshLogo,1200);setTimeout(refreshLogo,3500);});
 }
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+function initAndReveal(){try{init();}finally{if(typeof window.atwRevealAdmin==='function')window.atwRevealAdmin();}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initAndReveal,{once:true});else initAndReveal();
 })();
