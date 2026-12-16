@@ -6,7 +6,7 @@ function atw_archweb_manifest(){return [
 '4line-logo.png'=>'f0a4267757a257035b7ddb51ab878c0bd7e20cc3','admin.css'=>'a145b27b16449f915a6dbd68df99946e808d1068','admin.html'=>'c572ab35649cb281e41f474434b2d737c56ea828','admin.js'=>'54dffb5e0c97f93bf19d4c338f04bc5f2dad55b8','agbps-auditorium.html'=>'7d714668793496f41c098b20ab2def02a44e028d','anganwadi.svg'=>'4ef1129d31fd10287680146b1209b757fd555fe7','auditorium.svg'=>'45bbe4fc0f2188749622141e6aaf145f4a40750d','avinash-chirania-portrait.webp'=>'a7399300b1d093562a053669b1fc365575b0fc63','bank-interior.svg'=>'910799f7379f9ca297f2dc26d291d71c0078efbd','hero.webp'=>'b936a9c027d44c27afb55c84723986ec544818a1','index.html'=>'8b0cd604749f1a49baa07ab60e412da5f5fdaff9','indian-bank-interior.html'=>'63af072e272fbad5421aae4bb01e57a6c74535ee','model-anganwadi.html'=>'fc599c8780c8c98495924354070af9c757c88d8b','neha-kapoor-portrait.webp'=>'3d56f99db61c80db0c9c11dbafa8c38e7939a88a','rohan-mehta-portrait.webp'=>'3b0f0846189429489219449435b9ae36b7969eaa','site.js'=>'2162a0eb150a0347a8be564814442339fd639885','style.css'=>'1b31848aa2f966dab4711f82ee4ea7ef510453c8','tinsukia-warehouse.html'=>'48949b6eb100dff9b3752a32bb8996756732e514','warehouse.svg'=>'5b2a2291a946f82a43e24ccf78a3d27c3d054ae3'];}
 function atw_archweb_ready(){return get_option('atw_archweb_revision')===ATW_ARCHWEB_REV;}
 function atw_archweb_asset($name){$v=get_option('atw_archweb_asset_'.md5($name),'');return is_string($v)?base64_decode($v,true):false;}
-function atw_archweb_url($name){return add_query_arg(['atw_archweb_file'=>$name,'atw_v'=>in_array($name,['admin.css','admin.js'],true)?'3.2.21':'3.2.23'],home_url('/'));}
+function atw_archweb_url($name){return add_query_arg(['atw_archweb_file'=>$name,'atw_v'=>in_array($name,['admin.css','admin.js'],true)?'3.2.24':'3.2.24'],home_url('/'));}
 function atw_archweb_setup(){
  if(!current_user_can('manage_options')) wp_die('Access denied', '', ['response'=>403]);
  check_admin_referer('atw_archweb_install');
@@ -31,8 +31,21 @@ function atw_archweb_setup(){
 }
 add_action('admin_post_atw_archweb_install','atw_archweb_setup');
 add_action('admin_menu',function(){add_submenu_page('atw-website','ArchWeb Setup','ArchWeb Setup','manage_options','atw-archweb-setup',function(){echo '<div class="wrap"><h1>ArchWeb repository design</h1><p>Source: bizskill17/ArchWeb · '.esc_html(ATW_ARCHWEB_REV).'</p><p>'.(atw_archweb_ready()?'Repository design installed.':'Install the original repository assets to activate the matching design. The previous website remains available until all files verify.').'</p><form method="post" action="'.esc_url(admin_url('admin-post.php')).'"><input type="hidden" name="action" value="atw_archweb_install">';wp_nonce_field('atw_archweb_install');submit_button('Download and activate repository design');echo '</form><p><a href="'.esc_url(atw_url('admin')).'">Open website content admin</a></p><p>Previous plugin records are retained separately. Live ChatGPT Sites database changes are not imported.</p></div>';});});
-function atw_archweb_defaults(){return json_decode(file_get_contents(__DIR__.'/archweb-defaults.json'),true);}
+function atw_founder_media_defaults(){return ['image'=>'/avinash-chirania-portrait.webp','videoUrl'=>'https://www.youtube.com/watch?v=gpqa3NF0UZY','showPhoto'=>true,'showVideo'=>true];}
+function atw_archweb_defaults(){$v=json_decode(file_get_contents(__DIR__.'/archweb-defaults.json'),true);$v['founder']=array_merge(atw_founder_media_defaults(),$v['founder']);return $v;}
+function atw_founder_video_id($url){
+ $p=wp_parse_url(trim($url));if(!is_array($p)||!in_array(strtolower($p['scheme']??''),['http','https'],true)||isset($p['user'])||isset($p['pass'])||isset($p['port']))return '';
+ $host=strtolower($p['host']??'');$path=trim($p['path']??'','/');$id='';
+ if($host==='youtu.be')$id=$path;
+ elseif(in_array($host,['youtube.com','www.youtube.com','m.youtube.com','youtube-nocookie.com','www.youtube-nocookie.com'],true)){
+  if($path==='watch'){parse_str($p['query']??'',$query);$id=$query['v']??'';}
+  elseif(preg_match('~^(?:embed|shorts|live)/([^/]+)$~D',$path,$m))$id=$m[1];
+ }
+ return is_string($id)&&preg_match('~^[A-Za-z0-9_-]{11}$~D',$id)?$id:'';
+}
+
 function atw_archweb_social_defaults($v){
+ if(is_array($v)&&isset($v['founder'])&&is_array($v['founder']))$v['founder']=array_merge(atw_founder_media_defaults(),$v['founder']);
  if(is_array($v)&&isset($v['contact'])&&is_array($v['contact']))$v['contact']=array_merge(['linkedin'=>'','instagram'=>'','facebook'=>'','whatsapp'=>''],$v['contact']);return $v;
 }
 function atw_archweb_content(){return atw_archweb_social_defaults(get_option('atw_archweb_content',atw_archweb_defaults()));}
@@ -64,6 +77,7 @@ function atw_archweb_clean($value,$key=''){
  if(is_array($value)){ $out=[];foreach($value as $k=>$v){$out[$k]=atw_archweb_clean($v,(string)$k);}return $out; }
  if(is_bool($value))return $value;
  if(!is_string($value))return '';
+ if($key==='videoUrl'){ $id=atw_founder_video_id($value);return $id?'https://www.youtube.com/watch?v='.$id:''; }
  if($key==='whatsapp')return atw_archweb_whatsapp_number($value);
  if(in_array($key,['linkedin','instagram','facebook'],true))return atw_archweb_social_url($value,$key);
  if($key==='logoData')return preg_match('~^data:image/webp;base64,[A-Za-z0-9+/=]+$~D',$value)&&strlen($value)<=400000?$value:'';
@@ -73,7 +87,7 @@ function atw_archweb_clean($value,$key=''){
 function atw_archweb_shape($value,$default){if(!is_array($default))return is_bool($default)?is_bool($value):is_string($value);if(!is_array($value))return false;if(array_values($default)===$default){if(!$default)return count($value)<=100&&array_values($value)===$value&&count(array_filter($value,function($v){return is_array($v)&&isset($v['title'],$v['eyebrow'],$v['body'])&&is_string($v['title'])&&is_string($v['eyebrow'])&&is_string($v['body']);}))===count($value);if(count($value)>100||array_values($value)!==$value)return false;foreach($value as $v)if(!atw_archweb_shape($v,$default[0]))return false;return true;}foreach($default as $k=>$v)if(!array_key_exists($k,$value)||!atw_archweb_shape($value[$k],$v))return false;return true;}
 add_action('rest_api_init',function(){register_rest_route('atw-archweb/v1','/content',[
  ['methods'=>'GET','permission_callback'=>'__return_true','callback'=>function(){return rest_ensure_response(atw_archweb_content());}],
- ['methods'=>'POST','permission_callback'=>function(){return current_user_can('manage_options');},'callback'=>function($r){$v=atw_archweb_social_defaults($r->get_json_params());if(strlen($r->get_body())>450000||!atw_archweb_shape($v,atw_archweb_defaults()))return new WP_Error('invalid_content','Content is invalid or too large.',['status'=>400]);foreach(['linkedin','instagram','facebook'] as $network){if(trim($v['contact'][$network])!==''&&atw_archweb_social_url($v['contact'][$network],$network)==='')return new WP_Error('invalid_social','Please enter a valid '.ucfirst($network).' profile URL or ID.',['status'=>400]);}if(trim($v['contact']['whatsapp'])!==''&&atw_archweb_whatsapp_number($v['contact']['whatsapp'])==='')return new WP_Error('invalid_whatsapp','Please enter a valid WhatsApp number with country code.',['status'=>400]);update_option('atw_archweb_content',atw_archweb_clean($v),false);return ['ok'=>true];}]
+ ['methods'=>'POST','permission_callback'=>function(){return current_user_can('manage_options');},'callback'=>function($r){$v=atw_archweb_social_defaults($r->get_json_params());if(strlen($r->get_body())>450000||!atw_archweb_shape($v,atw_archweb_defaults()))return new WP_Error('invalid_content','Content is invalid or too large.',['status'=>400]);if(trim($v['founder']['videoUrl'])!==''&&!atw_founder_video_id($v['founder']['videoUrl']))return new WP_Error('invalid_founder_video','Enter a valid YouTube video URL.',['status'=>400]);foreach(['linkedin','instagram','facebook'] as $network){if(trim($v['contact'][$network])!==''&&atw_archweb_social_url($v['contact'][$network],$network)==='')return new WP_Error('invalid_social','Please enter a valid '.ucfirst($network).' profile URL or ID.',['status'=>400]);}if(trim($v['contact']['whatsapp'])!==''&&atw_archweb_whatsapp_number($v['contact']['whatsapp'])==='')return new WP_Error('invalid_whatsapp','Please enter a valid WhatsApp number with country code.',['status'=>400]);update_option('atw_archweb_content',atw_archweb_clean($v),false);return ['ok'=>true];}]
 ]);});
 // Store project uploads in the WordPress Media Library, not in the content JSON.
 add_action('rest_api_init',function(){register_rest_route('atw-archweb/v1','/project-image',[
@@ -120,11 +134,31 @@ function atw_admin_redesign($html){
  return str_replace(['</head>','</body>'],[$style.'</head>',$script.'</body>'],$html);
 }
 
+function atw_founder_media_render($html,$f){
+ $image=!empty($f['showPhoto'])?esc_url(atw_archweb_link($f['image']??'')):'';
+ $id=!empty($f['showVideo'])?atw_founder_video_id($f['videoUrl']??''):'';
+ return preg_replace_callback('~(<section\b[^>]*\bid=["\x27]founder["\x27][^>]*>)(.*?)(</section>)~is',function($m)use($image,$id,$f){
+  $body=$m[2];
+  $body=preg_replace_callback('~<figure\b[^>]*class="founder-photo"[^>]*>.*?</figure>~is',function($photo)use($image,$f){
+   if(!$image)return '';
+   return '<figure class="founder-photo"><img src="'.$image.'" alt="'.esc_attr($f['name']??'Founder').'" loading="lazy"></figure>';
+  },$body,1);
+  $body=preg_replace_callback('~<div\b[^>]*class="founder-video"[^>]*>\s*<button\b.*?</button>\s*</div>~is',function($video)use($id){
+   if(!$id)return '';
+   $out=preg_replace('~data-video-id="[^"]*"~','data-video-id="'.esc_attr($id).'"',$video[0]);
+   $out=preg_replace('~https://img\.youtube\.com/vi/[^/"\s]+/~','https://img.youtube.com/vi/'.$id.'/',$out);
+   return $out;
+  },$body,1);
+  if(!$image||!$id)$body=str_replace('class="wrap founder-grid"','class="wrap founder-grid'.(!$image?' atw-no-founder-photo':'').(!$id?' atw-no-founder-video':'').'"',$body);
+  return $m[1].$body.$m[3];
+ },$html,1);
+}
 function atw_archweb_render($name){
  $html=atw_archweb_asset($name);if(!is_string($html))return;
  $html=preg_replace_callback('~\b(href|src)="([^"]*)"~',function($m){return $m[1].'="'.esc_attr(atw_archweb_link($m[2])).'"';},$html);
  $html=str_replace('<!--ADMIN_LINK-->','',$html);
  if($name==='index.html'){
+  $html=atw_founder_media_render($html,atw_archweb_content()['founder']);
   $reviews=atw_reviews_html();if($reviews){$html=str_replace('<a href="#contact">Contact</a>','<a href="#reviews">Reviews</a><a href="#contact">Contact</a>',$html);$html=str_replace('</main>',$reviews.'</main>',$html);$html=str_replace('</head>','<link rel="stylesheet" href="'.esc_url(ATW_URL.'assets/reviews.css?v=3.2.13').'"></head>',$html);$html=str_replace('</body>','<script defer src="'.esc_url(ATW_URL.'assets/reviews.js?v=3.2.13').'"></script></body>',$html);}
  }
  if($name==='admin.html'){$html=str_replace('<button type="button" data-tab="sections"><span>08</span>','<button type="button" data-tab="reviews"><span>08</span> Reviews</button><button type="button" data-tab="sections"><span>09</span>',$html);$html=str_replace('data-tab="contact"><span>09</span>','data-tab="contact"><span>10</span>',$html);}
@@ -180,6 +214,11 @@ footer .footer-contact>a[href^="tel:"]::before,footer .footer-contact>a[href^="m
 footer .footer-contact>a[href^="tel:"]::before{mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.7 3a2 2 0 0 1-.6 2.1L8 10a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.6l3 .7a2 2 0 0 1 1.7 2z'/%3E%3C/svg%3E")}
 footer .footer-contact>a[href^="mailto:"]::before{mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='5' width='18' height='14' rx='2' fill='none' stroke='black' stroke-width='2'/%3E%3Cpath d='m3 7 9 6 9-6' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E")}
 footer .footer-contact>span,footer .footer-contact>.footer-social{grid-column:1!important}
+/* Collapse founder media spaces only when hidden. */
+.founder-grid.atw-no-founder-photo,.founder-grid.atw-no-founder-video{grid-template-areas:none!important;grid-auto-rows:auto!important;align-items:start}
+.founder-grid.atw-no-founder-photo{grid-template-columns:minmax(0,1fr)!important}
+.founder-grid.atw-no-founder-photo>*{grid-area:auto!important;grid-column:1!important;grid-row:auto!important;max-width:100%}
+.founder-grid.atw-no-founder-video .founder-continuation{grid-area:auto!important;grid-column:1/-1!important;grid-row:auto!important}
 /* 2.6.0: persistent public navigation; keep section targets below the header. */
 html{scroll-padding-top:112px}
 .hero nav,.detail-hero nav{position:fixed;top:0;left:0;right:0;width:100%;z-index:1000;min-height:104px;padding:16px 6%;background:#c8d1c0;color:#263127;border:0;box-shadow:0 2px 14px #0002}
@@ -300,6 +339,7 @@ editor.addEventListener('change',async event=>{
 JS;
  }
  if($file==='admin.js')$data.="\n".file_get_contents(__DIR__.'/assets/reviews-admin.js');
+ if($file==='admin.js')$data.="\n".file_get_contents(__DIR__.'/assets/founder-media-admin.js');
  if($file==='admin.js')$data=str_replace('input("Office address","contact.address",content.contact.address,true,true)', 'input("Office address","contact.address",content.contact.address,true,true)+input("LinkedIn ID or profile URL","contact.linkedin",content.contact.linkedin||"")+input("Instagram ID or profile URL","contact.instagram",content.contact.instagram||"")+input("Facebook ID or profile URL","contact.facebook",content.contact.facebook||"")+input("WhatsApp No.","contact.whatsapp",content.contact.whatsapp||"")', $data);
  if($file==='admin.js')$data=str_replace('input("Portrait image path or URL",`team.${i}.image`,x.image)','atwImageUpload(x,i,"team","Portrait image")',$data);
  if($file==='admin.js')$data=str_replace('input("Description",`services.${i}.description`,x.description,true,true)', 'atwImageUpload(x,i,"services","Service image")+input("Description",`services.${i}.description`,x.description,true,true)', $data);
