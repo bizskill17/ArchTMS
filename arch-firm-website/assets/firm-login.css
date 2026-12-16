@@ -14,3 +14,13 @@ body.login #nav a,body.login #backtoblog a{color:#35402d}
 body.login #nav,body.login #backtoblog{padding-left:0;text-align:center}
 body.login .language-switcher{font-family:Arial,Helvetica,sans-serif}
 @media(max-width:480px){body.login #login{padding-top:4vh}body.login h1 a{height:90px!important}}
+
+/* Compact branded login with prominent logo and full-width submit. */
+body.login #login{padding:4vh 0 24px}
+body.login h1 a{max-width:350px;height:150px!important;background-size:cover!important;margin:0 auto 0!important}
+body.login .atw-login-heading{font:700 24px/1.25 Arial,Helvetica,sans-serif;text-align:center;color:#263127;margin:0 0 16px}
+body.login #loginform{margin-top:0}
+body.login #loginform .forgetmenot{float:none;margin:8px 0 16px;display:block}
+body.login #loginform .submit{clear:both;float:none;margin:0;width:100%;padding:0}
+body.login #loginform #wp-submit{float:none;width:100%;min-height:44px;font-size:15px}
+@media(max-width:480px){body.login h1 a{height:128px!important}body.login .atw-login-heading{font-size:22px}}
