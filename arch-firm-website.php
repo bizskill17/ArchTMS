@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Architecture Firm Website
  * Description: Standalone architectural practice website and administrator content panel.
- * Version: 3.2.25
+ * Version: 3.2.26
  */
 if (!defined('ABSPATH')) { exit; }
 
@@ -103,7 +103,7 @@ add_action('template_redirect', function () {
     if (!$section) { return; }
     if ($section === 'admin') {
         nocache_headers();
-        if (!atw_admin_user()) { wp_safe_redirect(wp_login_url(atw_url('admin'))); exit; }
+        if (!atw_admin_user()) { wp_safe_redirect(function_exists('atw_firm_login_url')?atw_firm_login_url():wp_login_url(atw_url('admin'))); exit; }
         if (!atw_can_edit()) { wp_die('Only a WordPress administrator can manage the website.', 'Access denied', array('response'=>403)); }
         if ($_SERVER['REQUEST_METHOD'] === 'POST') { atw_handle_admin_post(); }
     } elseif ($section === 'contact' && $_SERVER['REQUEST_METHOD'] === 'POST') {

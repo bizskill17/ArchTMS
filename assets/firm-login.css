@@ -1,0 +1,16 @@
+/* Scoped to the firm website login by login_enqueue_scripts. */
+body.login{background:linear-gradient(145deg,#c8d1c0 0%,#f5f3ed 62%,#e5dfd1 100%);font-family:Arial,Helvetica,sans-serif;color:#263127;min-height:100vh}
+body.login #login{width:min(390px,calc(100% - 36px));padding:6vh 0 30px}
+body.login h1 a{width:100%!important;max-width:300px;height:112px!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;margin:0 auto 22px!important;box-shadow:none}
+body.login #loginform,body.login #lostpasswordform,body.login #resetpassform{border:1px solid #dedfd5;border-radius:12px;background:#fff;padding:26px;box-shadow:0 8px 28px #26312712}
+body.login label{font-size:14px;font-weight:600;color:#35402d}
+body.login .input{font-family:Arial,Helvetica,sans-serif;font-size:16px;border:1px solid #c9cbbf;border-radius:6px;padding:10px 12px;background:#fafaf7;color:#263127}
+body.login .input:focus{border-color:#87916f;box-shadow:0 0 0 2px #87916f55}
+body.login .button-primary{background:#52663a;border-color:#52663a;color:#fff;border-radius:6px;font-weight:600;min-height:42px;padding:0 20px}
+body.login .button-primary:hover,body.login .button-primary:focus{background:#39492c;border-color:#39492c}
+body.login .button.wp-hide-pw{color:#52663a}
+body.login .message,body.login .notice,body.login #login_error{border-radius:6px;box-shadow:none}
+body.login #nav a,body.login #backtoblog a{color:#35402d}
+body.login #nav,body.login #backtoblog{padding-left:0;text-align:center}
+body.login .language-switcher{font-family:Arial,Helvetica,sans-serif}
+@media(max-width:480px){body.login #login{padding-top:4vh}body.login h1 a{height:90px!important}}
