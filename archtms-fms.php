@@ -2,7 +2,7 @@
 /**
  * Plugin Name: ArchTMS - Flow Management System
  * Description: Independent project workflow add-on for ArchTMS.
- * Version: 1.0.70
+ * Version: 1.0.71
  * Requires PHP: 7.4
  * Author: BizSkill
  */
@@ -64,7 +64,8 @@ function afms_step_history($x){echo '<div class="afms-history">';if(empty($x['hi
 
 function afms_last_update($x){$history=$x['history']??[];if(!is_array($history)||!$history)return '';$last=end($history);$at=$last['at']??'';if(!is_string($at)||!preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/D',$at))return '';return substr($at,8,2).'/'.substr($at,5,2).'/'.substr($at,0,4).' '.substr($at,11);}
 
-function afms_missing_fields($x,$users){$fields=[];if(empty($x['assignee'])||!isset($users[(int)$x['assignee']]))$fields[]='Assignee';if(empty($x['due']))$fields[]='Due Date';return $fields;}
+function afms_valid_due($date){return is_string($date)&&preg_match('/^\d{4}-\d{2}-\d{2}$/D',$date)&&checkdate((int)substr($date,5,2),(int)substr($date,8,2),(int)substr($date,0,4));}
+function afms_missing_fields($x,$users){$fields=[];if(empty($x['assignee'])||!isset($users[(int)$x['assignee']]))$fields[]='Assignee';if(!afms_valid_due($x['due']??null))$fields[]='Due Date';return $fields;}
 function afms_missing_step_fields($s){$a=['assign'=>0,'due'=>0];$users=afms_users();foreach($s as $m)foreach($m['steps'] as $x){if($x['status']==='Completed')continue;$fields=afms_missing_fields($x,$users);if(in_array('Assignee',$fields,true))$a['assign']++;if(in_array('Due Date',$fields,true))$a['due']++;}return $a;}
 
 function afms_report_filters(){$out=[];foreach(['project','milestone','assignee','status','from','to','group'] as $key){$raw=$_GET[$key]??'';if(!is_string($raw))continue;$v=sanitize_text_field(wp_unslash($raw));if($v!=='')$out[$key]=$v;}foreach(['from','to'] as $k)if(isset($out[$k])&&!preg_match('/^\d{4}-\d{2}-\d{2}$/D',$out[$k]))unset($out[$k]);if(isset($out['group'])&&!in_array($out['group'],['project','milestone','assignee','due','status'],true))unset($out['group']);return $out;}

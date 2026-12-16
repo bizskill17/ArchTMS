@@ -8,17 +8,20 @@ foreach($flows as $flow){if($flow->closed)continue;foreach(afms_read($flow) as $
 }}
 usort($missingRows,function($a,$b)use($label){return strnatcasecmp($label($a['flow']->project_id),$label($b['flow']->project_id));});
 ?><div class="afms-page-header"><?php afms_menu_toggle();?><h1>Missing</h1><span id="afms-missing-status" role="status" aria-live="polite" class="afms-missing-status"></span><button type="button" id="afms-missing-save" class="afms-missing-save" disabled>Save</button></div>
-<div class="card scroll afms-report-table"><table id="afms-missing-list"><thead><tr><th class="afms-h-serial">SL</th><th>Project</th><th>Milestone</th><th>Task</th><th>Assignee</th><th>Missing</th></tr></thead><tbody>
+<div class="card scroll afms-report-table"><table id="afms-missing-list"><thead><tr><th class="afms-h-serial">SL</th><th>Project</th><th>Milestone</th><th>Task</th><th>Assignee</th><th>Due Date</th><th>Missing</th></tr></thead><tbody>
 <?php foreach($missingRows as $i=>$entry):$flow=$entry['flow'];$task=$entry['task'];$form='afms-missing-form-'.$flow->id.'-'.$entry['mi'].'-'.$entry['si'];$missingAssignee=in_array('Assignee',$entry['fields'],true);$missingDue=in_array('Due Date',$entry['fields'],true);?><tr><td class="afms-list-serial"><?php echo $i+1;?></td><td><?php echo $e($label($flow->project_id));?></td><td><?php echo $e($entry['milestone']);?></td><td><?php echo $e($task['name']);?></td>
 <td class="afms-missing-assignee"><?php if($missingAssignee&&$admin):?><select name="assignee" form="<?php echo esc_attr($form);?>" aria-label="<?php echo esc_attr('Assignee for '.$task['name']);?>"><option value="">Select Assignee</option><?php foreach($users as $id=>$employee):?><option value="<?php echo (int)$id;?>"><?php echo $e($employee);?></option><?php endforeach;?></select><?php else:echo $e($users[$task['assignee']]??'');endif;?></td>
-<td class="afms-missing-fields"><span><?php echo $e(implode(', ',$entry['fields']));?></span><?php if($missingDue):?><input type="date" name="due" form="<?php echo esc_attr($form);?>" aria-label="<?php echo esc_attr('Due date for '.$task['name']);?>"><?php endif;?>
+<td class="afms-missing-due"><?php if($missingDue):?><input type="date" name="due" form="<?php echo esc_attr($form);?>" aria-label="<?php echo esc_attr('Due date for '.$task['name']);?>" title="Select missing due date"><?php else:echo $e(date('d/m/Y',strtotime($task['due'])));endif;?></td>
+<td class="afms-missing-fields"><span><?php echo $e(implode(', ',$entry['fields']));?></span>
 <form id="<?php echo esc_attr($form);?>" method="post" action="<?php echo esc_url(afms_url('missing'));?>"><?php afms_field();?><input type="hidden" name="op" value="edit_missing"><input type="hidden" name="record" value="<?php echo (int)$flow->id;?>"><input type="hidden" name="revision" value="<?php echo (int)$flow->revision;?>"><input type="hidden" name="milestone" value="<?php echo (int)$entry['mi'];?>"><input type="hidden" name="step" value="<?php echo (int)$entry['si'];?>">
 </form></td></tr><?php endforeach;?></tbody></table></div>
 <style>
 #afms-missing-list td,#afms-missing-list th{padding:6px 8px;vertical-align:middle}
 #afms-missing-list .afms-missing-assignee{min-width:160px;width:190px}
 #afms-missing-list .afms-missing-assignee select,#afms-missing-list .afms-missing-assignee .afms-searchable-select,#afms-missing-list .afms-missing-assignee .afms-select-button{width:100%;min-width:0}
-#afms-missing-list .afms-missing-fields input{display:block;width:140px;margin-top:4px;padding:4px}
+#afms-missing-list .afms-missing-due{width:145px;min-width:135px}
+#afms-missing-list .afms-missing-due input{display:block;width:100%;min-width:120px;padding:6px;font-size:13px}
+#afms-missing-list .afms-missing-fields{white-space:normal;min-width:85px}
 .afms-missing-status{font-size:12px;color:#17683a;margin-left:auto;white-space:normal}.afms-missing-status.is-error{color:#b42318}#afms-missing-list[aria-busy="true"]{opacity:.8}
 #afms-missing-list form{margin:0}
 .afms-missing-save{min-width:85px;font-weight:600;background:#3654ea;color:white;padding:8px 16px}
@@ -69,7 +72,7 @@ usort($missingRows,function($a,$b)use($label){return strnatcasecmp($label($a['fl
      if(!remaining.length)row.remove();
      else{
       if(assignee?.value&&!remaining.includes('Assignee'))row.querySelector('.afms-missing-assignee').textContent=caption;
-      if(due?.value&&!remaining.includes('Due Date'))due.remove();
+      if(due?.value&&!remaining.includes('Due Date')){const parts=due.value.split('-');row.querySelector('.afms-missing-due').textContent=parts[2]+'/'+parts[1]+'/'+parts[0]}
       row.querySelector('.afms-missing-fields span').textContent=remaining.join(', ');
       row.classList.remove('afms-save-error');
      }
