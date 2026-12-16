@@ -60,3 +60,18 @@ body{background:var(--atw-admin-paper)!important;color:var(--atw-admin-ink)}
 #editor .atw-logo-remove{display:inline-flex!important;align-items:center!important;gap:7px!important;background:#fff0ef!important;color:#b42328!important;border:1px solid #e3b4b4!important;border-radius:6px!important;padding:8px 12px!important;font-size:13px!important;font-weight:600!important;text-decoration:none!important;cursor:pointer!important}
 #editor .atw-logo-remove:hover{background:#b42328!important;color:white!important}
 @media(max-width:600px){#editor .logo-preview{flex-wrap:wrap!important;gap:12px!important}}
+
+/* Founder media cards: compact, aligned, and responsive. */
+#editor .atw-founder-media-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:14px;align-items:stretch}
+#editor .atw-founder-media-card{display:flex;flex-direction:column;gap:12px;min-width:0;padding:16px;border:1px solid #dedfd5;border-radius:9px;background:#fafaf7}
+#editor .atw-founder-media-card h4{margin:0;font-size:16px!important;font-weight:600}
+#editor .atw-founder-media-card .field{min-width:0;margin:0!important;display:flex;flex-direction:column;gap:6px}
+#editor .atw-founder-media-card input,#editor .atw-founder-media-card select{width:100%;min-width:0}
+#editor .atw-founder-media-card input[type=file]{font-size:12px!important;padding:8px!important}
+#editor .atw-founder-preview,#editor .atw-founder-video-preview{height:168px;display:flex;align-items:center;justify-content:center;background:transparent;overflow:hidden}
+#editor .atw-founder-media-card .project-image-preview{display:block;width:auto!important;height:auto!important;max-width:100%!important;max-height:168px!important;object-fit:contain!important;object-position:center!important;margin:0!important;border:0!important;background:transparent!important;border-radius:5px}
+#editor .atw-founder-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:auto}
+#editor .atw-founder-actions .atw-logo-remove{width:auto!important;flex:0 0 auto!important;align-self:flex-start!important;padding:7px 11px!important}
+#editor .atw-founder-actions .atw-logo-remove[hidden]{display:none!important}
+#editor .atw-founder-upload-status{font-size:12px;color:#43553a}
+@media(max-width:900px){#editor .atw-founder-media-grid{grid-template-columns:minmax(0,1fr)}}
