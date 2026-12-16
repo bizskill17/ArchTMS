@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Architecture Firm Website
  * Description: Standalone architectural practice website and administrator content panel.
- * Version: 3.2.15
+ * Version: 3.2.16
  */
 if (!defined('ABSPATH')) { exit; }
 
