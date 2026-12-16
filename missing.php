@@ -7,12 +7,13 @@ foreach($flows as $flow){if($flow->closed)continue;foreach(afms_read($flow) as $
  if($fields)$missingRows[]=['flow'=>$flow,'milestone'=>$milestone['name'],'task'=>$task,'mi'=>$mi,'si'=>$si,'fields'=>$fields];
 }}
 usort($missingRows,function($a,$b)use($label){return strnatcasecmp($label($a['flow']->project_id),$label($b['flow']->project_id));});
-?><div class="afms-page-header"><?php afms_menu_toggle();?><h1>Missing</h1><span id="afms-missing-status" role="status" aria-live="polite" class="afms-missing-status"></span><button type="button" id="afms-missing-save" class="afms-missing-save" disabled>Save</button></div>
-<div class="card scroll afms-report-table"><table id="afms-missing-list"><thead><tr><th class="afms-h-serial">SL</th><th>Project</th><th>Milestone</th><th>Task</th><th>Assignee</th><th>Due Date</th><th>Missing</th></tr></thead><tbody>
-<?php foreach($missingRows as $i=>$entry):$flow=$entry['flow'];$task=$entry['task'];$form='afms-missing-form-'.$flow->id.'-'.$entry['mi'].'-'.$entry['si'];$missingAssignee=in_array('Assignee',$entry['fields'],true);$missingDue=in_array('Due Date',$entry['fields'],true);?><tr><td class="afms-list-serial"><?php echo $i+1;?></td><td><?php echo $e($label($flow->project_id));?></td><td><?php echo $e($entry['milestone']);?></td><td><?php echo $e($task['name']);?></td>
+$missingProjects=[];foreach($missingRows as $entry){$pid=(int)$entry['flow']->project_id;$missingProjects[$pid]=$label($pid);}natcasesort($missingProjects);
+?><div class="afms-page-header afms-missing-header"><?php afms_menu_toggle();?><h1>Missing</h1><div class="afms-missing-project-filter"><select id="afms-missing-project" aria-label="Filter by project"><option value="">All Projects</option><?php foreach($missingProjects as $pid=>$projectLabel):?><option value="<?php echo (int)$pid;?>"><?php echo $e($projectLabel);?></option><?php endforeach;?></select></div><span id="afms-missing-status" role="status" aria-live="polite" class="afms-missing-status"></span><button type="button" id="afms-missing-save" class="afms-missing-save" disabled>Save</button></div>
+<div class="card scroll afms-report-table afms-missing-card"><table id="afms-missing-list"><thead><tr><th class="afms-h-serial">SL</th><th>Project</th><th>Milestone</th><th>Task</th><th>Assignee</th><th>Due Date</th><th>Missing</th></tr></thead><tbody>
+<?php foreach($missingRows as $i=>$entry):$flow=$entry['flow'];$task=$entry['task'];$form='afms-missing-form-'.$flow->id.'-'.$entry['mi'].'-'.$entry['si'];$missingAssignee=in_array('Assignee',$entry['fields'],true);$missingDue=in_array('Due Date',$entry['fields'],true);?><tr data-project="<?php echo (int)$flow->project_id;?>"><td class="afms-list-serial"><?php echo $i+1;?></td><td><?php echo $e($label($flow->project_id));?></td><td><?php echo $e($entry['milestone']);?></td><td><?php echo $e($task['name']);?></td>
 <td class="afms-missing-assignee"><?php if($missingAssignee&&$admin):?><select name="assignee" form="<?php echo esc_attr($form);?>" aria-label="<?php echo esc_attr('Assignee for '.$task['name']);?>"><option value="">Select Assignee</option><?php foreach($users as $id=>$employee):?><option value="<?php echo (int)$id;?>"><?php echo $e($employee);?></option><?php endforeach;?></select><?php else:echo $e($users[$task['assignee']]??'');endif;?></td>
 <td class="afms-missing-due"><?php if($missingDue):?><input type="date" name="due" form="<?php echo esc_attr($form);?>" aria-label="<?php echo esc_attr('Due date for '.$task['name']);?>" title="Select missing due date"><?php else:echo $e(date('d/m/Y',strtotime($task['due'])));endif;?></td>
-<td class="afms-missing-fields"><span><?php echo $e(implode(', ',$entry['fields']));?></span>
+<td class="afms-missing-fields"><span class="afms-missing-tag"><?php echo $e(implode(', ',$entry['fields']));?></span>
 <form id="<?php echo esc_attr($form);?>" method="post" action="<?php echo esc_url(afms_url('missing'));?>"><?php afms_field();?><input type="hidden" name="op" value="edit_missing"><input type="hidden" name="record" value="<?php echo (int)$flow->id;?>"><input type="hidden" name="revision" value="<?php echo (int)$flow->revision;?>"><input type="hidden" name="milestone" value="<?php echo (int)$entry['mi'];?>"><input type="hidden" name="step" value="<?php echo (int)$entry['si'];?>">
 </form></td></tr><?php endforeach;?></tbody></table></div>
 <style>
@@ -28,6 +29,20 @@ usort($missingRows,function($a,$b)use($label){return strnatcasecmp($label($a['fl
 .afms-missing-save:disabled{opacity:.45;cursor:default}
 #afms-missing-list tr.afms-unsaved td{background:#fffbeb}
 #afms-missing-list tr.afms-save-error td{background:#fff0f0}
+.afms-missing-header{gap:10px;flex-wrap:wrap}
+.afms-missing-project-filter{width:clamp(170px,28vw,320px);min-width:0;margin-left:4px}
+.afms-missing-project-filter select,.afms-missing-project-filter .afms-searchable-select,.afms-missing-project-filter .afms-select-button{width:100%;min-width:0}
+.afms-missing-project-filter .afms-select-button{background:linear-gradient(110deg,#fff,#f3efff);border-color:#c9c8f2;color:#273667}
+.afms-missing-card{background:linear-gradient(125deg,#fff 55%,#f8f6ff);border-color:#dcdff1;box-shadow:0 3px 14px #384d9010}
+#afms-missing-list thead tr{background:linear-gradient(105deg,#3269e6 0%,#5354d9 52%,#793bd5 100%)}
+main #afms-missing-list thead th{background:transparent!important;color:#fff!important;border-color:#ffffff36!important;font-weight:600;padding:8px}
+#afms-missing-list tbody tr:nth-child(even):not(.afms-unsaved):not(.afms-save-error) td{background:#f8f8fe}
+#afms-missing-list tbody tr:not(.afms-unsaved):not(.afms-save-error):hover td{background:#eef0ff}
+#afms-missing-list .afms-missing-tag{display:inline-block;background:linear-gradient(110deg,#fff4e5,#fdf0fa);color:#875329;border:1px solid #efd8d2;border-radius:5px;padding:4px 6px;font-size:12px;line-height:1.35}
+.afms-missing-save{background:linear-gradient(105deg,#3269e6,#793bd5);box-shadow:0 2px 6px #6555d52b}
+.afms-missing-card .afms-list-controls input{background:linear-gradient(110deg,#fff,#faf9ff);border-color:#d6d8ed}
+@media(max-width:720px){.afms-missing-project-filter{order:4;width:100%;margin:0}.afms-missing-status{margin-left:auto}}
+
 </style>
 
 <script>
