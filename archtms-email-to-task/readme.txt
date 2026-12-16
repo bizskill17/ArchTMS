@@ -1,5 +1,5 @@
 === ArchTMS – Email to Task ===
-Version: 1.0.7
+Version: 1.0.8
 Requires PHP: 7.4
 Requires ArchTMS: 3.1.18
 Independent add-on. Package only the archtms-email-to-task directory. Activate after main ArchTMS. No FMS dependency. Deactivation preserves data and tasks.
@@ -19,3 +19,5 @@ Scheduling: WP-Cron every five minutes (or configured longer interval); actual e
 1.0.6: OTP/verification-code detection before storage of email body and before AI analysis; ignored OTP records excluded from inbox; secure admin-only attachment download links. Existing queued OTPs are excluded when processed. Supported imported attachments remain PDF and images only.
 
 1.0.7: Hide Manual email import / test section in the Email Inbox. Existing ingestion and processing logic unchanged.
+
+1.0.8: Module Home navigation compatible with ArchTMS 3.1.21; email processing unchanged.
