@@ -6,22 +6,38 @@ const paths={home:'M3 11l9-8 9 8M5 10v11h5v-6h4v6h5V10',branding:'M3 4h18v16H3zM
 function icon(key){const svg=document.createElementNS(svgNS,'svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('width','20');svg.setAttribute('height','20');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.65');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');const p=document.createElementNS(svgNS,'path');p.setAttribute('d',paths[key]||paths.sections);svg.append(p);return svg;}
 const labels={home:'Home page',branding:'Logo & branding',projects:'Projects',studio:'About us',about:'About us',services:'Services',founder:'Founder',team:'Team',reviews:'Reviews',sections:'Page sections',contact:'Contact'};
 function text(el){return (el.textContent||'').trim().replace(/\s+/g,' ');}
-function setLogo(src){const box=document.querySelector('.atw-admin-brand');if(!box)return;if(box.dataset.logo===String(src||''))return;box.dataset.logo=String(src||'');box.replaceChildren();if(src){const image=document.createElement('img');image.alt='Firm logo';image.src=src;image.addEventListener('error',()=>{box.textContent=settings.name||'4Line Architects';},{once:true});box.append(image);}else{box.textContent=settings.name||'4Line Architects';}}
-function refreshLogo(){const api=window.atwArchWeb?.api;if(!api)return;fetch(api,{credentials:'same-origin',cache:'no-store'}).then(r=>r.ok?r.json():null).then(data=>{if(!data?.branding)return;const b=data.branding;let src=b.logoData||((b.showLogo||['logo','both'].includes(b.displayMode))?b.logoPath:'');if(src&&!src.startsWith('data:'))src=window.atwArchWeb.map[String(src).replace(/^\//,'')]||src;setLogo(src);}).catch(()=>{});}
+function setLogo(src,mode,name){
+ const box=document.querySelector('.atw-admin-brand');if(!box)return;
+ name=String(name||settings.name||'4Line Architects');mode=['logo','name','both'].includes(mode)?mode:(src?'both':'name');
+ if(!src)mode='name';
+ const key=JSON.stringify([src,mode,name]);if(box.dataset.logo===key)return;box.dataset.logo=key;box.replaceChildren();
+ if(mode!=='name'&&src){const image=document.createElement('img');image.alt=name;image.src=src;image.addEventListener('error',()=>{image.remove();if(!box.querySelector('.atw-admin-brand-name')){const label=document.createElement('span');label.className='atw-admin-brand-name';label.textContent=name;box.append(label);}},{once:true});box.append(image);}
+ if(mode!=='logo'){const label=document.createElement('span');label.className='atw-admin-brand-name';label.textContent=name;box.append(label);}
+}
+function refreshLogo(){const api=window.atwArchWeb?.api;if(!api)return;fetch(api,{credentials:'same-origin',cache:'no-store'}).then(r=>r.ok?r.json():null).then(data=>{if(!data?.branding)return;const b=data.branding;let src=b.logoData||b.logoPath||'';if(src&&!src.startsWith('data:'))src=window.atwArchWeb.map[String(src).replace(/^\//,'')]||src;setLogo(src,b.displayMode||((b.showLogo&&src)?'both':'name'),b.name||b.firmName||b.logoAlt||settings.name);}).catch(()=>{});}
 function init(){
  const tabs=[...document.querySelectorAll('button[data-tab],a[data-tab]')];if(!tabs.length)return;
  const sidebar=tabs[0].closest('aside,.sidebar,.admin-sidebar')||tabs[0].parentElement.parentElement;sidebar.classList.add('atw-admin-sidebar');
- const original=Array.from(sidebar.querySelectorAll('*')).find(el=>el.children.length===0&&/^studio admin$/i.test(text(el)));let oldBrand=sidebar.querySelector('.sidebar-brand,.admin-brand,.brand');
- if(!oldBrand&&original)oldBrand=original.closest('a')||original.parentElement.parentElement;
- if(oldBrand&&oldBrand!==sidebar&&!tabs.some(t=>oldBrand.contains(t)))oldBrand.hidden=true;
- const brand=document.createElement('div');brand.className='atw-admin-brand';sidebar.prepend(brand);setLogo(settings.logo||'');
+ // Remove the legacy branding block even if its CSS overrides the hidden attribute.
+ const oldBlocks=new Set();
+ for(const el of sidebar.querySelectorAll('*')){
+  if(el.children.length||!/^studio\s*admin$/i.test(text(el)))continue;
+  let block=el;
+  while(block.parentElement&&block.parentElement!==sidebar&&!tabs.some(t=>block.parentElement.contains(t)))block=block.parentElement;
+  oldBlocks.add(block);
+ }
+ for(const el of sidebar.querySelectorAll('.sidebar-brand,.admin-brand,.brand'))if(!tabs.some(t=>el.contains(t)))oldBlocks.add(el);
+ for(const block of oldBlocks){block.style.setProperty('display','none','important');block.setAttribute('aria-hidden','true');}
+ const brand=document.createElement('div');brand.className='atw-admin-brand';sidebar.prepend(brand);setLogo(settings.logo||'',settings.mode,settings.name);
  for(const btn of tabs){const key=btn.dataset.tab;const title=labels[key]||text(btn).replace(/^\d+\s*/,'');btn.replaceChildren(icon(key==='about'?'studio':key),document.createTextNode(title));btn.addEventListener('click',()=>{tabs.forEach(t=>t.classList.toggle('atw-selected',t===btn));});}
  const selected=tabs.find(t=>t.matches('.active,.is-active,.current,[aria-selected="true"],[aria-current="page"]'))||tabs[0];selected.classList.add('atw-selected');
+ const nav=document.createElement('div');nav.className='atw-admin-nav';tabs[0].parentElement.insertBefore(nav,tabs[0]);for(const btn of tabs)nav.append(btn);
  const wrap=document.createElement('div');wrap.className='atw-logout-wrap';const logout=document.createElement('a');logout.className='atw-logout';logout.href=settings.logout;logout.append(icon('logout'),document.createTextNode('Log out'));wrap.append(logout);sidebar.append(wrap);
- for(const el of document.querySelectorAll('h1,h2,p,span,small,div')){if(el.children.length)continue;const t=text(el);if(/^website content$/i.test(t)){el.textContent='Admin Panel';el.classList.add('atw-admin-top-title');}else if(/^(4line architects\s*[·•]\s*guwahati|owner access only|studio admin|content)$/i.test(t)&&!el.closest('#editor')){el.hidden=true;}}
+ for(const el of document.querySelectorAll('h1,h2,p,span,small,div')){if(el.children.length)continue;const t=text(el);if(/^website content$/i.test(t)){el.textContent='Admin Panel';el.classList.add('atw-admin-top-title');}else if(/^(4line architects\s*[·•]\s*guwahati|owner access only|studio admin|content)$/i.test(t)&&!el.closest('#editor')){el.style.setProperty('display','none','important');}}
  function simplify(){
   for(const el of document.querySelectorAll('h1,h2,p')){if(el.closest('#editor')||el.children.length)continue;const t=text(el);if(/^make the first impression yours\.?$/i.test(t)){el.textContent='Home page';el.classList.add('atw-admin-page-title');}else if(/^edit the hero text visitors see first\.?$/i.test(t)){el.hidden=true;}}
  }
+ document.title='Admin Panel · '+(settings.name||'4Line Architects');
  simplify();
  const workspace=document.querySelector('.workspace')||document.querySelector('.admin-main');if(workspace)new MutationObserver(simplify).observe(workspace,{subtree:true,childList:true});
  const save=document.querySelector('#save-button');if(save){const statusEl=document.querySelector('#save-status,#status,.save-status,[role=status]');if(statusEl)new MutationObserver(()=>{if(/saved/i.test(text(statusEl)))refreshLogo();}).observe(statusEl,{childList:true,subtree:true,characterData:true});save.addEventListener('click',()=>{setTimeout(refreshLogo,1200);setTimeout(refreshLogo,3500);});}
