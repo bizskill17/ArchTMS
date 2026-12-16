@@ -46,12 +46,26 @@ function init(){
  const nav=document.createElement('div');nav.className='atw-admin-nav';tabs[0].parentElement.insertBefore(nav,tabs[0]);for(const btn of tabs)nav.append(btn);
  const wrap=document.createElement('div');wrap.className='atw-logout-wrap';const logout=document.createElement('a');logout.className='atw-logout';logout.href=settings.logout;logout.append(icon('logout'),document.createTextNode('Log out'));wrap.append(logout);sidebar.append(wrap);
  for(const el of document.querySelectorAll('h1,h2,p,span,small,div')){if(el.children.length)continue;const t=text(el);if(/^website content$/i.test(t)){el.textContent='Admin Panel';el.classList.add('atw-admin-top-title');}else if(/^(4line architects\s*[·•]\s*guwahati|owner access only|studio admin|content)$/i.test(t)&&!el.closest('#editor')){el.style.setProperty('display','none','important');}}
+ // Use the same source of truth for sidebar labels and main view headings.
+ const workspace=document.querySelector('.workspace')||document.querySelector('.admin-main');
  function simplify(){
-  for(const el of document.querySelectorAll('h1,h2,p')){if(el.closest('#editor')||el.children.length)continue;const t=text(el);if(/^make the first impression yours\.?$/i.test(t)){el.textContent='Home page';el.classList.add('atw-admin-page-title');}else if(/^edit the hero text visitors see first\.?$/i.test(t)){el.hidden=true;}}
+  if(!workspace)return;
+  const current=tabs.find(t=>t.classList.contains('atw-selected'))||tabs[0];
+  const title=labels[current.dataset.tab]||text(current);
+  const candidates=Array.from(workspace.querySelectorAll('h1,h2')).filter(el=>!el.closest('#editor')&&!el.classList.contains('atw-admin-top-title')&&!/^admin panel$/i.test(text(el)));
+  const heading=candidates.find(el=>el.tagName==='H1')||candidates[0];
+  if(heading){if(text(heading)!==title)heading.textContent=title;heading.classList.add('atw-admin-page-title');}
+  for(const el of workspace.querySelectorAll('p,span,small')){
+   if(el.closest('#editor')||el.children.length)continue;
+   const t=text(el);
+   if(/^edit the hero text visitors see first\.?$/i.test(t))el.hidden=true;
+   if(heading&&el.compareDocumentPosition(heading)&Node.DOCUMENT_POSITION_FOLLOWING&&t.toLowerCase()===title.toLowerCase())el.hidden=true;
+  }
  }
  document.title='Admin Panel · '+(settings.name||'4Line Architects');
  simplify();
- const workspace=document.querySelector('.workspace')||document.querySelector('.admin-main');if(workspace)new MutationObserver(simplify).observe(workspace,{subtree:true,childList:true});
+ for(const tab of tabs)tab.addEventListener('click',()=>{simplify();requestAnimationFrame(simplify);});
+ if(workspace)new MutationObserver(simplify).observe(workspace,{subtree:true,childList:true,characterData:true});
  // Keep the status node available to the existing save code, but show only transient feedback.
  for(const link of document.querySelectorAll('a'))if(/^preview site$/i.test(text(link))&&!link.closest('#editor'))link.style.setProperty('display','none','important');
  const save=document.querySelector('#save-button');
