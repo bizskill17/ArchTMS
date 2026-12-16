@@ -173,6 +173,8 @@ add_action('login_footer',function(){
 add_filter('login_redirect',function($redirect,$requested,$user){if(atw_is_firm_login()&&$user instanceof WP_User&&user_can($user,'manage_options'))return atw_url('admin');return $redirect;},10,3);
 add_filter('logout_redirect',function($redirect,$requested,$user){return atw_is_firm_login()?atw_firm_login_url():$redirect;},10,3);
 function atw_admin_redesign($html){
+ // Set the browser title in the original HTML before first paint.
+ $html=preg_replace('~<title\b[^>]*>.*?</title>~is','<title>Admin Panel · 4Line Architects</title>',$html,1);
  $branding=atw_archweb_content()['branding']??[];
  $logo='';
  if(!empty($branding['logoData'])&&preg_match('~^data:image/webp;base64,[A-Za-z0-9+/=]+$~D',$branding['logoData']))$logo=$branding['logoData'];
@@ -181,7 +183,7 @@ function atw_admin_redesign($html){
  $settings=['logo'=>$logo,'mode'=>$mode,'logout'=>html_entity_decode(wp_logout_url(atw_url('admin')),ENT_QUOTES,'UTF-8'),'name'=>$branding['name']??$branding['firmName']??$branding['logoAlt']??'4Line Architects'];
  // Gate the first paint until the admin redesign has initialized; fail open if its script cannot load.
  $style='<style>html.atw-admin-loading body{visibility:hidden!important}</style><script>(function(){var root=document.documentElement;root.classList.add("atw-admin-loading");window.atwRevealAdmin=function(){root.classList.remove("atw-admin-loading");};window.setTimeout(window.atwRevealAdmin,4000);})();</script><link rel="stylesheet" href="'.esc_url(ATW_URL.'assets/admin-redesign.css?v=3.2.38').'">';
- $script='<script>window.atwAdminDesign='.wp_json_encode($settings,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT).';</script><script defer src="'.esc_url(ATW_URL.'assets/admin-redesign.js?v=3.2.39').'"></script>';
+ $script='<script>window.atwAdminDesign='.wp_json_encode($settings,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT).';</script><script defer src="'.esc_url(ATW_URL.'assets/admin-redesign.js?v=3.2.40').'"></script>';
  return str_replace(['</head>','</body>'],[$style.'</head>',$script.'</body>'],$html);
 }
 
