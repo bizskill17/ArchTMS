@@ -3,7 +3,7 @@
     const table=document.getElementById(id);if(!table||!table.tBodies.length)return;
     let rows=[],items=[];
     const bar=document.createElement('div');bar.className='afms-list-controls';
-    const existingSearch=id==='afms-missing-list'?document.getElementById('afms-missing-search'):null;const search=existingSearch||document.createElement('input');search.type='search';search.placeholder=placeholder;search.setAttribute('aria-label',placeholder);search.autocomplete='off';
+    const existingSearch=id==='afms-missing-list'?document.getElementById('afms-missing-search'):id==='afms-report-list'?document.getElementById('afms-task-search'):null;const search=existingSearch||document.createElement('input');search.type='search';search.placeholder=placeholder;search.setAttribute('aria-label',placeholder);search.autocomplete='off';
     const sizeLabel=document.createElement('label');sizeLabel.textContent='Rows per page ';
     const size=document.createElement('select');size.setAttribute('aria-label','Rows per page');[10,25,50,100].forEach(n=>{const option=document.createElement('option');option.value=String(n);option.textContent=String(n);size.appendChild(option)});sizeLabel.appendChild(size);if(!existingSearch)bar.append(search);
     const pager=document.createElement('nav');pager.className='afms-list-pagination';pager.setAttribute('aria-label','Table pages');
