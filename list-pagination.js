@@ -3,12 +3,12 @@
     const table=document.getElementById(id);if(!table||!table.tBodies.length)return;
     let rows=[],items=[];
     const bar=document.createElement('div');bar.className='afms-list-controls';
-    const search=document.createElement('input');search.type='search';search.placeholder=placeholder;search.setAttribute('aria-label',placeholder);search.autocomplete='off';
+    const existingSearch=id==='afms-missing-list'?document.getElementById('afms-missing-search'):null;const search=existingSearch||document.createElement('input');search.type='search';search.placeholder=placeholder;search.setAttribute('aria-label',placeholder);search.autocomplete='off';
     const sizeLabel=document.createElement('label');sizeLabel.textContent='Rows per page ';
-    const size=document.createElement('select');size.setAttribute('aria-label','Rows per page');[10,25,50,100].forEach(n=>{const option=document.createElement('option');option.value=String(n);option.textContent=String(n);size.appendChild(option)});sizeLabel.appendChild(size);bar.append(search);
+    const size=document.createElement('select');size.setAttribute('aria-label','Rows per page');[10,25,50,100].forEach(n=>{const option=document.createElement('option');option.value=String(n);option.textContent=String(n);size.appendChild(option)});sizeLabel.appendChild(size);if(!existingSearch)bar.append(search);
     const pager=document.createElement('nav');pager.className='afms-list-pagination';pager.setAttribute('aria-label','Table pages');
     const summary=document.createElement('span'),buttons=document.createElement('div');buttons.append(sizeLabel);pager.append(summary,buttons);
-    const container=table.closest('.scroll');if(id==='afms-report-list'||id==='afms-missing-list'){container.insertBefore(bar,table);container.appendChild(pager)}else{const tabs=container.parentNode.querySelector('.tabs');if(tabs){tabs.classList.add('afms-flow-tabs-search');tabs.appendChild(bar)}else container.parentNode.insertBefore(bar,container);container.after(pager)}
+    const container=table.closest('.scroll');if(id==='afms-report-list'||id==='afms-missing-list'){if(!existingSearch)container.insertBefore(bar,table);container.appendChild(pager)}else{const tabs=container.parentNode.querySelector('.tabs');if(tabs){tabs.classList.add('afms-flow-tabs-search');tabs.appendChild(bar)}else container.parentNode.insertBefore(bar,container);container.after(pager)}
     const empty=document.createElement('p');empty.className='afms-list-empty';empty.textContent='No matching records.';empty.hidden=true;pager.before(empty);
     let page=1;const projectFilter=id==='afms-missing-list'?document.getElementById('afms-missing-project'):null;
     function searchable(row){return Array.from(row.cells).slice(0,id==='afms-flow-list'?8:id==='afms-missing-list'?7:9).map(cell=>{const clone=cell.cloneNode(true);clone.querySelectorAll('select').forEach(n=>{const original=cell.querySelector('select');n.replaceWith(document.createTextNode(original?.selectedOptions[0]?.textContent||''))});clone.querySelectorAll('dialog,form,button').forEach(n=>n.remove());return clone.textContent}).join(' ').toLocaleLowerCase()}
