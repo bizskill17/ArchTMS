@@ -2,7 +2,7 @@
 /*
 Plugin Name: Banka TMS App
 Description: Recreates the Banka TMS workflow as a WordPress plugin with app-style pages and blank-template rendering.
-Version: 3.1.20
+Version: 3.1.21
 Author: Copilot
 */
 
@@ -10,7 +10,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('BANKA_TMS_APP_VERSION', '3.1.20');
+define('BANKA_TMS_APP_VERSION', '3.1.21');
 define('BANKA_TMS_APP_DIR', plugin_dir_path(__FILE__));
 define('BANKA_TMS_APP_URL', plugin_dir_url(__FILE__));
 
@@ -284,3 +284,5 @@ function banka_tms_app_get_page_ids() {
 
     return array_filter($pages);
 }
+
+require_once BANKA_TMS_APP_DIR . 'includes/module-home.php';

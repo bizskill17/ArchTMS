@@ -385,8 +385,7 @@ function banka_tms_app_require_login() {
                 $message = 'Invalid username/email or password.';
             } else {
                 banka_tms_app_set_session($user->ID);
-                $redirect_to = esc_url_raw(wp_unslash($_POST['redirect_to'] ?? home_url('/tms-dashboard/')));
-                wp_safe_redirect($redirect_to ?: home_url('/tms-dashboard/'));
+                wp_safe_redirect(banka_tms_module_home_url());
                 exit;
             }
         }

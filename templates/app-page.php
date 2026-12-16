@@ -558,12 +558,13 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
 
         <button class="banka-tms-close-sidebar" type="button" aria-label="Close menu">×</button>
 
-        <nav class="banka-tms-nav">
+        <nav class="banka-tms-nav banka-tms-tasks-nav">
             <?php banka_tms_nav_item('tms-dashboard', 'Dashboard', 'dashboard', $page_slug); ?>
             <a class="banka-tms-nav-item<?php echo ($page_slug === 'tms-tasks' && $status_query === '') ? ' active' : ''; ?>" href="<?php echo esc_url(home_url('/tms-tasks/')); ?>"><?php echo banka_tms_icon('tasks', 'banka-tms-nav-icon'); ?><span>All Tasks</span></a>
             <a class="banka-tms-nav-item<?php echo ($page_slug === 'tms-tasks' && $status_query === 'pending') ? ' active' : ''; ?>" href="<?php echo esc_url(home_url('/tms-tasks/?status=pending')); ?>"><?php echo banka_tms_icon('pending', 'banka-tms-nav-icon'); ?><span>Pending Tasks</span></a>
             <a class="banka-tms-nav-item<?php echo ($page_slug === 'tms-tasks' && $status_query === 'completed') ? ' active' : ''; ?>" href="<?php echo esc_url(home_url('/tms-tasks/?status=completed')); ?>"><?php echo banka_tms_icon('completed', 'banka-tms-nav-icon'); ?><span>Completed Tasks</span></a>
             <a class="banka-tms-nav-item<?php echo ($page_slug === 'tms-tasks' && $status_query === 'pending-billing') ? ' active' : ''; ?>" href="<?php echo esc_url(home_url('/tms-tasks/?status=pending-billing')); ?>"><?php echo banka_tms_icon('pending', 'banka-tms-nav-icon'); ?><span>Pending Billing</span></a>
+            <details class="banka-tms-master-menu" <?php echo in_array($page_slug,array('tms-users','tms-designations','tms-categories','tms-project-types','tms-sites'),true)?'open':''; ?>><summary>Master</summary>
             <?php if ($is_admin_user) : ?>
                 <?php banka_tms_nav_item('tms-users', 'Users', 'users', $page_slug); ?>
                 <?php banka_tms_nav_item('tms-designations', 'Designations', 'designations', $page_slug); ?>
@@ -572,6 +573,7 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
             
             <?php if (banka_tms_project_field_config()['project_type']['form']) { banka_tms_nav_item('tms-project-types', 'Project Types', 'sites', $page_slug); } ?>
             <?php if ($is_admin_user) : ?><?php banka_tms_nav_item('tms-sites', 'Projects', 'sites', $page_slug); ?><?php endif; ?>
+            </details>
             <?php banka_tms_nav_item('tms-action-log', 'Action Log', 'log', $page_slug); ?>
             <?php if ($is_admin_user) : ?>
                 <?php banka_tms_nav_item('tms-settings', 'Admin Settings', 'settings', $page_slug); ?>
@@ -638,6 +640,7 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
         ?>
         <header class="banka-tms-app-header">
             <div class="banka-tms-header-menu-controls">
+                <?php banka_tms_module_home_link(); ?>
                 <button class="banka-tms-sidebar-visibility-toggle" type="button" aria-label="Hide left menu" title="Hide Menu">
                     <span class="banka-tms-sidebar-toggle-icon" aria-hidden="true">‹</span>
                 </button>

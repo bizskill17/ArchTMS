@@ -3,7 +3,7 @@ Contributors: Copilot
 Tags: dashboard, task management, users
 Requires at least: 6.0
 Tested up to: 6.5
-Stable tag: 3.1.20
+Stable tag: 3.1.21
 
 == Description ==
 
