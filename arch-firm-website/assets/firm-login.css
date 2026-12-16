@@ -1,39 +1,27 @@
-/* Scoped to the firm website login by login_enqueue_scripts. */
-body.login{background:linear-gradient(145deg,#c8d1c0 0%,#f5f3ed 62%,#e5dfd1 100%);font-family:Arial,Helvetica,sans-serif;color:#263127;min-height:100vh}
-body.login #login{width:min(390px,calc(100% - 36px));padding:6vh 0 30px}
-body.login h1 a{width:100%!important;max-width:300px;height:112px!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;margin:0 auto 22px!important;box-shadow:none}
-body.login #loginform,body.login #lostpasswordform,body.login #resetpassform{border:1px solid #dedfd5;border-radius:12px;background:#fff;padding:26px;box-shadow:0 8px 28px #26312712}
-body.login label{font-size:14px;font-weight:600;color:#35402d}
-body.login .input{font-family:Arial,Helvetica,sans-serif;font-size:16px;border:1px solid #c9cbbf;border-radius:6px;padding:10px 12px;background:#fafaf7;color:#263127}
-body.login .input:focus{border-color:#87916f;box-shadow:0 0 0 2px #87916f55}
-body.login .button-primary{background:#52663a;border-color:#52663a;color:#fff;border-radius:6px;font-weight:600;min-height:42px;padding:0 20px}
-body.login .button-primary:hover,body.login .button-primary:focus{background:#39492c;border-color:#39492c}
-body.login .button.wp-hide-pw{color:#52663a}
-body.login .message,body.login .notice,body.login #login_error{border-radius:6px;box-shadow:none}
-body.login #nav a,body.login #backtoblog a{color:#35402d}
-body.login #nav,body.login #backtoblog{padding-left:0;text-align:center}
-body.login .language-switcher{font-family:Arial,Helvetica,sans-serif}
-@media(max-width:480px){body.login #login{padding-top:4vh}body.login h1 a{height:90px!important}}
-
-/* Compact branded login with prominent logo and full-width submit. */
-body.login #login{padding:4vh 0 24px}
-body.login h1 a{max-width:350px;height:150px!important;background-size:cover!important;margin:0 auto 0!important}
-body.login .atw-login-heading{font:700 24px/1.25 Arial,Helvetica,sans-serif;text-align:center;color:#263127;margin:0 0 16px}
-body.login #loginform{margin-top:0}
-body.login #loginform .forgetmenot{float:none;margin:8px 0 16px;display:block}
+/* Firm login only. Native WordPress forms and authentication remain intact. */
+body.login{margin:0;box-sizing:border-box;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;background:#e9ede5;font-family:Arial,Helvetica,sans-serif;color:#263127}
+body.login #login{box-sizing:border-box;width:100%;max-width:408px;padding:26px 30px 24px;margin:0 auto;background:#fff;border:1px solid #dce1d7;border-top:4px solid #526347;border-radius:12px;box-shadow:0 14px 48px rgba(38,49,39,.10)}
+body.login h1{margin:0;padding:0}
+body.login h1 a{width:190px!important;max-width:100%!important;height:82px!important;background-size:100% auto!important;background-position:center!important;background-repeat:no-repeat!important;margin:0 auto 10px!important;box-shadow:none}
+body.login .atw-login-heading{font:700 23px/1.25 Arial,Helvetica,sans-serif;letter-spacing:-.4px;text-align:center;color:#263127;margin:0 0 24px}
+body.login #loginform,body.login #lostpasswordform,body.login #resetpassform{margin:0;padding:0;border:0;background:transparent;box-shadow:none;overflow:visible}
+body.login label{font:600 13px/1.5 Arial,Helvetica,sans-serif;color:#35402d}
+body.login .input{box-sizing:border-box;font:400 15px/1.5 Arial,Helvetica,sans-serif;border:1px solid #cbd1c6;border-radius:7px;min-height:43px;padding:9px 12px;margin:5px 0 15px;background:#fafbf9;color:#263127}
+body.login .input:focus{border-color:#738568;box-shadow:0 0 0 3px #73856824;outline:0}
+body.login .button-primary{background:#42553a;border:1px solid #42553a;color:#fff;border-radius:7px;font:600 14px Arial,Helvetica,sans-serif;min-height:44px;padding:0 20px;transition:background .15s}
+body.login .button-primary:hover,body.login .button-primary:focus{background:#30432a;border-color:#30432a}
+body.login .button.wp-hide-pw{color:#526347}
+body.login #loginform .forgetmenot{float:none;margin:4px 0 18px;display:flex;align-items:center;gap:7px}
+body.login #loginform .forgetmenot label{font-weight:400}
+body.login #loginform .forgetmenot input{margin:0}
 body.login #loginform .submit{clear:both;float:none;margin:0;width:100%;padding:0}
-body.login #loginform #wp-submit{float:none;width:100%;min-height:44px;font-size:15px}
-@media(max-width:480px){body.login h1 a{height:128px!important}body.login .atw-login-heading{font-size:22px}}
-
-/* Fit the standard login screen into ordinary desktop browser viewports. */
-body.login #login{box-sizing:border-box;width:min(370px,calc(100% - 32px));padding:clamp(12px,3vh,26px) 0 12px}
-body.login h1 a{width:220px!important;max-width:100%!important;height:96px!important;background-size:100% auto!important;margin:0 auto 6px!important}
-body.login .atw-login-heading{font-size:22px;margin:0 0 12px}
-body.login #loginform{padding:20px 24px;margin-top:0;margin-bottom:0}
-body.login #loginform .input{margin-bottom:12px;min-height:40px;padding:7px 12px}
-body.login #loginform .forgetmenot{margin:2px 0 12px}
-body.login #loginform #wp-submit{min-height:40px}
-body.login #nav{margin:14px 0 0!important}
-body.login #backtoblog{margin:10px 0 0!important}
-@media(max-height:700px){body.login #login{padding-top:12px}body.login h1 a{width:200px!important;height:82px!important}body.login #loginform{padding:16px 22px}.atw-login-heading{margin-bottom:10px!important}}
-@media(max-width:480px){body.login #login{padding-top:16px}body.login h1 a{width:200px!important;height:86px!important}}
+body.login #loginform #wp-submit{float:none;width:100%;min-height:44px}
+body.login .message,body.login .notice,body.login #login_error{border-radius:6px;box-shadow:none;margin:0 0 16px}
+body.login #nav,body.login #backtoblog{padding:0;text-align:center;font-size:13px}
+body.login #nav{margin:18px 0 0}
+body.login #backtoblog{margin:16px 0 0;padding-top:15px;border-top:1px solid #e5e8e1}
+body.login #nav a,body.login #backtoblog a{color:#43573b;text-decoration:none}
+body.login #nav a:hover,body.login #backtoblog a:hover{text-decoration:underline}
+body.login .language-switcher{font-family:Arial,Helvetica,sans-serif;margin:12px 0 0}
+@media(max-height:680px){body.login{padding:12px 16px}body.login #login{padding:18px 26px}body.login h1 a{height:68px!important;width:170px!important;margin-bottom:6px!important}body.login .atw-login-heading{margin-bottom:16px}body.login .input{margin-bottom:10px;min-height:40px}body.login #loginform .forgetmenot{margin-bottom:12px}body.login #nav{margin-top:12px}body.login #backtoblog{margin-top:12px;padding-top:10px}}
+@media(max-width:480px){body.login #login{padding-left:22px;padding-right:22px}body.login .atw-login-heading{font-size:21px}}
