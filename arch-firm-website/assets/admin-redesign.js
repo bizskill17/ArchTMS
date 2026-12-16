@@ -52,7 +52,23 @@ function init(){
  document.title='Admin Panel · '+(settings.name||'4Line Architects');
  simplify();
  const workspace=document.querySelector('.workspace')||document.querySelector('.admin-main');if(workspace)new MutationObserver(simplify).observe(workspace,{subtree:true,childList:true});
- const save=document.querySelector('#save-button');if(save){const statusEl=document.querySelector('#save-status,#status,.save-status,[role=status]');if(statusEl)new MutationObserver(()=>{if(/saved/i.test(text(statusEl)))refreshLogo();}).observe(statusEl,{childList:true,subtree:true,characterData:true});save.addEventListener('click',()=>{setTimeout(refreshLogo,1200);setTimeout(refreshLogo,3500);});}
+ // Keep the status node available to the existing save code, but show only transient feedback.
+ for(const link of document.querySelectorAll('a'))if(/^preview site$/i.test(text(link))&&!link.closest('#editor'))link.style.setProperty('display','none','important');
+ const save=document.querySelector('#save-button');
+ const statusEl=document.querySelector('#save-status,#status,.save-status')||Array.from(document.querySelectorAll('span,small,p,div')).find(el=>!el.children.length&&!el.closest('#editor')&&/^(all changes saved|saved\s*[·•]\s*site updated)$/i.test(text(el)))||document.querySelector('[role=status]');
+ if(statusEl){
+  statusEl.style.setProperty('display','none','important');
+  const toast=document.createElement('div');toast.className='atw-save-toast';toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');toast.hidden=true;document.body.append(toast);
+  let timer,requested=false;
+  new MutationObserver(()=>{const message=text(statusEl);if(!message)return;
+   if(/saved/i.test(message)&&!/unsaved|not saved|saving/i.test(message)){refreshLogo();if(!requested)return;toast.textContent='Changes saved successfully';toast.classList.remove('atw-toast-error');}
+   else if(/error|failed|unable|invalid|could not|please|not saved|unsaved/i.test(message)&&requested){toast.textContent=message;toast.classList.add('atw-toast-error');}
+   else return;
+   requested=false;toast.hidden=false;clearTimeout(timer);timer=setTimeout(()=>{toast.hidden=true;},3500);
+  }).observe(statusEl,{childList:true,subtree:true,characterData:true});
+  if(save)save.addEventListener('click',()=>{requested=true;});
+ }
+ if(save)save.addEventListener('click',()=>{setTimeout(refreshLogo,1200);setTimeout(refreshLogo,3500);});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
