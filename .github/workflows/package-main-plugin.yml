@@ -1,0 +1,31 @@
+name: Package main ArchTMS plugin
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'banka-tms-app.php'
+      - 'includes/**'
+      - 'templates/**'
+      - 'assets/**'
+      - '.github/workflows/package-main-plugin.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate and package core plugin only
+        run: |
+          mkdir -p staging/ArchTMS
+          cp -a banka-tms-app.php assets includes templates readme.txt install-guide.md "ArchTMS Logo.png" staging/ArchTMS/
+          find staging/ArchTMS -name '*.php' -print0 | xargs -0 -n1 php -l
+          find staging/ArchTMS/assets/js -name '*.js' -print0 | xargs -0 -n1 node --check
+          cd staging
+          zip -qr ../ArchTMS-3.1.19.zip ArchTMS
+          unzip -t ../ArchTMS-3.1.19.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ArchTMS-3.1.19
+          path: ArchTMS-3.1.19.zip
