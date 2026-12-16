@@ -101,6 +101,13 @@ function init(){
  // Keep the status node available to the existing save code, but show only transient feedback.
  for(const link of document.querySelectorAll('a'))if(/^preview site$/i.test(text(link))&&!link.closest('#editor'))link.style.setProperty('display','none','important');
  const save=document.querySelector('#save-button');
+ const editor=document.querySelector('#editor');
+ if(save&&editor){
+  const actions=document.createElement('div');actions.className='atw-bottom-save';
+  // Move the existing button, preserving its ID, listeners and disabled state.
+  if(save.form&& !save.form.contains(editor)){if(!save.form.id)save.form.id='atw-original-save-form';save.setAttribute('form',save.form.id);}
+  editor.insertAdjacentElement('afterend',actions);actions.append(save);
+ }
  const statusEl=document.querySelector('#save-status,#status,.save-status')||Array.from(document.querySelectorAll('span,small,p,div')).find(el=>!el.children.length&&!el.closest('#editor')&&/^(all changes saved|saved\s*[·•]\s*site updated)$/i.test(text(el)))||document.querySelector('[role=status]');
  if(statusEl){
   statusEl.style.setProperty('display','none','important');
