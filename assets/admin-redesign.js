@@ -28,6 +28,18 @@ function init(){
  }
  for(const el of sidebar.querySelectorAll('.sidebar-brand,.admin-brand,.brand'))if(!tabs.some(t=>el.contains(t)))oldBlocks.add(el);
  for(const block of oldBlocks){block.style.setProperty('display','none','important');block.setAttribute('aria-hidden','true');}
+ // Hide legacy footer labels and duplicate public-site link; keep the new logout and top preview.
+ for(const el of sidebar.querySelectorAll('a,p,span,small,div,footer')){
+  const t=text(el).replace(/^[\s←→•●◀]+/,'').trim();
+  if(!/^(owner access only|view website)$/i.test(t))continue;
+  let block=el;
+  while(block.parentElement&&block.parentElement!==sidebar&&!tabs.some(tab=>block.parentElement.contains(tab))){
+   const parentText=text(block.parentElement);
+   if(!/^(?:[\s←→•●◀]*(?:owner access only|view website)[\s←→•●◀]*)+$/i.test(parentText))break;
+   block=block.parentElement;
+  }
+  block.classList.add('atw-legacy-footer');block.style.setProperty('display','none','important');
+ }
  const brand=document.createElement('div');brand.className='atw-admin-brand';sidebar.prepend(brand);setLogo(settings.logo||'',settings.mode,settings.name);
  for(const btn of tabs){const key=btn.dataset.tab;const title=labels[key]||text(btn).replace(/^\d+\s*/,'');btn.replaceChildren(icon(key==='about'?'studio':key),document.createTextNode(title));btn.addEventListener('click',()=>{tabs.forEach(t=>t.classList.toggle('atw-selected',t===btn));});}
  const selected=tabs.find(t=>t.matches('.active,.is-active,.current,[aria-selected="true"],[aria-current="page"]'))||tabs[0];selected.classList.add('atw-selected');

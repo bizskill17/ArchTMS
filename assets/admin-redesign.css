@@ -37,3 +37,9 @@ body{background:var(--atw-admin-paper)!important;color:var(--atw-admin-ink)}
 .atw-logout-wrap{flex-shrink:0;margin-top:auto!important;padding-top:9px!important}
 .atw-logout-wrap .atw-logout{padding:10px 12px!important;margin-bottom:0!important}
 @media(max-width:760px){.atw-admin-sidebar{height:auto!important;overflow:visible!important}.atw-admin-nav{max-height:45vh}.atw-admin-brand img{height:64px!important;max-height:64px!important}.atw-logout-wrap{margin-top:8px!important}}
+
+/* Full-width header matching public site; no logo card. */
+.atw-admin-brand{background:#c8d1c0!important;border-radius:0!important;border:0!important;box-shadow:none!important;margin:-14px -14px 12px!important;padding:8px 12px!important;min-height:100px!important;overflow:hidden}
+.atw-admin-brand img{background:transparent!important;border:0!important;box-shadow:none!important;width:100%!important;max-width:220px!important;height:86px!important;max-height:86px!important;object-fit:contain!important;transform:scale(1.65)!important}
+.atw-admin-sidebar .atw-legacy-footer{display:none!important}
+@media(max-width:760px){.atw-admin-brand{min-height:86px!important}.atw-admin-brand img{height:70px!important;max-height:70px!important}}
