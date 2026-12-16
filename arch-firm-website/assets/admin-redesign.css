@@ -75,3 +75,5 @@ body{background:var(--atw-admin-paper)!important;color:var(--atw-admin-ink)}
 #editor .atw-founder-actions .atw-logo-remove[hidden]{display:none!important}
 #editor .atw-founder-upload-status{font-size:12px;color:#43553a}
 @media(max-width:900px){#editor .atw-founder-media-grid{grid-template-columns:minmax(0,1fr)}}
+
+.atw-bottom-save{display:flex;justify-content:flex-end;align-items:center;padding:18px 0 8px;margin-top:4px}.atw-bottom-save #save-button{min-width:130px;min-height:40px;margin:0!important}
