@@ -3789,3 +3789,19 @@ button.banka-tms-request-busy::after,a.banka-tms-request-busy::after{content:'';
 .banka-tms-search-pagination-v319{width:76px;min-width:76px;display:inline-block}
 .banka-tms-search-pagination-v319 .banka-tms-searchable-select-button{min-height:30px!important;padding:4px 7px!important}
 .banka-tms-searchable-select-button:disabled,.banka-tms-multi-select-button:disabled{opacity:.55;cursor:not-allowed}
+
+/* Action Log: exact-update attachments */
+#banka-tms-action-log-table{min-width:1190px;table-layout:fixed}
+#banka-tms-action-log-table th,#banka-tms-action-log-table td{padding:8px;vertical-align:middle;word-break:normal;overflow-wrap:anywhere}
+#banka-tms-action-log-table th:nth-child(1),#banka-tms-action-log-table td:nth-child(1){width:145px}
+#banka-tms-action-log-table th:nth-child(2),#banka-tms-action-log-table td:nth-child(2){width:110px}
+#banka-tms-action-log-table th:nth-child(3),#banka-tms-action-log-table td:nth-child(3){width:105px}
+#banka-tms-action-log-table th:nth-child(4),#banka-tms-action-log-table td:nth-child(4){width:145px}
+#banka-tms-action-log-table th:nth-child(5),#banka-tms-action-log-table td:nth-child(5){width:110px}
+#banka-tms-action-log-table th:nth-child(6),#banka-tms-action-log-table td:nth-child(6){width:115px}
+#banka-tms-action-log-table th:nth-child(7),#banka-tms-action-log-table td:nth-child(7){width:115px}
+#banka-tms-action-log-table th:nth-child(8),#banka-tms-action-log-table td:nth-child(8){width:150px}
+#banka-tms-action-log-table th:nth-child(9),#banka-tms-action-log-table td:nth-child(9){width:60px}
+#banka-tms-action-log-table th:nth-child(10),#banka-tms-action-log-table td:nth-child(10){width:135px}
+#banka-tms-action-log-table .banka-tms-pdf-links{display:flex;flex-direction:column;gap:3px;align-items:center}#banka-tms-action-log-table .banka-tms-pdf-links a{color:#315efb;text-decoration:underline;font-size:12px}
+#banka-tms-action-log-table .banka-tms-photo-thumbs{display:grid;grid-template-columns:repeat(3,36px);gap:3px;justify-content:start}#banka-tms-action-log-table .banka-tms-photo-preview{width:36px;height:36px;padding:0;border:1px solid #dce2eb;border-radius:4px;overflow:hidden;cursor:pointer;background:#fff}#banka-tms-action-log-table .banka-tms-photo-preview img{width:100%;height:100%;object-fit:cover;display:block}

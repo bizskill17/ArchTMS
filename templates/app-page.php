@@ -2231,6 +2231,7 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                     $taskpro_user_id
                 ));
             }
+            $log_attachment_map = banka_tms_attachments_by_activity_ids(array_map(function($row){return (int)$row->id;}, (array)$action_log_rows));
             $action_values = array();
             $owner_values = array();
             $assignee_values = array();
@@ -2285,6 +2286,8 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                                     <th>Owner(s)</th>
                                     <th>Assignee(s)</th>
                                     <th>Project</th>
+                                    <th>PDF</th>
+                                    <th>Photo</th>
                                 </tr>
                             </thead>
                             <tbody id="banka-tms-action-log-body">
@@ -2299,11 +2302,14 @@ $projectwise_rows = $task_scope_args ? $wpdb->get_results($wpdb->prepare($projec
                                         <td><?php echo esc_html($log_row->owner_names ?: '—'); ?></td>
                                         <td><?php echo esc_html($log_row->assignee_names ?: '—'); ?></td>
                                         <td><?php echo esc_html($log_row->project_name ?: 'General Project'); ?></td>
+                                        <?php $log_attachments=$log_attachment_map[(int)$log_row->id]??array(); ?>
+                                        <td class="banka-tms-pdf-col"><div class="banka-tms-pdf-links"><?php foreach($log_attachments as $attachment): if($attachment['mime']!=='application/pdf')continue; ?><a href="<?php echo esc_url(banka_tms_task_attachment_url($attachment['id'],true)); ?>" target="_blank" rel="noopener noreferrer" title="<?php echo esc_attr($attachment['filename']); ?>" aria-label="<?php echo esc_attr('Open '.$attachment['filename']); ?>">Link</a><?php endforeach; ?></div></td>
+                                        <td class="banka-tms-photo-col"><div class="banka-tms-photo-thumbs"><?php foreach($log_attachments as $attachment): if(!in_array($attachment['mime'],array('image/jpeg','image/png','image/webp','image/gif'),true))continue; $preview=banka_tms_task_attachment_url($attachment['id'],true); ?><button type="button" class="banka-tms-photo-preview" title="<?php echo esc_attr($attachment['filename']); ?>" aria-label="<?php echo esc_attr('View '.$attachment['filename']); ?>" data-preview="<?php echo esc_url($preview); ?>" data-download="<?php echo esc_url(banka_tms_task_attachment_url($attachment['id'])); ?>" data-filename="<?php echo esc_attr($attachment['filename']); ?>" data-mime="<?php echo esc_attr($attachment['mime']); ?>"><img loading="lazy" decoding="async" width="44" height="44" src="<?php echo esc_url($preview); ?>" alt="<?php echo esc_attr($attachment['filename']); ?>"></button><?php endforeach; ?></div></td>
                                     </tr>
                                 <?php endforeach; else : ?>
-                                    <tr class="banka-tms-no-result-row"><td colspan="8" class="banka-tms-empty">No action logs found.</td></tr>
+                                    <tr class="banka-tms-no-result-row"><td colspan="10" class="banka-tms-empty">No action logs found.</td></tr>
                                 <?php endif; ?>
-                                <tr class="banka-tms-action-log-no-result-row banka-tms-no-result-row" style="display:none"><td colspan="8" class="banka-tms-empty">No logs match the selected filters.</td></tr>
+                                <tr class="banka-tms-action-log-no-result-row banka-tms-no-result-row" style="display:none"><td colspan="10" class="banka-tms-empty">No logs match the selected filters.</td></tr>
                             </tbody>
                         </table>
                     </div>
