@@ -133,7 +133,7 @@ function atw_is_firm_login(){
 }
 add_action('login_enqueue_scripts',function(){
  if(!atw_is_firm_login())return;
- wp_enqueue_style('atw-firm-login',ATW_URL.'assets/firm-login.css',[],'3.2.26');
+ wp_enqueue_style('atw-firm-login',ATW_URL.'assets/firm-login.css',[],'3.2.27');
  $branding=atw_archweb_content()['branding']??[];
  $name=$branding['name']??$branding['firmName']??$branding['logoAlt']??'4Line Architects';
  $src='';
@@ -146,6 +146,11 @@ add_filter('login_headerurl',function($url){return atw_is_firm_login()?atw_url('
 add_filter('login_headertext',function($text){if(!atw_is_firm_login())return $text;$b=atw_archweb_content()['branding']??[];return $b['name']??$b['firmName']??$b['logoAlt']??'4Line Architects';});
 add_filter('login_title',function($title,$original){return atw_is_firm_login()?'Admin Login · 4Line Architects':$title;},10,2);
 add_action('login_form',function(){if(atw_is_firm_login())echo '<input type="hidden" name="atw_firm_login" value="1">';});
+add_action('login_footer',function(){
+ if(!atw_is_firm_login())return;
+ echo '<script>(function(){var form=document.getElementById("loginform");if(form&&!document.querySelector(".atw-login-heading")){var heading=document.createElement("h2");heading.className="atw-login-heading";heading.textContent="Admin Login";form.parentNode.insertBefore(heading,form);}var back=document.querySelector("#backtoblog a");if(back)back.textContent="Back to Website";})();</script>';
+});
+
 add_filter('login_redirect',function($redirect,$requested,$user){if(atw_is_firm_login()&&$user instanceof WP_User&&user_can($user,'manage_options'))return atw_url('admin');return $redirect;},10,3);
 add_filter('logout_redirect',function($redirect,$requested,$user){return atw_is_firm_login()?atw_firm_login_url():$redirect;},10,3);
 function atw_admin_redesign($html){
