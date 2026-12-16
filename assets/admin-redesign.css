@@ -52,3 +52,11 @@ body{background:var(--atw-admin-paper)!important;color:var(--atw-admin-ink)}
 .atw-redundant-copy{display:none!important}
 #editor .atw-compact-heading{margin-bottom:10px!important}
 .workspace #panel-title{margin-top:0!important;margin-bottom:0!important}
+
+/* Compact uploaded-logo preview and clear destructive action. */
+#editor .logo-preview{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:22px!important;padding:14px!important;min-height:0!important;background:#f8f8f4!important;border:1px solid #dedfd5!important;border-radius:8px!important}
+#editor .logo-preview img{width:170px!important;height:92px!important;max-height:92px!important;max-width:100%!important;object-fit:contain!important;object-position:center!important;background:transparent!important;border:0!important;margin:0!important;flex-shrink:0}
+#editor .atw-logo-actions{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:8px!important;text-align:left!important;margin:0!important}
+#editor .atw-logo-remove{display:inline-flex!important;align-items:center!important;gap:7px!important;background:#fff0ef!important;color:#b42328!important;border:1px solid #e3b4b4!important;border-radius:6px!important;padding:8px 12px!important;font-size:13px!important;font-weight:600!important;text-decoration:none!important;cursor:pointer!important}
+#editor .atw-logo-remove:hover{background:#b42328!important;color:white!important}
+@media(max-width:600px){#editor .logo-preview{flex-wrap:wrap!important;gap:12px!important}}
