@@ -45,7 +45,7 @@ body{background:var(--atw-admin-paper)!important;color:var(--atw-admin-ink)}
 @media(max-width:760px){.atw-admin-brand{min-height:86px!important}.atw-admin-brand img{height:70px!important;max-height:70px!important}}
 
 /* Temporary save confirmation, not a permanent header label. */
-.atw-save-toast{position:fixed;right:24px;bottom:24px;z-index:9999;max-width:calc(100vw - 48px);padding:14px 20px;border-radius:8px;background:#426039;color:#fff;font:600 14px Arial,sans-serif;box-shadow:0 5px 20px #0002}
+.atw-save-toast{position:fixed;right:24px;top:24px;bottom:auto;z-index:9999;max-width:calc(100vw - 48px);padding:14px 20px;border-radius:8px;background:#426039;color:#fff;font:600 14px Arial,sans-serif;box-shadow:0 5px 20px #0002}
 .atw-save-toast.atw-toast-error{background:#a5272b}.atw-save-toast[hidden]{display:none!important}
 
 /* Compact admin-only headings and descriptive copy. */
