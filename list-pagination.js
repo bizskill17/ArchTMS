@@ -1,8 +1,7 @@
 (function(){
   function setup(id, placeholder){
     const table=document.getElementById(id);if(!table||!table.tBodies.length)return;
-    const rows=Array.from(table.tBodies[0].rows);
-    const items=rows.filter(row=>!row.classList.contains('afms-report-group'));
+    let rows=[],items=[];
     const bar=document.createElement('div');bar.className='afms-list-controls';
     const search=document.createElement('input');search.type='search';search.placeholder=placeholder;search.setAttribute('aria-label',placeholder);search.autocomplete='off';
     const sizeLabel=document.createElement('label');sizeLabel.textContent='Rows per page ';
@@ -13,7 +12,7 @@
     const empty=document.createElement('p');empty.className='afms-list-empty';empty.textContent='No matching records.';empty.hidden=true;pager.before(empty);
     let page=1;
     function searchable(row){return Array.from(row.cells).slice(0,id==='afms-flow-list'?8:id==='afms-missing-list'?6:9).map(cell=>{const clone=cell.cloneNode(true);clone.querySelectorAll('select').forEach(n=>{const original=cell.querySelector('select');n.replaceWith(document.createTextNode(original?.selectedOptions[0]?.textContent||''))});clone.querySelectorAll('dialog,form,button').forEach(n=>n.remove());return clone.textContent}).join(' ').toLocaleLowerCase()}
-    const indexed=items.map(row=>({row,text:searchable(row)}));
+    let indexed=[];function refresh(){rows=Array.from(table.tBodies[0].rows);items=rows.filter(row=>!row.classList.contains('afms-report-group'));indexed=items.map(row=>({row,text:searchable(row)}));render()}
     function render(){
       const query=search.value.trim().toLocaleLowerCase();const filtered=indexed.filter(item=>item.text.includes(query));const count=Number(size.value),pages=Math.max(1,Math.ceil(filtered.length/count));page=Math.min(page,pages);
       const first=(page-1)*count;const visibleRows=filtered.slice(first,first+count).map(item=>item.row);
@@ -23,14 +22,14 @@
         rows.forEach(row=>{if(row.classList.contains('afms-report-group')){if(group)group.hidden=!groupHasVisible;group=row;groupHasVisible=false}else if(!row.hidden){groupHasVisible=true}});
         if(group)group.hidden=!groupHasVisible;
       }
-      empty.hidden=filtered.length!==0||items.length===0;
+      empty.hidden=filtered.length!==0||(items.length===0&&id!=='afms-missing-list');empty.textContent=items.length?'No matching records.':'No missing task details.';
       summary.textContent=filtered.length?`${first+1}–${Math.min(first+count,filtered.length)} of ${filtered.length}`:'0 records';buttons.replaceChildren(sizeLabel);
       function button(label,target,disabled,current){const b=document.createElement('button');b.type='button';b.textContent=label;b.disabled=disabled;if(current)b.setAttribute('aria-current','page');b.addEventListener('click',()=>{page=target;render()});buttons.appendChild(b)}
       button('Previous',page-1,page<=1,false);
       for(let n=1;n<=pages;n++){if(pages>7&&n!==1&&n!==pages&&Math.abs(n-page)>2)continue;button(String(n),n,false,n===page)}
       button('Next',page+1,page>=pages,false);
     }
-    search.addEventListener('input',()=>{page=1;render()});size.addEventListener('change',()=>{page=1;render()});render();
+    search.addEventListener('input',()=>{page=1;render()});size.addEventListener('change',()=>{page=1;render()});table.addEventListener('afms:refresh',refresh);refresh();
   }
   function init(){setup('afms-flow-list','Search project flows');setup('afms-report-list','Search project, milestone or task');setup('afms-missing-list','Search missing tasks')}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
