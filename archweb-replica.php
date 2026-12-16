@@ -6,7 +6,7 @@ function atw_archweb_manifest(){return [
 '4line-logo.png'=>'f0a4267757a257035b7ddb51ab878c0bd7e20cc3','admin.css'=>'a145b27b16449f915a6dbd68df99946e808d1068','admin.html'=>'c572ab35649cb281e41f474434b2d737c56ea828','admin.js'=>'54dffb5e0c97f93bf19d4c338f04bc5f2dad55b8','agbps-auditorium.html'=>'7d714668793496f41c098b20ab2def02a44e028d','anganwadi.svg'=>'4ef1129d31fd10287680146b1209b757fd555fe7','auditorium.svg'=>'45bbe4fc0f2188749622141e6aaf145f4a40750d','avinash-chirania-portrait.webp'=>'a7399300b1d093562a053669b1fc365575b0fc63','bank-interior.svg'=>'910799f7379f9ca297f2dc26d291d71c0078efbd','hero.webp'=>'b936a9c027d44c27afb55c84723986ec544818a1','index.html'=>'8b0cd604749f1a49baa07ab60e412da5f5fdaff9','indian-bank-interior.html'=>'63af072e272fbad5421aae4bb01e57a6c74535ee','model-anganwadi.html'=>'fc599c8780c8c98495924354070af9c757c88d8b','neha-kapoor-portrait.webp'=>'3d56f99db61c80db0c9c11dbafa8c38e7939a88a','rohan-mehta-portrait.webp'=>'3b0f0846189429489219449435b9ae36b7969eaa','site.js'=>'2162a0eb150a0347a8be564814442339fd639885','style.css'=>'1b31848aa2f966dab4711f82ee4ea7ef510453c8','tinsukia-warehouse.html'=>'48949b6eb100dff9b3752a32bb8996756732e514','warehouse.svg'=>'5b2a2291a946f82a43e24ccf78a3d27c3d054ae3'];}
 function atw_archweb_ready(){return get_option('atw_archweb_revision')===ATW_ARCHWEB_REV;}
 function atw_archweb_asset($name){$v=get_option('atw_archweb_asset_'.md5($name),'');return is_string($v)?base64_decode($v,true):false;}
-function atw_archweb_url($name){return add_query_arg(['atw_archweb_file'=>$name,'atw_v'=>in_array($name,['admin.css','admin.js'],true)?'3.2.25':'3.2.24'],home_url('/'));}
+function atw_archweb_url($name){return add_query_arg(['atw_archweb_file'=>$name,'atw_v'=>in_array($name,['admin.css','admin.js'],true)?'3.2.26':'3.2.24'],home_url('/'));}
 function atw_archweb_setup(){
  if(!current_user_can('manage_options')) wp_die('Access denied', '', ['response'=>403]);
  check_admin_referer('atw_archweb_install');
@@ -122,15 +122,41 @@ function atw_archweb_render_branding($html,$branding){
  return $html;
 }
 
+// Use native WordPress authentication and nonce checks; customize only the firm login flow.
+function atw_firm_login_url(){return add_query_arg('atw_firm_login','1',wp_login_url(atw_url('admin')));}
+function atw_is_firm_login(){
+ if(isset($_REQUEST['atw_firm_login'])&&$_REQUEST['atw_firm_login']==='1')return true;
+ $redirect=isset($_REQUEST['redirect_to'])&&is_string($_REQUEST['redirect_to'])?wp_unslash($_REQUEST['redirect_to']):'';
+ if(!$redirect)return false;
+ $target=wp_parse_url($redirect);$admin=wp_parse_url(atw_url('admin'));
+ return is_array($target)&&is_array($admin)&&untrailingslashit($target['path']??'')===untrailingslashit($admin['path']??'')&&(!isset($target['host'])||strcasecmp($target['host'],$admin['host']??'')===0);
+}
+add_action('login_enqueue_scripts',function(){
+ if(!atw_is_firm_login())return;
+ wp_enqueue_style('atw-firm-login',ATW_URL.'assets/firm-login.css',[],'3.2.26');
+ $branding=atw_archweb_content()['branding']??[];
+ $name=$branding['name']??$branding['firmName']??$branding['logoAlt']??'4Line Architects';
+ $src='';
+ if(!empty($branding['logoData'])&&strlen($branding['logoData'])<=400000&&preg_match('~^data:image/webp;base64,[A-Za-z0-9+/=]+$~D',$branding['logoData']))$src=$branding['logoData'];
+ elseif(!empty($branding['logoPath']))$src=esc_url_raw(atw_archweb_link($branding['logoPath']),['http','https']);
+ if($src)wp_add_inline_style('atw-firm-login','body.login h1 a{background-image:url("'.str_replace(['"','\\',"\r","\n"],['%22','%5C','',''],$src).'")!important;color:transparent!important}');
+ else wp_add_inline_style('atw-firm-login','body.login h1 a{background:none!important;color:#263127!important;text-indent:0!important;font-size:24px!important;font-weight:700!important;line-height:1.3!important;height:auto!important;min-height:50px!important}');
+},20);
+add_filter('login_headerurl',function($url){return atw_is_firm_login()?atw_url('home'):$url;});
+add_filter('login_headertext',function($text){if(!atw_is_firm_login())return $text;$b=atw_archweb_content()['branding']??[];return $b['name']??$b['firmName']??$b['logoAlt']??'4Line Architects';});
+add_filter('login_title',function($title,$original){return atw_is_firm_login()?'Admin Login · 4Line Architects':$title;},10,2);
+add_action('login_form',function(){if(atw_is_firm_login())echo '<input type="hidden" name="atw_firm_login" value="1">';});
+add_filter('login_redirect',function($redirect,$requested,$user){if(atw_is_firm_login()&&$user instanceof WP_User&&user_can($user,'manage_options'))return atw_url('admin');return $redirect;},10,3);
+add_filter('logout_redirect',function($redirect,$requested,$user){return atw_is_firm_login()?atw_firm_login_url():$redirect;},10,3);
 function atw_admin_redesign($html){
  $branding=atw_archweb_content()['branding']??[];
  $logo='';
  if(!empty($branding['logoData'])&&preg_match('~^data:image/webp;base64,[A-Za-z0-9+/=]+$~D',$branding['logoData']))$logo=$branding['logoData'];
  elseif(!empty($branding['logoPath']))$logo=atw_archweb_link($branding['logoPath']);
  $mode=$branding['displayMode']??((!empty($branding['showLogo'])&&$logo)?'both':'name');
- $settings=['logo'=>$logo,'mode'=>$mode,'logout'=>wp_logout_url(atw_url('admin')),'name'=>$branding['name']??$branding['firmName']??$branding['logoAlt']??'4Line Architects'];
- $style='<link rel="stylesheet" href="'.esc_url(ATW_URL.'assets/admin-redesign.css?v=3.2.25').'">';
- $script='<script>window.atwAdminDesign='.wp_json_encode($settings,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT).';</script><script defer src="'.esc_url(ATW_URL.'assets/admin-redesign.js?v=3.2.25').'"></script>';
+ $settings=['logo'=>$logo,'mode'=>$mode,'logout'=>html_entity_decode(wp_logout_url(atw_url('admin')),ENT_QUOTES,'UTF-8'),'name'=>$branding['name']??$branding['firmName']??$branding['logoAlt']??'4Line Architects'];
+ $style='<link rel="stylesheet" href="'.esc_url(ATW_URL.'assets/admin-redesign.css?v=3.2.26').'">';
+ $script='<script>window.atwAdminDesign='.wp_json_encode($settings,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT).';</script><script defer src="'.esc_url(ATW_URL.'assets/admin-redesign.js?v=3.2.26').'"></script>';
  return str_replace(['</head>','</body>'],[$style.'</head>',$script.'</body>'],$html);
 }
 
@@ -346,7 +372,7 @@ JS;
  $data='const atwResolve=v=>window.atwArchWeb.map[String(v||"").replace(/^\\//,"")]||v;' . "\n".$data;}
  header('Content-Type: '.$mimes[$ext]);header('X-Content-Type-Options: nosniff');echo $data;exit;
  }
- $section=atw_section();if(!$section)return;if($section==='admin'){if(!is_user_logged_in()){wp_safe_redirect(wp_login_url(atw_url('admin')));exit;}if(!current_user_can('manage_options'))wp_die('Access denied','',['response'=>403]);atw_archweb_render('admin.html');}
+ $section=atw_section();if(!$section)return;if($section==='admin'){if(!is_user_logged_in()){wp_safe_redirect(atw_firm_login_url());exit;}if(!current_user_can('manage_options'))wp_die('Access denied','',['response'=>403]);atw_archweb_render('admin.html');}
  if($section==='home')atw_archweb_render('index.html');
  $anchors=['about'=>'studio','projects'=>'work','services'=>'services','team'=>'team','contact'=>'contact'];if(isset($anchors[$section])){wp_safe_redirect(atw_url('home').'#'.$anchors[$section]);exit;}
 },0);
