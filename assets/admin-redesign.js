@@ -96,7 +96,15 @@ function init(){
  }
  document.title='Admin Panel · '+(settings.name||'4Line Architects');
  simplify();
- for(const tab of tabs)tab.addEventListener('click',()=>{simplify();requestAnimationFrame(simplify);});
+ const tabStorageKey='atw-admin-active-tab:'+location.pathname.replace(/\/$/,'');
+ let rememberedTab='';
+ try{rememberedTab=sessionStorage.getItem(tabStorageKey)||'';}catch(e){}
+ for(const tab of tabs)tab.addEventListener('click',()=>{
+  try{sessionStorage.setItem(tabStorageKey,tab.dataset.tab);}catch(e){}
+  simplify();requestAnimationFrame(simplify);
+ });
+ const restoreTab=tabs.find(tab=>tab.dataset.tab===rememberedTab);
+ if(restoreTab&&restoreTab!==selected)restoreTab.click();
  if(workspace)new MutationObserver(simplify).observe(workspace,{subtree:true,childList:true,characterData:true});
  // Keep the status node available to the existing save code, but show only transient feedback.
  for(const link of document.querySelectorAll('a'))if(/^preview site$/i.test(text(link))&&!link.closest('#editor'))link.style.setProperty('display','none','important');
