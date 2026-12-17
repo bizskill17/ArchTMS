@@ -7,6 +7,15 @@ function aet_mailbox_date_start($date){
  return (new DateTimeImmutable($date.' 00:00:00',new DateTimeZone('Asia/Kolkata')))->getTimestamp();
 }
 function aet_mailbox_password($m){$raw=base64_decode((string)$m['secret'],true);if(!$raw||strlen($raw)<29||!function_exists('openssl_decrypt'))return '';return openssl_decrypt(substr($raw,28),'aes-256-gcm',hash('sha256',wp_salt('auth').'aet',true),OPENSSL_RAW_DATA,substr($raw,0,12),substr($raw,12,16))?:'';}
+function aet_mailbox_fresh_option($key,$default=false){wp_cache_delete($key,'options');return get_option($key,$default);}
+function aet_mailbox_stop(){
+ $m=aet_mailbox();$m['auto']=0;update_option('aet_mailbox',$m,false);update_option('aet_mailbox_stop_requested',1,false);
+ $lock=aet_mailbox_fresh_option('aet_mailbox_lock');$started=(int)explode(':',(string)$lock)[0];
+ if($lock&&$started>0&&time()-$started>1800){delete_option('aet_mailbox_lock');update_option('aet_mailbox_status',['ok'=>true,'message'=>'Automatic fetch paused; an old fetch lock was cleared.','at'=>aet_now()],false);}
+ elseif($lock)update_option('aet_mailbox_status',['ok'=>true,'message'=>'Automatic fetch paused. Stopping the current fetch; wait briefly before saving.','at'=>aet_now()],false);
+ else update_option('aet_mailbox_status',['ok'=>true,'message'=>'Automatic fetch paused. You can edit settings.','at'=>aet_now()],false);
+}
+function aet_mailbox_cancelled($token){return (string)aet_mailbox_fresh_option('aet_mailbox_lock')!==(string)$token || (bool)aet_mailbox_fresh_option('aet_mailbox_stop_requested');}
 function aet_mailbox_save(){
  global $wpdb;$old=aet_mailbox();$email=strtolower(sanitize_email(wp_unslash($_POST['mailbox_email']??'')));$provider=sanitize_key($_POST['mailbox_provider']??'gmail');$password=trim((string)wp_unslash($_POST['mailbox_password']??''));
  if(!is_email($email)||!in_array($provider,['gmail','outlook','imap','webhook'],true))throw new RuntimeException('Enter a valid mailbox and provider.');
@@ -17,7 +26,7 @@ function aet_mailbox_save(){
  $from_date=sanitize_text_field(wp_unslash($_POST['mailbox_from_date']??aet_mailbox_today()));
  $start=aet_mailbox_date_start($from_date);
  $date_changed=$start!==(int)$old['start'];
- if(get_option('aet_mailbox_lock'))throw new RuntimeException('Mailbox fetch is running. Save the settings again after it completes.');
+ if(aet_mailbox_fresh_option('aet_mailbox_lock'))throw new RuntimeException('Mailbox fetch is running or stopping. Save the settings again after it completes.');
  $secret=$changed?'':$old['secret'];if($password!=='')$secret=aet_encrypt($password);
  if($provider==='webhook'&&$password!==''&&strlen($password)<32)throw new RuntimeException('Webhook token must contain at least 32 random characters.');
  $auto=!empty($_POST['mailbox_auto'])?1:0;if($provider!=='webhook'&&$auto&&!$secret)throw new RuntimeException('Save mailbox credentials before enabling fetching.');
@@ -28,6 +37,7 @@ function aet_mailbox_save(){
  }elseif($provider==='webhook'&&$password!==''){if($wpdb->update($table,['secret_hash'=>hash('sha256',$password)],['id'=>$id])===false)throw new RuntimeException('Token update failed.');}
  if($wpdb->query("UPDATE $table SET active=0")===false||$wpdb->update($table,['active'=>1],['id'=>$id])===false)throw new RuntimeException('Unable to activate selected mailbox.');
  update_option('aet_mailbox',['email'=>$email,'provider'=>$provider,'host'=>$host,'interval'=>max(5,min(1440,absint($_POST['mailbox_interval']??5))),'auto'=>$auto,'account_id'=>$id,'secret'=>$secret,'start'=>$start,'from_date'=>$from_date],false);
+ delete_option('aet_mailbox_stop_requested');
  if($changed||$password!=='')delete_option('aet_mailbox_status');
  if($changed||$date_changed){delete_option('aet_mailbox_last_fetch');delete_option('aet_mailbox_cursor');}
 }
@@ -62,15 +72,15 @@ function aet_mailbox_parts($conn,$uid,$part,$num,&$plain,&$html,&$files){
  if($sub==='html')$html.="\n".$raw;else $plain.="\n".$raw;
 }
 function aet_mailbox_fetch(){
- if(!add_option('aet_mailbox_lock',time(),'','no'))throw new RuntimeException('Mailbox fetch already running.');
+ $token=time().':'.wp_generate_uuid4();if(!add_option('aet_mailbox_lock',$token,'','no'))throw new RuntimeException('Mailbox fetch already running.');
  $m=aet_mailbox();
- $conn=null;$count=0;try{
+ $conn=null;$count=0;$stopped=false;try{
  aet_storage_upgrade();
  $conn=aet_mailbox_open($m);$status=imap_status($conn,'{'.$m['host'].':993/imap/ssl/validate-cert}INBOX',SA_UIDVALIDITY|SA_UIDNEXT);if(!$status||empty($status->uidvalidity))throw new RuntimeException('Unable to read mailbox state.');
  $cursor=get_option('aet_mailbox_cursor',[]);$validity=(int)$status->uidvalidity;
  if((int)($cursor['validity']??0)!==$validity||(int)($cursor['start']??0)!==(int)$m['start']||(int)($cursor['account_id']??0)!==(int)$m['account_id'])$cursor=['validity'=>$validity,'uid'=>0,'start'=>(int)$m['start'],'account_id'=>(int)$m['account_id']];
  $uids=imap_search($conn,'SINCE "'.gmdate('d-M-Y',(int)$m['start']-86400).'"',SE_UID)?:[];sort($uids,SORT_NUMERIC);
- foreach($uids as $uid){if($uid<=(int)$cursor['uid'])continue;if($count>=20)break;
+ foreach($uids as $uid){if(aet_mailbox_cancelled($token)){$stopped=true;break;}if($uid<=(int)$cursor['uid'])continue;if($count>=20)break;
  $over=imap_fetch_overview($conn,(string)$uid,FT_UID);$o=$over[0]??null;if(!$o)throw new RuntimeException('Could not read message metadata.');
  $received=(int)($o->udate??0);if($received&&$received<(int)$m['start']){$cursor['uid']=$uid;update_option('aet_mailbox_cursor',$cursor,false);continue;}
  global $wpdb;$message_key=hash('sha256',(int)$m['account_id'].'|imap:'.$validity.':'.$uid);
@@ -79,11 +89,13 @@ function aet_mailbox_fetch(){
  if(!is_email($sender)){aet_log(0,'Mailbox skipped','Invalid sender for UID '.$uid);$cursor['uid']=$uid;update_option('aet_mailbox_cursor',$cursor,false);continue;}
  $structure=imap_fetchstructure($conn,$uid,FT_UID);if(!$structure)throw new RuntimeException('Unable to read message body.');
  $plain='';$html='';$files=[];aet_mailbox_parts($conn,$uid,$structure,'',$plain,$html,$files);
+ if(aet_mailbox_cancelled($token)){$stopped=true;break;}
  try{aet_ingest((int)$m['account_id'],['message_id'=>'imap:'.$validity.':'.$uid,'from'=>$sender,'subject'=>aet_mailbox_text($o->subject??''),'body'=>trim($plain)!==''?$plain:html_entity_decode(wp_strip_all_tags($html),ENT_QUOTES,'UTF-8'),'body_html'=>$html,'received_at'=>gmdate('c',$received?:time()),'attachments'=>$files]);}catch(Throwable $e){throw new RuntimeException('Email UID '.(int)$uid.': '.$e->getMessage());}
- $cursor['uid']=$uid;update_option('aet_mailbox_cursor',$cursor,false);$count++;
+ $count++;if(aet_mailbox_cancelled($token)){$stopped=true;break;}
+ $cursor['uid']=$uid;update_option('aet_mailbox_cursor',$cursor,false);
  }
- update_option('aet_mailbox_last_fetch',time(),false);update_option('aet_mailbox_status',['ok'=>true,'message'=>'Fetch completed: '.$count.' emails','at'=>aet_now()],false);aet_log(0,'Mailbox fetch',$count.' emails imported');
- }catch(Throwable $e){update_option('aet_mailbox_status',['ok'=>false,'message'=>$e->getMessage(),'at'=>aet_now()],false);aet_log(0,'Mailbox fetch failed',$e->getMessage());throw $e;}finally{if($conn)imap_close($conn);delete_option('aet_mailbox_lock');}
+ if(aet_mailbox_cancelled($token))$stopped=true;update_option('aet_mailbox_last_fetch',time(),false);update_option('aet_mailbox_status',['ok'=>true,'message'=>($stopped?'Fetch stopped: ':'Fetch completed: ').$count.' emails','at'=>aet_now()],false);aet_log(0,$stopped?'Mailbox stopped':'Mailbox fetch',$count.' emails imported');
+ }catch(Throwable $e){update_option('aet_mailbox_status',['ok'=>false,'message'=>$e->getMessage(),'at'=>aet_now()],false);aet_log(0,'Mailbox fetch failed',$e->getMessage());throw $e;}finally{if($conn)imap_close($conn);if((string)aet_mailbox_fresh_option('aet_mailbox_lock')===(string)$token)delete_option('aet_mailbox_lock');}
 }
 function aet_mailbox_cron(){$m=aet_mailbox();if(!$m['auto']||!$m['account_id']||$m['provider']==='webhook')return;if(time()-(int)get_option('aet_mailbox_last_fetch',0)<$m['interval']*60)return;update_option('aet_mailbox_last_fetch',time(),false);try{aet_mailbox_fetch();}catch(Throwable $e){}}
 function aet_mailbox_screen(){
@@ -97,6 +109,7 @@ function aet_mailbox_screen(){
  <label>Auto Fetch Active<input type="checkbox" name="mailbox_auto" value="1" <?php checked($m['auto']);?>></label></div>
  <p><a href="https://support.google.com/accounts/answer/185833" target="_blank" rel="noopener noreferrer">How to create a Google App Password</a> &nbsp; | &nbsp; <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener noreferrer">Create App Password</a><br><strong>App Name:</strong> ArchTMS Email to Task</p>
  <button>Save Email Settings</button></form>
+ <?php aet_button('mailbox_stop',0,'Stop Auto Fetch / Stop Current Fetch');?>
  <p><strong>Connection Status:</strong> <?php echo esc_html($status['message']??'Not tested');?> <?php echo esc_html($status['at']??'');?> IST</p>
  <?php if($m['account_id']&&$m['provider']!=='webhook'){aet_button('mailbox_test',0,'Test Connection');aet_button('mailbox_fetch',0,'Fetch Now');}
  if($m['provider']==='webhook'):?><p>Endpoint: <code><?php echo esc_html(rest_url('archtms-email-to-task/v1/ingest'));?></code></p><p>Account ID: <?php echo (int)$m['account_id'];?>. Use X-AET-Account and X-AET-Token headers and include the configured email in the JSON mailbox field.</p><?php endif;?>

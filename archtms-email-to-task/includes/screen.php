@@ -10,9 +10,10 @@ function aet_handle_post(){
  update_option('aet_config',['mode'=>$mode,'model'=>$model,'days'=>max(1,min(365,absint($_POST['days']??3))),'billable'=>(int)!empty($_POST['billable']),'actor'=>$actor,'interval'=>max(5,min(1440,absint($_POST['interval']??5))),'allowed'=>sanitize_textarea_field(wp_unslash($_POST['allowed']??'')),'blocked'=>sanitize_textarea_field(wp_unslash($_POST['blocked']??''))],false);
  update_option('aet_processing_enabled',!empty($_POST['enabled']),false);return;
  }
+ if($op==='mailbox_stop'){aet_mailbox_stop();return;}
  if($op==='mailbox_save'){aet_mailbox_save();return;}
  if($op==='mailbox_test'){aet_mailbox_test();return;}
- if($op==='mailbox_fetch'){aet_mailbox_fetch();return;}
+ if($op==='mailbox_fetch'){if(aet_mailbox_fresh_option('aet_mailbox_lock'))throw new RuntimeException('Mailbox fetch is running or stopping.');delete_option('aet_mailbox_stop_requested');aet_mailbox_fetch();return;}
  if($op==='rule'||$op==='alias'){
  $pid=absint($_POST['project_id']??0);$projects=aet_projects();if(!isset($projects[$pid]))throw new RuntimeException('Choose an existing project.');
  if($op==='alias'){$alias=sanitize_text_field(wp_unslash($_POST['alias']??''));if(!$alias||!$wpdb->insert(aet_table('project_aliases'),['project_id'=>$pid,'alias'=>$alias]))throw new RuntimeException('Alias missing or already exists.');return;}
