@@ -1,5 +1,5 @@
 === ArchTMS – Email to Task ===
-Version: 1.0.19
+Version: 1.0.20
 Requires PHP: 7.4
 Requires ArchTMS: 3.1.18
 Independent add-on. Package only the archtms-email-to-task directory. Activate after main ArchTMS. No FMS dependency. Deactivation preserves data and tasks.
