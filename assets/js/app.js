@@ -1965,6 +1965,24 @@ jQuery(function($){
     });
   }
   if ($('#banka-tms-vendor-list').length) { loadVendors(); }
+
+  // Project form: Project Type comes from its master; Category is restricted to Architect and Interior.
+  if($('#project-type').length && window.bankaTmsApp){
+    const currentType=$('#project-type').val()||'';
+    const typeOptions=['<option value="">'+escapeHtml('Select '+(projectFieldConfig.project_type?.label||'Project Type'))+'</option>'];
+    (bankaTmsApp.projectTypes||[]).forEach(function(name){ typeOptions.push('<option value="'+escProjectMaster(name)+'">'+escProjectMaster(name)+'</option>'); });
+    $('#project-type').html(typeOptions.join('')).val(currentType);
+
+    const currentCategory=$('#project-category').val()||'';
+    const allowed=(bankaTmsApp.projectCategories||[]).filter(function(name){ return ['architect','interior'].indexOf(String(name).toLowerCase())!==-1; });
+    const categories=allowed.length?allowed:['Architect','Interior'];
+    const catOptions=['<option value="">'+escapeHtml('Select '+(projectFieldConfig.category?.label||'Category'))+'</option>'];
+    categories.forEach(function(name){ catOptions.push('<option value="'+escProjectMaster(name)+'">'+escProjectMaster(name)+'</option>'); });
+    $('#project-category').html(catOptions.join('')).val(currentCategory);
+    // Required attributes are supplied by the saved server-side field configuration.
+  }
+  configureProjectForm(); configureProjectTable();
+
 });
 
 jQuery(function($){
@@ -2021,22 +2039,6 @@ jQuery(function($){
     $page.find('.banka-tms-project-master-empty').toggle(shown===0);
   });
 
-  // Project form: Project Type comes from its master; Category is restricted to Architect and Interior.
-  if($('#project-type').length && window.bankaTmsApp){
-    const currentType=$('#project-type').val()||'';
-    const typeOptions=['<option value="">'+escapeHtml('Select '+(projectFieldConfig.project_type?.label||'Project Type'))+'</option>'];
-    (bankaTmsApp.projectTypes||[]).forEach(function(name){ typeOptions.push('<option value="'+escProjectMaster(name)+'">'+escProjectMaster(name)+'</option>'); });
-    $('#project-type').html(typeOptions.join('')).val(currentType);
-
-    const currentCategory=$('#project-category').val()||'';
-    const allowed=(bankaTmsApp.projectCategories||[]).filter(function(name){ return ['architect','interior'].indexOf(String(name).toLowerCase())!==-1; });
-    const categories=allowed.length?allowed:['Architect','Interior'];
-    const catOptions=['<option value="">'+escapeHtml('Select '+(projectFieldConfig.category?.label||'Category'))+'</option>'];
-    categories.forEach(function(name){ catOptions.push('<option value="'+escProjectMaster(name)+'">'+escProjectMaster(name)+'</option>'); });
-    $('#project-category').html(catOptions.join('')).val(currentCategory);
-    // Required attributes are supplied by the saved server-side field configuration.
-  }
-  configureProjectForm(); configureProjectTable();
 
   function applyActionLogFilters(){
     const q = ($('#banka-tms-action-log-search').val() || '').toLowerCase().trim();
