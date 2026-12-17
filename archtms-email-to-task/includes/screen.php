@@ -32,7 +32,7 @@ function aet_form($op,$id=0){echo '<form method="post">';aet_field();echo '<inpu
 function aet_button($op,$id,$label){aet_form($op,$id);echo '<button type="submit">'.esc_html($label).'</button></form>';}
 function aet_select($name,$items,$value='',$placeholder='Select'){echo '<select name="'.esc_attr($name).'"><option value="">'.esc_html($placeholder).'</option>';foreach($items as $k=>$v)echo '<option value="'.esc_attr($k).'" '.selected((string)$value,(string)$k,false).'>'.esc_html($v).'</option>';echo '</select>';}
 function aet_input($label,$name,$value='',$type='text'){echo '<label>'.esc_html($label).'<input type="'.esc_attr($type).'" name="'.esc_attr($name).'" value="'.esc_attr($value).'"></label>';}
-function aet_master_options(){ $p=[];$u=[];foreach(aet_projects() as $id=>$r)$p[$id]=$r->project_name.' ('.$r->project_code.')';foreach(aet_users() as $id=>$r)$u[$id]=$r->display_name;$c=aet_categories();return [$p,$u,array_combine($c,$c)?:[]];}
+function aet_master_options(){ $p=[];$u=[];foreach(aet_projects() as $id=>$r)$p[$id]=$r->project_name;foreach(aet_users() as $id=>$r)$u[$id]=$r->display_name;$c=aet_categories();return [$p,$u,array_combine($c,$c)?:[]];}
 function aet_attachment_links($email_id){
  global $wpdb;$rows=$wpdb->get_results($wpdb->prepare("SELECT id,filename,mime FROM ".aet_table('attachments')." WHERE email_id=%d ORDER BY id",$email_id));
  foreach($rows as $f){$url=aet_url('inbox',['attachment_id'=>(int)$f->id]);echo '<a class="aet-attachment" href="'.esc_url($url).'" title="'.esc_attr($f->filename).'" target="_blank" rel="noopener noreferrer">'.esc_html($f->filename).'</a>';}
