@@ -1,7 +1,9 @@
 <?php if(!defined('ABSPATH'))exit;
-$missingRows=[];$uid=(int)banka_tms_app_current_user_id();
+$missingRows=[];$uid=(int)banka_tms_app_current_user_id();$today=function_exists('banka_tms_ist_date')?banka_tms_ist_date('Y-m-d'):current_time('Y-m-d');
 foreach($flows as $flow){if($flow->closed)continue;foreach(afms_read($flow) as $mi=>$milestone)foreach(($milestone['steps']??[]) as $si=>$task){
  if(($task['status']??'')!=='Pending')continue;
+ // Match the Tasks > Pending view: future-dated tasks belong to Upcoming.
+ $due=$task['due']??'';if(afms_valid_due($due)&&$due>$today)continue;
  if(!$admin&&(int)($task['assignee']??0)!==$uid)continue;
  $fields=afms_missing_fields($task,$users);
  if($fields)$missingRows[]=['flow'=>$flow,'milestone'=>$milestone['name'],'task'=>$task,'mi'=>$mi,'si'=>$si,'fields'=>$fields];
