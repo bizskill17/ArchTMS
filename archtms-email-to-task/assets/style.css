@@ -8,3 +8,5 @@ main header{display:flex;align-items:center;gap:12px}main header .banka-tms-modu
 .aet-review-table{min-width:1250px}.aet-review-table td{padding:7px;vertical-align:middle}.aet-review-table .aet-review-actions{white-space:nowrap}.aet-review-actions form{display:inline-block;margin:0 0 0 5px}.aet-review-actions button{padding:6px 9px}.aet-review-editor{padding:12px;background:#f5f7fc}.aet-review-table tr[hidden]{display:none}
 
 .aet-sidebar-toggle{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;margin:0;background:#fff;color:#3654ea;border:1px solid #dce3ef;font-size:20px}.aet-menu-hidden #aet-sidebar{display:none}.aet-menu-hidden main{margin-left:0}.aet-review-actions{white-space:nowrap}.aet-review-actions form{display:inline-block}.aet-review-table td:nth-child(8){white-space:nowrap;overflow-wrap:normal}
+
+.aet-review-table input[name=title]{min-width:220px}.aet-review-table select[name=project_id],.aet-review-table select[name=assignee_id]{min-width:155px}.aet-review-table input[type=date]{min-width:145px}.aet-review-actions form{display:inline-block}.aet-review-actions button{margin-right:3px}
