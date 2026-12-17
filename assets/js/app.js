@@ -265,6 +265,13 @@ jQuery(function($){
 
   // Preserve the left-menu scroll position across page navigation.
   // The navigation list itself is the scrollable element, not the full sidebar.
+  document.querySelectorAll('.banka-tms-sidebar-group').forEach(function(group){
+    const key='bankaTmsMenuGroup:'+group.dataset.menuGroup;
+    const active=!!group.querySelector('.banka-tms-nav-item.active');
+    try { const saved=window.sessionStorage.getItem(key); if(saved!==null&&!active)group.open=saved==='1'; } catch(e) {}
+    if(active)group.open=true;
+    group.addEventListener('toggle',function(){try{window.sessionStorage.setItem(key,group.open?'1':'0')}catch(e){}});
+  });
   const $sidebarNav = $('.banka-tms-nav').first();
   const sidebarScrollStorageKey = 'bankaTmsSidebarNavScrollTop';
   let sidebarScrollSaveTimer = null;
