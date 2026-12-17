@@ -50,7 +50,21 @@ function aet_storage_error($operation){
  return new RuntimeException($operation.': '.$kind.'.');
 }
 function aet_cfg(){return wp_parse_args(get_option('aet_config',[]),['mode'=>'manual','model'=>'gemini-2.5-flash','days'=>3,'billable'=>0,'actor'=>0,'interval'=>5,'allowed'=>'','blocked'=>'']);}
-function aet_log($id,$event,$detail=''){global $wpdb;$wpdb->insert(aet_table('logs'),['email_id'=>(int)$id,'event'=>sanitize_text_field($event),'detail'=>substr(sanitize_textarea_field($detail),0,2000),'created_at'=>aet_now()]);}
+function aet_retry_option($id){return 'aet_retry_state_'.(int)$id;}
+function aet_retry_migrate(){
+ global $wpdb;if(get_option('aet_retry_state_migrated_v1'))return true;
+ $logs=aet_table('logs');$rows=$wpdb->get_results("SELECT email_id, SUM(event='Automatic retry') AS attempts, MAX(CASE WHEN event IN ('Failed','Automatic retry') THEN created_at END) AS last_at FROM $logs WHERE email_id>0 AND event IN ('Failed','Automatic retry') GROUP BY email_id");
+ if($wpdb->last_error)return false;
+ foreach($rows as $row){$id=(int)$row->email_id;if(get_option(aet_retry_option($id),null)!==null)continue;$at=0;if($row->last_at){try{$at=(new DateTimeImmutable($row->last_at,new DateTimeZone('Asia/Kolkata')))->getTimestamp();}catch(Throwable $e){$at=time();}}add_option(aet_retry_option($id),['attempts'=>(int)$row->attempts,'last_at'=>$at],'','no');}
+ update_option('aet_retry_state_migrated_v1',1,false);return true;
+}
+function aet_prune_logs(){global $wpdb;$table=aet_table('logs');$cutoff=$wpdb->get_var("SELECT id FROM $table ORDER BY id DESC LIMIT 1 OFFSET 19");if($cutoff)$wpdb->query($wpdb->prepare("DELETE FROM $table WHERE id < %d",$cutoff));}
+function aet_log($id,$event,$detail=''){
+ global $wpdb;if(!aet_retry_migrate())return;
+ if((int)$id>0&&$event==='Failed'){$state=get_option(aet_retry_option($id),['attempts'=>0,'last_at'=>0]);if(!is_array($state))$state=['attempts'=>0];$state['last_at']=time();update_option(aet_retry_option($id),$state,false);}
+ $wpdb->insert(aet_table('logs'),['email_id'=>(int)$id,'event'=>sanitize_text_field($event),'detail'=>substr(sanitize_textarea_field($detail),0,2000),'created_at'=>aet_now()]);aet_prune_logs();
+}
+
 function aet_row($table,$id){global $wpdb;return $wpdb->get_row($wpdb->prepare('SELECT * FROM '.aet_table($table).' WHERE id=%d',$id));}
 function aet_users(){ $out=[];foreach(banka_tms_app_get_users() as $u)if(!empty($u->active))$out[(int)$u->ID]=$u;return $out;}
 function aet_projects(){global $wpdb;return $wpdb->get_results("SELECT id,project_name,project_code,client_name,address FROM {$wpdb->prefix}banka_tms_projects ORDER BY project_name",OBJECT_K);}
