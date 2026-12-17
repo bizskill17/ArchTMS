@@ -50,6 +50,23 @@ function aet_storage_error($operation){
  return new RuntimeException($operation.': '.$kind.'.');
 }
 function aet_cfg(){return wp_parse_args(get_option('aet_config',[]),['mode'=>'manual','model'=>'gemini-2.5-flash','days'=>3,'billable'=>0,'actor'=>0,'interval'=>5,'allowed'=>'','blocked'=>'']);}
+function aet_html_storage_upgrade(){
+ global $wpdb;if(get_option('aet_html_schema_version')==='1')return;
+ require_once ABSPATH.'wp-admin/includes/upgrade.php';$table=aet_table('email_html');$charset=$wpdb->get_charset_collate();
+ dbDelta("CREATE TABLE $table (
+id bigint unsigned NOT NULL AUTO_INCREMENT,
+email_id bigint unsigned NOT NULL,
+html longtext NOT NULL,
+PRIMARY KEY  (id),
+UNIQUE KEY email_id (email_id)
+) ENGINE=InnoDB $charset;");
+ if($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s',$wpdb->esc_like($table)))!==$table)throw new RuntimeException('Unable to initialize email formatting storage.');
+ update_option('aet_html_schema_version','1',false);
+}
+function aet_safe_email_html($html){
+ $allowed=['p'=>[],'br'=>[],'div'=>[],'span'=>[],'strong'=>[],'b'=>[],'em'=>[],'i'=>[],'u'=>[],'s'=>[],'blockquote'=>[],'ul'=>[],'ol'=>[],'li'=>[],'h1'=>[],'h2'=>[],'h3'=>[],'h4'=>[],'hr'=>[],'table'=>[],'thead'=>[],'tbody'=>[],'tr'=>[],'td'=>['colspan'=>true,'rowspan'=>true],'th'=>['colspan'=>true,'rowspan'=>true],'a'=>['href'=>true,'title'=>true]];
+ return wp_kses((string)$html,$allowed,['http','https','mailto']);
+}
 function aet_retry_option($id){return 'aet_retry_state_'.(int)$id;}
 function aet_retry_migrate(){
  global $wpdb;if(get_option('aet_retry_state_migrated_v1'))return true;

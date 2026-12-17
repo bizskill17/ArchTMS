@@ -59,7 +59,7 @@ function aet_mailbox_parts($conn,$uid,$part,$num,&$plain,&$html,&$files){
  $raw=$num===''?imap_body($conn,$uid,FT_UID|FT_PEEK):imap_fetchbody($conn,$uid,$num,FT_UID|FT_PEEK);if($raw===false)return;$raw=aet_mailbox_decode($raw,$part->encoding??0);if($raw===false)return;
  if($name){if(strlen($raw)<=5*1024*1024&&strlen($raw)>0)$files[]=['filename'=>$name,'base64'=>base64_encode($raw)];return;}
  if(strcasecmp($charset,'UTF-8')!==0&&function_exists('iconv')){$converted=@iconv($charset,'UTF-8//IGNORE',$raw);if($converted!==false)$raw=$converted;}
- if($sub==='html')$html.="\n".html_entity_decode(wp_strip_all_tags($raw),ENT_QUOTES,'UTF-8');else $plain.="\n".$raw;
+ if($sub==='html')$html.="\n".$raw;else $plain.="\n".$raw;
 }
 function aet_mailbox_fetch(){
  if(!add_option('aet_mailbox_lock',time(),'','no'))throw new RuntimeException('Mailbox fetch already running.');
@@ -79,7 +79,7 @@ function aet_mailbox_fetch(){
  if(!is_email($sender)){aet_log(0,'Mailbox skipped','Invalid sender for UID '.$uid);$cursor['uid']=$uid;update_option('aet_mailbox_cursor',$cursor,false);continue;}
  $structure=imap_fetchstructure($conn,$uid,FT_UID);if(!$structure)throw new RuntimeException('Unable to read message body.');
  $plain='';$html='';$files=[];aet_mailbox_parts($conn,$uid,$structure,'',$plain,$html,$files);
- try{aet_ingest((int)$m['account_id'],['message_id'=>'imap:'.$validity.':'.$uid,'from'=>$sender,'subject'=>aet_mailbox_text($o->subject??''),'body'=>trim($plain)!==''?$plain:$html,'received_at'=>gmdate('c',$received?:time()),'attachments'=>$files]);}catch(Throwable $e){throw new RuntimeException('Email UID '.(int)$uid.': '.$e->getMessage());}
+ try{aet_ingest((int)$m['account_id'],['message_id'=>'imap:'.$validity.':'.$uid,'from'=>$sender,'subject'=>aet_mailbox_text($o->subject??''),'body'=>trim($plain)!==''?$plain:html_entity_decode(wp_strip_all_tags($html),ENT_QUOTES,'UTF-8'),'body_html'=>$html,'received_at'=>gmdate('c',$received?:time()),'attachments'=>$files]);}catch(Throwable $e){throw new RuntimeException('Email UID '.(int)$uid.': '.$e->getMessage());}
  $cursor['uid']=$uid;update_option('aet_mailbox_cursor',$cursor,false);$count++;
  }
  update_option('aet_mailbox_last_fetch',time(),false);update_option('aet_mailbox_status',['ok'=>true,'message'=>'Fetch completed: '.$count.' emails','at'=>aet_now()],false);aet_log(0,'Mailbox fetch',$count.' emails imported');
