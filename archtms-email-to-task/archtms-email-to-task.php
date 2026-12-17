@@ -2,13 +2,13 @@
 /**
  * Plugin Name: ArchTMS – Email to Task
  * Description: Independent email ingestion, AI task review and creation add-on for ArchTMS.
- * Version: 1.0.20
+ * Version: 1.0.21
  * Update URI: https://github.com/bizskill17/ArchTMS/tree/email-to-task/archtms-email-to-task
  * Requires PHP: 7.4
  * Author: BizSkill
  */
 if (!defined('ABSPATH')) exit;
-define('AET_VERSION','1.0.20');
+define('AET_VERSION','1.0.21');
 define('AET_PLUGIN_FILE',__FILE__);
 define('AET_DIR',plugin_dir_path(__FILE__));
 foreach(['database','email-fetcher','mailbox','ai-analyzer','task-generator','scheduler','screen','updater'] as $file) require AET_DIR.'includes/'.$file.'.php';
@@ -31,7 +31,7 @@ add_action('wp_footer',function(){
 function aet_nav_script(){ $links=[];foreach(aet_menu() as $key=>$name)$links[]=[$name,aet_url($key)]; ?>
 <script>(function(){const nav=document.querySelector('.banka-tms-nav');if(!nav||document.getElementById('aet-nav'))return;const box=document.createElement('div');box.id='aet-nav';const h=document.createElement('div');h.textContent='EMAIL TO TASK';h.style.cssText='padding:12px 8px 5px;font-size:12px;font-weight:700';box.append(h);for(const [name,url] of <?php echo wp_json_encode($links,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT);?>){const a=document.createElement('a');a.className='banka-tms-nav-item';a.href=url;a.textContent='✉  '+name;box.append(a)}nav.append(box)})();</script>
 <?php }
-function aet_menu(){return ['dashboard'=>'Email Dashboard','inbox'=>'Email Inbox','review'=>'Pending Review','tasks'=>'Generated Tasks','settings'=>'Email Settings','logs'=>'Processing Log'];}
+function aet_menu(){return ['dashboard'=>'Email Dashboard','inbox'=>'Email Inbox','review'=>'Pending Review','settings'=>'Email Settings','logs'=>'Processing Log'];}
 add_action('template_redirect',function(){
  if(!isset($_GET['aet'])||!is_page('tms-dashboard'))return;
  if(!aet_admin())wp_die('Access denied.','',['response'=>403]);
