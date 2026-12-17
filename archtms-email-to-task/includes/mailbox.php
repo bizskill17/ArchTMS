@@ -10,10 +10,10 @@ function aet_mailbox_password($m){$raw=base64_decode((string)$m['secret'],true);
 function aet_mailbox_fresh_option($key,$default=false){wp_cache_delete($key,'options');return get_option($key,$default);}
 function aet_mailbox_stop(){
  $m=aet_mailbox();$m['auto']=0;update_option('aet_mailbox',$m,false);update_option('aet_mailbox_stop_requested',1,false);
- $lock=aet_mailbox_fresh_option('aet_mailbox_lock');$started=(int)explode(':',(string)$lock)[0];
- if($lock&&$started>0&&time()-$started>1800){delete_option('aet_mailbox_lock');update_option('aet_mailbox_status',['ok'=>true,'message'=>'Automatic fetch paused; an old fetch lock was cleared.','at'=>aet_now()],false);}
- elseif($lock)update_option('aet_mailbox_status',['ok'=>true,'message'=>'Automatic fetch paused. Stopping the current fetch; wait briefly before saving.','at'=>aet_now()],false);
- else update_option('aet_mailbox_status',['ok'=>true,'message'=>'Automatic fetch paused. You can edit settings.','at'=>aet_now()],false);
+ // Invalidate the current fetch token immediately; active workers stop at their next checkpoint.
+ $lock=aet_mailbox_fresh_option('aet_mailbox_lock');if($lock)delete_option('aet_mailbox_lock');
+ update_option('aet_mailbox_status',['ok'=>true,'message'=>'Automatic fetch stopped. You can edit and save your mailbox settings.','at'=>aet_now()],false);
+ aet_log(0,'Mailbox stop requested','Automatic fetch paused and active fetch token invalidated.');
 }
 function aet_mailbox_cancelled($token){return (string)aet_mailbox_fresh_option('aet_mailbox_lock')!==(string)$token || (bool)aet_mailbox_fresh_option('aet_mailbox_stop_requested');}
 function aet_mailbox_save(){
@@ -94,8 +94,8 @@ function aet_mailbox_fetch(){
  $count++;if(aet_mailbox_cancelled($token)){$stopped=true;break;}
  $cursor['uid']=$uid;update_option('aet_mailbox_cursor',$cursor,false);
  }
- if(aet_mailbox_cancelled($token))$stopped=true;update_option('aet_mailbox_last_fetch',time(),false);update_option('aet_mailbox_status',['ok'=>true,'message'=>($stopped?'Fetch stopped: ':'Fetch completed: ').$count.' emails','at'=>aet_now()],false);aet_log(0,$stopped?'Mailbox stopped':'Mailbox fetch',$count.' emails imported');
- }catch(Throwable $e){update_option('aet_mailbox_status',['ok'=>false,'message'=>$e->getMessage(),'at'=>aet_now()],false);aet_log(0,'Mailbox fetch failed',$e->getMessage());throw $e;}finally{if($conn)imap_close($conn);if((string)aet_mailbox_fresh_option('aet_mailbox_lock')===(string)$token)delete_option('aet_mailbox_lock');}
+ if(aet_mailbox_cancelled($token))$stopped=true;if((string)aet_mailbox_fresh_option('aet_mailbox_lock')===(string)$token){update_option('aet_mailbox_last_fetch',time(),false);update_option('aet_mailbox_status',['ok'=>true,'message'=>($stopped?'Fetch stopped: ':'Fetch completed: ').$count.' emails','at'=>aet_now()],false);}aet_log(0,$stopped?'Mailbox stopped':'Mailbox fetch',$count.' emails imported');
+ }catch(Throwable $e){if((string)aet_mailbox_fresh_option('aet_mailbox_lock')===(string)$token)update_option('aet_mailbox_status',['ok'=>false,'message'=>$e->getMessage(),'at'=>aet_now()],false);aet_log(0,'Mailbox fetch failed',$e->getMessage());throw $e;}finally{if($conn)imap_close($conn);if((string)aet_mailbox_fresh_option('aet_mailbox_lock')===(string)$token)delete_option('aet_mailbox_lock');}
 }
 function aet_mailbox_cron(){$m=aet_mailbox();if(!$m['auto']||!$m['account_id']||$m['provider']==='webhook')return;if(time()-(int)get_option('aet_mailbox_last_fetch',0)<$m['interval']*60)return;update_option('aet_mailbox_last_fetch',time(),false);try{aet_mailbox_fetch();}catch(Throwable $e){}}
 function aet_mailbox_screen(){

@@ -2,13 +2,13 @@
 /**
  * Plugin Name: ArchTMS – Email to Task
  * Description: Independent email ingestion, AI task review and creation add-on for ArchTMS.
- * Version: 1.0.23
+ * Version: 1.0.24
  * Update URI: https://github.com/bizskill17/ArchTMS/tree/email-to-task/archtms-email-to-task
  * Requires PHP: 7.4
  * Author: BizSkill
  */
 if (!defined('ABSPATH')) exit;
-define('AET_VERSION','1.0.23');
+define('AET_VERSION','1.0.24');
 define('AET_PLUGIN_FILE',__FILE__);
 define('AET_DIR',plugin_dir_path(__FILE__));
 foreach(['database','email-fetcher','mailbox','ai-analyzer','task-generator','scheduler','screen','updater'] as $file) require AET_DIR.'includes/'.$file.'.php';
