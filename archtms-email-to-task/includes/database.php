@@ -16,7 +16,7 @@ $cols=str_replace("(email_id,\ncandidate_no)","(email_id,candidate_no)",$cols);
 $cols=str_replace("(project_id,\ncategory)","(project_id,category)",$cols);
 dbDelta("CREATE TABLE $table (\nid bigint unsigned NOT NULL AUTO_INCREMENT,\n$cols,\nPRIMARY KEY  (id)\n) ENGINE=InnoDB $charset;");
 if($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s',$wpdb->esc_like($table)))!==$table)throw new RuntimeException('Email to Task storage setup failed: '.$name);}
-add_option('aet_config',['mode'=>'manual','model'=>'gpt-4.1-mini','days'=>3,'billable'=>0,'actor'=>0,'interval'=>5,'allowed'=>'','blocked'=>'']);}
+add_option('aet_config',['mode'=>'manual','model'=>'gemini-2.5-flash','days'=>3,'billable'=>0,'actor'=>0,'interval'=>5,'allowed'=>'','blocked'=>'']);}
 function aet_storage_upgrade(){
  global $wpdb;if(get_option('aet_schema_version')==='1.0.4')return;
  aet_install();
@@ -49,11 +49,11 @@ function aet_storage_error($operation){
  elseif(preg_match('/duplicate/i',$error))$kind='duplicate key';
  return new RuntimeException($operation.': '.$kind.'.');
 }
-function aet_cfg(){return wp_parse_args(get_option('aet_config',[]),['mode'=>'manual','model'=>'gpt-4.1-mini','days'=>3,'billable'=>0,'actor'=>0,'interval'=>5,'allowed'=>'','blocked'=>'']);}
+function aet_cfg(){return wp_parse_args(get_option('aet_config',[]),['mode'=>'manual','model'=>'gemini-2.5-flash','days'=>3,'billable'=>0,'actor'=>0,'interval'=>5,'allowed'=>'','blocked'=>'']);}
 function aet_log($id,$event,$detail=''){global $wpdb;$wpdb->insert(aet_table('logs'),['email_id'=>(int)$id,'event'=>sanitize_text_field($event),'detail'=>substr(sanitize_textarea_field($detail),0,2000),'created_at'=>aet_now()]);}
 function aet_row($table,$id){global $wpdb;return $wpdb->get_row($wpdb->prepare('SELECT * FROM '.aet_table($table).' WHERE id=%d',$id));}
 function aet_users(){ $out=[];foreach(banka_tms_app_get_users() as $u)if(!empty($u->active))$out[(int)$u->ID]=$u;return $out;}
 function aet_projects(){global $wpdb;return $wpdb->get_results("SELECT id,project_name,project_code,client_name,address FROM {$wpdb->prefix}banka_tms_projects ORDER BY project_name",OBJECT_K);}
 function aet_categories(){global $wpdb;return $wpdb->get_col("SELECT name FROM {$wpdb->prefix}banka_tms_categories ORDER BY name");}
 function aet_encrypt($value){if(!function_exists('openssl_encrypt'))throw new RuntimeException('OpenSSL is required.');$iv=random_bytes(12);$tag='';$data=openssl_encrypt($value,'aes-256-gcm',hash('sha256',wp_salt('auth').'aet',true),OPENSSL_RAW_DATA,$iv,$tag);if($data===false)throw new RuntimeException('Encryption failed.');return base64_encode($iv.$tag.$data);}
-function aet_key(){if(defined('ARCHTMS_ET_OPENAI_KEY'))return ARCHTMS_ET_OPENAI_KEY;$raw=base64_decode((string)get_option('aet_ai_secret',''),true);if(!$raw||strlen($raw)<29)return '';return openssl_decrypt(substr($raw,28),'aes-256-gcm',hash('sha256',wp_salt('auth').'aet',true),OPENSSL_RAW_DATA,substr($raw,0,12),substr($raw,12,16))?:'';}
+function aet_key(){if(defined('ARCHTMS_ET_GEMINI_KEY'))return ARCHTMS_ET_GEMINI_KEY;$raw=base64_decode((string)get_option('aet_gemini_secret',''),true);if(!$raw||strlen($raw)<29)return '';return openssl_decrypt(substr($raw,28),'aes-256-gcm',hash('sha256',wp_salt('auth').'aet',true),OPENSSL_RAW_DATA,substr($raw,0,12),substr($raw,12,16))?:'';}

@@ -3,7 +3,7 @@ if(!defined('ABSPATH'))exit;
 function aet_create_task($candidate_id,$p,$automatic=false){
  global $wpdb;$cfg=aet_cfg();$users=aet_users();$projects=aet_projects();$cats=aet_categories();$c=aet_row('analysis',$candidate_id);if(!$c||$c->state!=='Pending Review')throw new RuntimeException('Candidate is not pending review.');
  $pid=absint($p['project_id']??0);$owner=absint($p['owner_id']??0);$assignee=absint($p['assignee_id']??0);$category=sanitize_text_field($p['category']??'');$title=substr(sanitize_text_field($p['title']??''),0,255);$date=$p['due_date']??'';$priority=$p['priority']??'Medium';$actor=$automatic?(int)$cfg['actor']:(int)banka_tms_app_current_user_id();
- if(!$title||!isset($projects[$pid],$users[$owner],$users[$assignee],$users[$actor])||!in_array($category,$cats,true)||!aet_valid_date($date)||!in_array($priority,['Low','Medium','High'],true))throw new RuntimeException('Select valid project, category, owner, assignee and future due date; configure active automation user.');
+ if(!$title||!isset($projects[$pid],$users[$owner],$users[$assignee],$users[$actor])||!in_array($category,$cats,true)||!aet_valid_date($date)||!in_array($priority,['Low','Medium','High'],true))throw new RuntimeException('Select valid project, category, owner, assignee and due date that is today or later; configure active automation user.');
  if($automatic&&!banka_tms_app_is_admin_user($users[$actor]))throw new RuntimeException('Automation user must be an admin.');
  $email=aet_row('emails',$c->email_id);if(!$email)throw new RuntimeException('Email missing.');
  $source='aet-'.hash('sha256',$email->message_key.'|'.$c->candidate_no);$source=substr($source,0,64);$tasks=$wpdb->prefix.'banka_tms_tasks';$analysis=aet_table('analysis');$links=aet_table('task_links');
